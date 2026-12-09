@@ -85,6 +85,12 @@ test("Mangcoding is named by brand, with its legal entity alongside (AC-034)", (
   assert.equal(mangcoding?.legalName, "PT Nugraha Kreasi Digital");
 });
 
+test("the Mangcoding internship reads as finished in October 2026", () => {
+  const mangcoding = experience.find((entry) => entry.company === "Mangcoding");
+  assert.equal(mangcoding?.period, "Feb 2026 - Oct 2026");
+  assert.doesNotMatch(profile.about.join(" "), /I'm (also )?an? [^.]*Mangcoding/);
+});
+
 test("on-hold projects are not presented as work (AC-035)", () => {
   assert.doesNotMatch(allText, /mangkasir/i);
   for (const project of projects) for (const link of project.links) assert.match(link.href, /^https:\/\//);

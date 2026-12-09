@@ -68,7 +68,7 @@ export const profile: Profile = {
     "Available for freelance mobile and web projects, from first spec to launch. Also open to full-time roles and 3 to 6 month internships, remote or hybrid (Sukabumi, Bandung, Jakarta).",
   about: [
     "I study Informatics Engineering at Universitas Nusa Putra (GPA 3.73/4.00, expected graduation 2027) and work across Flutter, React Native, Next.js and Supabase, with applied AI on top.",
-    "I'm Co-Founder and CTO of Marketiv, a marketplace that connects Indonesian MSMEs with local micro-creators. The team was funded by P2MW 2026 and received Juara Harapan 2 at KMI EXPO 2026. I'm also a Mobile Software Engineer Intern at Mangcoding, where I'm the main contributor to BookMate on Google Play, and I take freelance full-stack work for local businesses.",
+    "I'm Co-Founder and CTO of Marketiv, a marketplace that connects Indonesian MSMEs with local micro-creators. The team was funded by P2MW 2026 and received Juara Harapan 2 at KMI EXPO 2026. I take freelance full-stack work for local businesses, and from February to October 2026 I was a Mobile Software Engineer Intern at Mangcoding, where I was the main contributor to BookMate on Google Play.",
     "On the AI side, I was first author of a SENTIMETER 2026 paper on a voice shopping assistant that runs speech recognition on the phone and sends only text to an LLM, so it stays usable on weak in-store signal. I'm currently in the Next-Gen AI Engineer path of Asah led by Dicoding.",
     "How I work: I plan before I build, test every rule that touches money or patient data, and enforce access in the database, so a broken screen can't get around it.",
   ],
@@ -373,12 +373,13 @@ export const experience: Experience[] = [
     company: "Mangcoding",
     legalName: "PT Nugraha Kreasi Digital",
     role: "Mobile Software Engineer Intern",
-    period: "Feb 2026 - Present",
+    // The internship ended in October 2026 (owner, 2026-12-04); the exact end date is not recorded.
+    period: "Feb 2026 - Oct 2026",
     points: [
       "Main contributor to BookMate on Google Play: 286 of 326 commits across Flutter and Supabase.",
       "Built BookMate's reading activity tracker on an atomic Postgres function, the reflection studio and a badge system.",
       "Welling (React Native Expo, South Korean client): built the Community feature and fixed the test-strip scan flow with a teammate.",
-      "Full on-site Feb to Jun 2026; since Jul 2026 on-site 2 to 3 days a week, maintaining BookMate.",
+      "Full on-site Feb to Jun 2026, then on-site 2 to 3 days a week from Jul to Oct 2026, maintaining BookMate.",
     ],
   },
   {
