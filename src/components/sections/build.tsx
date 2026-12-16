@@ -38,9 +38,10 @@ export function Build() {
               <li key={service.id} data-rise className={cx("flex", index % 2 ? "justify-start" : "justify-end", layout.row)}>
                 <div className="flex flex-col items-center">
                   <h3 className="display flex items-center gap-2.5 text-[2.5rem] leading-[0.9] text-orange-text md:gap-5 md:text-[clamp(3.5rem,7vw,7rem)]">
-                    {first}
+                    {/* The spaces keep the heading's text "Mobile apps" for screen readers; flex layout ignores them. */}
+                    {first}{" "}
                     <Image src={serviceIcons[service.id]} alt="" unoptimized className={cx("boil h-[46px] w-auto", layout.icon)} />
-                    {rest.join(" ")}
+                    {" "}{rest.join(" ")}
                   </h3>
                   <p
                     className={cx(
