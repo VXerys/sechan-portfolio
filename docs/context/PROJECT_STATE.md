@@ -1,10 +1,10 @@
 <!-- GENERATED FILE — DO NOT EDIT. Rendered by `npm run context:render`.
 Source: sdd.config.json, docs/steering/, docs/specs/F-*/, docs/context/ASSUMPTIONS.md, docs/handoff/current.md.
-source_hash: f799dba2d4723d9f5f6bb7ec24330eef968d124fe8e1f74dc08c96987317fb92 -->
+source_hash: cf6ff9091a00d7048dadf1808a54b34778c913735cd2af41f9da680d05395a1e -->
 
 # Project State
 
-- Generated at: 2026-12-16T12:18:48.279Z
+- Generated at: 2026-12-16T13:59:06.401Z
 - Project: Sechan Portfolio (tier `lite`)
 - Active: F-001 / T-005
 - Open assumptions: 2
@@ -25,20 +25,20 @@ source_hash: f799dba2d4723d9f5f6bb7ec24330eef968d124fe8e1f74dc08c96987317fb92 --
 | F-009 Mobile polish, section indicator, motion set 2 | implementing | in_progress | 0 | 0 | 0 | 1 | 4 | 0 |
 | F-010 Project listing images | verification | complete | 0 | 0 | 0 | 0 | 10 | 1 |
 | F-011 Experience highlights and clinic naming | verification | complete | 0 | 0 | 0 | 0 | 3 | 0 |
-| F-012 Cat studio redesign | implementing | in_progress | 12 | 1 | 0 | 0 | 0 | 0 |
+| F-012 Cat studio redesign | verification | in_progress | 1 | 0 | 0 | 1 | 12 | 0 |
 
 <!-- GENERATED:GIT_FACTS:START -->
 ## Git
 
 - Branch: `feat/F-012-cat-studio`
-- HEAD: `aff510d`
+- HEAD: `b6c8ab8`
 - Worktree: dirty
 
 Recent commits:
 
-- `aff510d content: mark the Mangcoding internship as ended (Feb to Oct 2026)`
-- `7c7f652 Merge pull request #20 from VXerys/feat/bookmate-video-links`
-- `cdd950a feat(work): BookMate plays its website, Website links, cleaner recordings`
-- `37c5398 Merge pull request #19 from VXerys/feat/marketiv-landing-video`
-- `e5fd5ce feat(work): Marketiv plays its landing page and lists its screens`
+- `b6c8ab8 perf(F-012): stop preloading the note font`
+- `e039c95 fix(F-012): keep a word break before every line break`
+- `0ff1cab fix(F-012): keep spaces around the service icons in their headings`
+- `cef1ec0 feat(F-012): rebuild the home page as the cat studio design`
+- `0ce1316 docs(F-012): cat studio redesign spec, ADR-0012, assumptions A-020 to A-022`
 <!-- GENERATED:GIT_FACTS:END -->

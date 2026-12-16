@@ -19,6 +19,8 @@ Where things live and which direction dependencies point. Document only what an 
 | `src/app/` | routes, layouts, route handlers | Server Components by default; `'use client'` only where state or browser APIs are needed |
 | `src/components/` | shared UI components | no data fetching; props in, markup out |
 | `src/lib/` | domain logic, data access, service facades | framework-free; the only place that talks to the data store |
+| `src/components/art/` | illustration primitives: sprites, stickers, notes, the line-boil filters | no copy of their own; art paths and alt text come from `src/content/art.ts` |
+| `src/assets/art/` | illustration files (webp sprite strips and stills) | imported statically; budget in F-012 NFR-021 |
 | `public/` | static assets | no generated files committed |
 | `src/**/*.test.ts` | tests next to the code they cover | mirrors the source layout |
 

@@ -1,6 +1,6 @@
 <!-- GENERATED FILE — DO NOT EDIT. Rendered by `npm run context:render`.
 Source: sdd.config.json, docs/steering/, docs/specs/F-*/, docs/context/ASSUMPTIONS.md, docs/handoff/current.md.
-source_hash: f799dba2d4723d9f5f6bb7ec24330eef968d124fe8e1f74dc08c96987317fb92 -->
+source_hash: cf6ff9091a00d7048dadf1808a54b34778c913735cd2af41f9da680d05395a1e -->
 
 # Brief
 
@@ -50,9 +50,11 @@ None.
 ## Handoff
 Next step:
 
-Owner approves the spec and ADR-0012 (status `review` to `approved`), answers A-020 to A-022, and gives the go to commit. Then start T-056: additive tokens and fonts, `tokens.test.ts`, `contrast.test.ts`.
+With the owner's go: push `feat/F-012-cat-studio`, open the PR, run Lighthouse mobile on the preview, and record it as EV-056 in `verification.md`. If LCP is above 2.5 s, start T-069.
 
 Owner follow-ups carried over:
+- Name the grey cat (A-020); copy says "the grey cat" until then.
+- Decide on the Next.js upgrade from 16.4.2.
 - Rotate the clinic's old staging keys (commit e703484 in the clinic repo).
 - Update about-me 07:534 and 07:132.
 - Push or close `chore/F-008-renumber-ids`.
@@ -74,4 +76,4 @@ None.
 | F-009 Mobile polish, section indicator, motion set 2 | implementing | in_progress | 4/5 |
 | F-010 Project listing images | verification | complete | 10/11 |
 | F-011 Experience highlights and clinic naming | verification | complete | 3/3 |
-| F-012 Cat studio redesign | implementing | in_progress | 0/13 |
+| F-012 Cat studio redesign | verification | in_progress | 12/14 |

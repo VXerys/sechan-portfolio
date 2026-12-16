@@ -2,7 +2,7 @@
 id: F-012
 title: "Cat studio redesign"
 type: system-architecture
-status: implementing
+status: verification
 tier: full
 owner: "M Sechan Alfarisi"
 created: 2026-12-16
@@ -50,9 +50,9 @@ Three layers, each owning different properties, so no two systems ever write the
 | Scroll and entrance | GSAP + ScrollTrigger in `useGSAP` | `transform`, `opacity`, `clip-path`, SVG `stroke-dashoffset` | intro, ribbon speed, About fill, route line, card entrances |
 | Scroll engine | Lenis on the GSAP ticker | page scroll position | smooth scroll, off under reduced motion |
 
-- A sprite is a fixed-ratio box with `overflow: hidden` holding one horizontal strip; a keyframe moves the strip by whole frames with `step-end`. Sheets are exported in play order, so one rule serves every sprite and a 12-frame walk lasts 12 × 0.14 s = 1.68 s. The cats use the same keyframes with a -0.07 s delay.
+- A sprite is a fixed-ratio box with `overflow: hidden` holding one horizontal strip; a keyframe moves the strip by whole frames with `step-end`. Walk sheets hold three outfits of one stride each; the walk keyframes play each outfit's stride twice before the next, so one rule serves every walker and a cycle lasts 24 × 0.16 s = 3.84 s. The cats use the same keyframes with a -0.08 s delay.
 - GSAP never touches a sprite strip. Where GSAP moves a character across the screen (intro), it moves the sprite's outer box, and the CSS loop keeps stepping inside it.
-- Timing constants (0.14 s per drawing, 0.07 s cat offset, ease tokens from the Motion board) live in `src/lib/motion/timing.ts` and are mirrored into CSS custom properties, so CSS and GSAP use the same numbers.
+- Timing constants (0.16 s per drawing, 0.08 s cat offset, ease tokens from the Motion board) live in `src/lib/motion/timing.ts` and are mirrored into CSS custom properties, so CSS and GSAP use the same numbers.
 
 ## Intro
 
@@ -67,7 +67,7 @@ Intro client island: walk across cream -> SECHAN pops in -> orange wave lifts (<
 
 ## Line boil
 
-Three static SVG displacement filters with different seeds sit once in the layout; `.boil` figures cycle through them every 0.14 s. The filter is limited to illustrations, never text, and is off on coarse pointers, under 768 px, and under reduced motion (AC-146). `tech.md` says "animate transform and opacity only"; a stepped filter is neither, so the exception is recorded in ADR-0012 and A-022, and T-066 waits for it.
+Three static SVG displacement filters with different seeds sit once in the layout; `.boil` figures cycle through them every 0.16 s. The filter is limited to illustrations, never text, and is off on coarse pointers, under 768 px, and under reduced motion (AC-146). `tech.md` says "animate transform and opacity only"; a stepped filter is neither, so the exception is recorded in ADR-0012 and A-022, and T-066 waits for it.
 
 ## Assets
 

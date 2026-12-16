@@ -2,7 +2,7 @@
 id: F-012
 title: "Cat studio redesign"
 type: design
-status: implementing
+status: verification
 tier: full
 owner: "M Sechan Alfarisi"
 created: 2026-12-16
@@ -16,7 +16,7 @@ supersedes: null
 
 ## Summary
 
-Rebuild the home page from the approved canvas "Sechan portfolio redesign concept" (https://claude.ai/artifact/JiMDfkKvvgSzeQBT3Wkbqx; boards Main, Main2, Mobile, Motion, Foundations) on the existing stack. Foundation first (owner decision Q8): tokens and fonts, art, primitives, sections, motion, quality gate. The token task is additive, so it can merge on its own and F-013 can rebase on it before the sections change. Module boundaries and the motion model are in `system-architecture.md`.
+Rebuild the home page from the approved canvas "Sechan portfolio redesign concept" (https://claude.ai/artifact/JiMDfkKvvgSzeQBT3Wkbqx; boards Main, Main2, Mobile, Motion, Foundations) on the existing stack. Foundation first (owner decision Q8): tokens and fonts, art, primitives, sections, motion, quality gate. The owner then asked for the whole redesign on one branch (2026-12-16), so T-056 replaced the old tokens in place instead of adding beside them; F-013 rebases on the finished branch on it before the sections change. Module boundaries and the motion model are in `system-architecture.md`.
 
 ## Current state
 
@@ -55,13 +55,13 @@ Values come from the Foundations board; names are the Tailwind v4 `@theme` keys.
 
 | Component or path | Change | Responsibility after change |
 |---|---|---|
-| `src/app/globals.css` | new `@theme` tokens (additive in T-056, old ones removed in T-067), light base, focus ring, sprite, nap, blink, sway, and boil keyframes, reduced-motion rules | the only place colour, radius, type, and loop timing are defined |
-| `src/app/layout.tsx` | four `next/font/google` families (new ones `preload: false` until T-061), `themeColor` cream, boot script adds `intro-skip` when `sessionStorage` has `intro-seen` or reduced motion; drop `Cursor`, grain, `SliceTransition` | document shell |
-| `src/app/page.tsx` | section order Hero, Ribbon, About, Work, Build, Experience, Proof, Testimonials (approved only), Questions, `#ask` slot, Footer | composition and server-side filtering |
+| `src/app/globals.css` | new `@theme` tokens (replacing the old set), light base, focus ring, sprite, nap, blink, sway, and boil keyframes, reduced-motion rules | the only place colour, radius, type, and loop timing are defined |
+| `src/app/layout.tsx` | four `next/font/google` families, `themeColor` cream, boot script adds `intro-skip` when `sessionStorage` has `intro-seen` or reduced motion; drop `Cursor`, grain, `SliceTransition` | document shell |
+| `src/app/page.tsx` | section order Hero, Ribbon, About, Work, Build, Experience, Proof, Testimonials (approved only), Questions (`#questions`), `#ask` slot, Footer | composition and server-side filtering |
 | `src/components/art/sprite.tsx` | new: frame box plus strip, props `src`, `frames`, `ratio`, `delay`, `alt` | sprite loop, first frame under reduced motion |
 | `src/components/art/figure.tsx` | new: illustration seated on an edge (`bottom: 100%`, negative margin), optional rim, optional `boil` | BR-021 seating |
 | `src/components/art/sticker.tsx`, `note.tsx` | new: tilted pill label; Caveat note | decoration that repeats real labels |
-| `src/components/site/header.tsx`, `menu.tsx` | rewritten: wordmark, hours (from 1024 px), Menu button, Start a project; menu is a rounded full-height dialog with focus trap | AC-088, AC-149 |
+| `src/components/site/header.tsx`, `menu.tsx` | rewritten as on the canvas: from 1024 px nav pills, centred wordmark, hours, and "Let's talk"; below 1024 px wordmark, Menu, and the arrow; a floating Menu pill after the hero; the menu is a native modal `<dialog>` (focus trap, Escape, and focus return come with it) | AC-088, AC-149 |
 | `src/components/sections/hero.tsx` | rewritten: blush panel, label, headline, Open to list, two actions, Sechan and both cats walking, stickers, "that's me" note | AC-089 to AC-091 |
 | `src/components/motion/intro.tsx` | rewritten: walk across cream, wordmark pop, orange wave lift, `finishIntro()`, sets `intro-seen` | AC-092 |
 | `src/components/sections/ribbon.tsx` | replaces `marquee.tsx`: curved orange band, text on an SVG path, scroll velocity drives speed | AC-093 |
@@ -78,7 +78,7 @@ Values come from the Foundations board; names are the Tailwind v4 `@theme` keys.
 
 ## Art set
 
-Source: the canvas artifact's assets (blob ids). T-057 exports sprite strips in play order, re-encodes to WebP, and records final sizes in verification.
+Source: the canvas artifact's assets (blob ids). T-057 exports each walk strip in source order (three outfits, one stride of four poses each) and the keyframes pick the play order; strips are re-encoded to WebP, and records final sizes in verification.
 
 | Repo file | Canvas blob | Use | Frames |
 |---|---|---|---|

@@ -1,6 +1,6 @@
 <!-- GENERATED FILE — DO NOT EDIT. Rendered by `npm run adapters:sync`.
 Source: docs/steering/, sdd.config.json.
-source_hash: a2cfeca14a3a989459f72946b36102c6142f59523b96a62507f6fcf57eee2939 -->
+source_hash: 13ca948de04cbaaf5f96cad00e1453a3a9dc952d4d94d43d03906870d4653398 -->
 
 @AGENTS.md
 

@@ -602,21 +602,25 @@ features:
           - EV-031
   - id: F-012
     title: Cat studio redesign
-    status: implementing
+    status: verification
     phase: in_progress
     spec_path: docs/specs/F-012-cat-studio-redesign
     tasks:
       - id: T-056
         title: Tokens, fonts, and ADR-0012
-        status: in_progress
+        status: done
         requirements:
           - FR-045
           - FR-046
         depends_on: []
-        evidence: []
+        evidence:
+          - EV-047
+          - EV-048
+          - EV-049
+          - EV-050
       - id: T-057
         title: Art set
-        status: planned
+        status: done
         requirements:
           - FR-048
           - FR-054
@@ -625,19 +629,22 @@ features:
           - FR-057
         depends_on:
           - T-056
-        evidence: []
+        evidence:
+          - EV-049
       - id: T-058
         title: Art primitives and loops
-        status: planned
+        status: done
         requirements:
           - FR-048
           - FR-058
         depends_on:
           - T-057
-        evidence: []
+        evidence:
+          - EV-051
+          - EV-052
       - id: T-059
         title: Content additions
-        status: planned
+        status: done
         requirements:
           - FR-053
           - FR-054
@@ -646,18 +653,20 @@ features:
           - FR-057
         depends_on:
           - T-056
-        evidence: []
+        evidence:
+          - EV-048
       - id: T-060
         title: Header and menu
-        status: planned
+        status: done
         requirements:
           - FR-047
         depends_on:
           - T-058
-        evidence: []
+        evidence:
+          - EV-050
       - id: T-061
         title: Hero, intro, and ribbon
-        status: planned
+        status: done
         requirements:
           - FR-048
           - FR-049
@@ -666,53 +675,66 @@ features:
           - T-058
           - T-059
           - T-060
-        evidence: []
+        evidence:
+          - EV-051
+          - EV-052
+          - EV-053
       - id: T-062
         title: Selected work and case studies
-        status: planned
+        status: done
         requirements:
           - FR-052
         depends_on:
           - T-061
-        evidence: []
+        evidence:
+          - EV-053
+          - EV-054
       - id: T-063
         title: About and What I can build
-        status: planned
+        status: done
         requirements:
           - FR-051
           - FR-053
         depends_on:
           - T-061
-        evidence: []
+        evidence:
+          - EV-052
+          - EV-053
       - id: T-064
         title: Experience and Proof
-        status: planned
+        status: done
         requirements:
           - FR-054
           - FR-055
         depends_on:
           - T-061
-        evidence: []
+        evidence:
+          - EV-048
+          - EV-053
       - id: T-065
         title: Questions, testimonials, and footer
-        status: planned
+        status: done
         requirements:
           - FR-056
           - FR-057
         depends_on:
           - T-061
-        evidence: []
+        evidence:
+          - EV-050
+          - EV-052
+          - EV-053
       - id: T-066
         title: Line boil
-        status: planned
+        status: done
         requirements:
           - FR-058
         depends_on:
           - T-058
-        evidence: []
+        evidence:
+          - EV-052
       - id: T-067
         title: Retire old pieces
-        status: planned
+        status: done
         requirements:
           - FR-059
         depends_on:
@@ -720,10 +742,11 @@ features:
           - T-063
           - T-064
           - T-065
-        evidence: []
+        evidence:
+          - EV-049
       - id: T-068
         title: Phase verification and quality gate
-        status: planned
+        status: review
         requirements:
           - FR-045
           - FR-046
@@ -743,6 +766,24 @@ features:
         depends_on:
           - T-066
           - T-067
+        evidence:
+          - EV-047
+          - EV-048
+          - EV-049
+          - EV-050
+          - EV-051
+          - EV-052
+          - EV-053
+          - EV-054
+          - EV-055
+      - id: T-069
+        title: Bring home-page LCP under 2.5 s (NFR-020)
+        status: planned
+        requirements:
+          - FR-045
+          - FR-048
+        depends_on:
+          - T-068
         evidence: []
 active:
   feature_id: F-001
@@ -755,5 +796,5 @@ assumptions_open:
     feature: F-012
     title: Name of the grey-black cat
 blockers: []
-generated_at: 2026-12-16T12:18:48.279Z
-source_hash: f799dba2d4723d9f5f6bb7ec24330eef968d124fe8e1f74dc08c96987317fb92
+generated_at: 2026-12-16T13:59:06.401Z
+source_hash: cf6ff9091a00d7048dadf1808a54b34778c913735cd2af41f9da680d05395a1e

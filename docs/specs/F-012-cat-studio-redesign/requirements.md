@@ -2,7 +2,7 @@
 id: F-012
 title: "Cat studio redesign"
 type: requirements
-status: implementing
+status: verification
 tier: full
 owner: "M Sechan Alfarisi"
 created: 2026-12-16
@@ -54,13 +54,13 @@ The site shall draw every colour, radius, and type style from named tokens, load
 
 ### FR-047 — Header and menu
 
-- AC-088: Given widths of 360, 768, and 1440 px, when the header renders, then the SECHAN wordmark, a Menu button, and the Start a project link are visible, each control is at least 44 px tall, and from 1024 px up the header also shows "Monday–Friday" and "09:00 – 17:00 GMT+7".
+- AC-088: Given widths of 360, 768, and 1440 px, when the header renders, then the SECHAN wordmark and a "Let's talk" link are visible and each control is at least 44 px tall; below 1024 px a Menu button opens the menu dialog; from 1024 px up the header shows the Work, About, and Questions links and "Monday–Friday" and "09:00 – 17:00 GMT+7" (as on the canvas); once the hero has scrolled away a floating Menu pill stays reachable at every width.
 - AC-149: Given the Menu button, when it is activated, then a rounded full-height menu lists the page sections, focus moves into it, Escape closes it, and focus returns to the button.
 
 ### FR-048 — Hero with walking characters
 
 - AC-089: Given a 360 px or 1280 px viewport, when the home page loads, then the name, role, headline, and both actions (Start a project, See work) are visible without scrolling.
-- AC-090: Given the hero sprites, when they play, then each drawing holds 0.14 s, Sechan's outfit changes on every step through the 12-frame order 0, 1, 6, 7, 8, 9, 2, 3, 4, 5, 10, 11, and both cats run the same order 0.07 s behind him.
+- AC-090: Given the hero sprites, when they play, then each drawing holds 0.16 s, each outfit walks two full strides (eight drawings) before the next outfit, one cycle of the three outfits lasts 24 drawings (3.84 s), and both cats run the same cycle 0.08 s behind him. (Owner feedback 2026-12-16: a new outfit on every step changed too fast.)
 - AC-091: Given `prefers-reduced-motion: reduce`, when the hero loads, then Sechan and both cats show their first drawing and nothing loops.
 
 ### FR-049 — Intro once per session
