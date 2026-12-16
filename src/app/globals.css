@@ -14,6 +14,27 @@
   --font-mono: var(--font-jetbrains), ui-monospace, monospace;
 
   --ease-expo: cubic-bezier(0.16, 1, 0.3, 1);
+
+  /* Yuzu chat widget (F-013). Isolated tokens, so the F-012 redesign can restyle the widget in one place. */
+  --color-chat-surface: #161614;
+  --color-chat-ink: #efede6;
+  --color-chat-muted: #a3a199;
+  --color-chat-user-bg: #efede6;
+  --color-chat-user-fg: #0c0c0b;
+  --color-chat-bot-bg: #22221f;
+  --color-chat-accent: #d4ff3a;
+  --color-chat-accent-fg: #0c0c0b;
+  --color-chat-input-bg: #0c0c0b;
+  --color-chat-border: #2f2f2b;
+  --color-chat-launcher-bg: #d4ff3a;
+  --color-chat-launcher-fg: #0c0c0b;
+  --radius-chat-panel: 36px;
+  --radius-chat-sheet: 30px;
+  --radius-chat-bubble: 20px;
+  --radius-chat-tail: 6px;
+  --radius-chat-pill: 999px;
+  --radius-chat-field: 16px;
+  --shadow-chat: 0 24px 48px rgb(0 0 0 / 0.45);
 }
 
 @layer base {
@@ -195,4 +216,162 @@ html {
 }
 .spin-slow {
   animation: spin 16s linear infinite;
+}
+
+/* Yuzu chat widget (F-013) */
+.chat-panel {
+  font-size: 0.9375rem;
+  line-height: 1.5;
+}
+.chat-launcher {
+  animation: chat-rise 0.6s var(--ease-expo) both;
+}
+.chat-panel:not([hidden]) {
+  animation: chat-rise 0.45s var(--ease-expo) both;
+}
+@keyframes chat-rise {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+/* 24px minimum target everywhere, 44px where the pointer is a finger (WCAG 2.2 target size). */
+.chat-tap,
+.chat-pill,
+.chat-chip,
+.chat-icon-button,
+.chat-send {
+  min-height: 24px;
+  touch-action: manipulation;
+}
+@media (pointer: coarse) {
+  .chat-tap,
+  .chat-pill,
+  .chat-chip,
+  .chat-send {
+    min-height: 44px;
+  }
+  .chat-icon-button {
+    min-width: 44px;
+    min-height: 44px;
+  }
+}
+.chat-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 2.75rem;
+  border-radius: var(--radius-chat-pill);
+  transition: background-color 0.2s, opacity 0.2s;
+}
+.chat-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  border: 1px solid var(--color-chat-border);
+  border-radius: var(--radius-chat-pill);
+  padding: 0.375rem 0.875rem;
+  font-size: 0.875rem;
+  line-height: 1.3;
+  color: var(--color-chat-ink);
+  transition: background-color 0.2s, border-color 0.2s;
+}
+.chat-chip:hover {
+  border-color: var(--color-chat-ink);
+}
+.chat-chip:disabled {
+  opacity: 0.5;
+}
+.chat-chip-accent {
+  border-color: var(--color-chat-accent);
+  background: var(--color-chat-accent);
+  color: var(--color-chat-accent-fg);
+}
+.chat-chip-accent:hover {
+  border-color: var(--color-chat-accent);
+}
+.chat-icon-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: var(--radius-chat-pill);
+  color: var(--color-chat-muted);
+  transition: color 0.2s, background-color 0.2s;
+}
+.chat-icon-button-sm {
+  width: 2rem;
+  height: 2rem;
+}
+.chat-icon-button:hover:not(:disabled) {
+  color: var(--color-chat-ink);
+  background: var(--color-chat-bot-bg);
+}
+.chat-send {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: var(--radius-chat-pill);
+  background: var(--color-chat-accent);
+  color: var(--color-chat-accent-fg);
+}
+.chat-send:disabled {
+  opacity: 0.35;
+}
+.chat-input {
+  field-sizing: content;
+}
+.chat-panel :focus-visible {
+  outline-offset: 2px;
+}
+/* Loading is a line of text with a slow light sweep: no dots, spinners or counters. */
+.chat-thinking {
+  background: linear-gradient(90deg, var(--color-chat-muted) 0%, var(--color-chat-ink) 50%, var(--color-chat-muted) 100%);
+  background-size: 200% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: chat-shimmer 1.8s linear infinite;
+}
+@keyframes chat-shimmer {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: -100% 0;
+  }
+}
+.chat-reveal > * {
+  animation: chat-fade 0.5s var(--ease-expo) both;
+  animation-delay: calc(var(--i, 0) * 90ms);
+}
+@keyframes chat-fade {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .chat-thinking {
+    animation: none;
+    background: none;
+    color: var(--color-chat-muted);
+  }
+  .chat-reveal > *,
+  .chat-launcher,
+  .chat-panel:not([hidden]) {
+    animation: none;
+  }
 }

@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Archivo, Host_Grotesk, Instrument_Serif, JetBrains_Mono } from "next/font/google";
 
+import { ChatWidget } from "@/components/chat/chat-widget";
 import { Intro } from "@/components/motion/intro";
 import { SliceTransition } from "@/components/motion/slice-transition";
 import { SmoothScroll } from "@/components/motion/smooth-scroll";
@@ -76,6 +77,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <Cursor />
         <div className="grain" aria-hidden="true" />
         {children}
+        <ChatWidget />
       </body>
     </html>
   );
