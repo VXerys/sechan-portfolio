@@ -1,56 +1,65 @@
 ---
 status: active
 owner: "M Sechan Alfarisi"
-session_date: "2026-10-19"
-branch: "fix/intro-greeting"
-base_commit: "b3ac4bc"
-current_commit: "b3ac4bc"
-feature_id: "F-010"
-task_id: "T-050"
-expires_after: "2026-10-26"
+session_date: "2026-12-16"
+branch: "feat/F-013-ai-chatbot"
+base_commit: "aff510d"
+current_commit: "7090c53"
+feature_id: "F-013"
+task_id: "T-079"
+expires_after: "2026-12-22"
 ---
 
 # Session Handoff
 
 ## Session objective
 
-The intro greeting reads "HELLO" without the comma, at a smaller size (10vw on desktop, 19vw on phones). The F-012 narrative revamp was rejected by the owner: PR #15 is closed and its branch `feat/F-012-narrative-revamp` is kept for reference only.
+F-013 Yuzu: an AI chatbot on the portfolio that answers from site content (BM25 retrieval, Groq), explains each project like an honest sales assistant, follows the site language (`<html lang>`), and lets visitors leave a message stored in a `portfolio` schema inside the owner's shared Supabase project. Worktree `D:\Projects\sechan-portfolio-f013`.
 
 ## Completed
 
-- `src/components/motion/intro.tsx`: greeting text and size.
-- Headless Chrome at 1280 and 375 px: every section renders, no horizontal overflow, intro HELLO 126 px and 68 px.
+- Steering and ADRs: ADR-0010 (route handlers, Groq), ADR-0011 (portfolio schema in the shared Supabase project); `product.md`, `tech.md`, `structure.md`, new `database.md`; adapters synced.
+- Spec `docs/specs/F-013-ai-chatbot/` (full tier), FAQ (12 entries, EN and ID) and widget copy.
+- `src/lib/chat/`: retrieval, eval set, prompt, guard, PII masking, Groq client with fallback, limiter, validation, Supabase RPC client, env, HTTP helpers, server singletons, browser-safe widget logic.
+- Routes: `/api/chat`, `/api/chat/feedback`, `/api/messages`, `/api/cron/daily`; `vercel.json` (`sin1`, daily cron); `.env.example`; `.gitignore` exception.
+- Widget `src/components/chat/` mounted in `layout.tsx`; chat tokens in `globals.css`; avatar `public/chat/yuzu.webp` cropped from the design sprite.
+- SQL file `supabase/migrations/20261215000000_portfolio_chatbot.sql` (not applied).
 
 ## Commands executed
 
-- `npm run lint`: clean.
-- `npm run typecheck`: clean.
-- `npm test`: 76/76.
-- `npm run build`: static.
+- `npm run lint`, `npm run typecheck`: clean.
+- `npm test`: 140/140.
+- `npm run build`: passes; `/` static, API routes dynamic. Next printed a security advisory for 16.4.2 (no upgrade done).
+- `npm run context:render`, `npm run context:validate`: 0 errors.
+- Browser at 1280, 768, 360 px without key or store: EV-072.
 
 ## Uncommitted work
 
-None after the fix commit.
+None. The owner approved the widget look on 2026-12-16; commits on `feat/F-013-ai-chatbot`: 46d7bee (spec, ADRs, steering), 7090c53 (implementation), then this evidence update. Not pushed.
 
 ## Blockers
 
-- A-003 (testimonials) stays open.
+- Owner's go to run the SQL on the shared Supabase project (T-071), then the owner's manual steps in `design.md` (token, hash insert, exposed schema, env).
+- `.env.local` in the worktree, filled by the owner, for T-078.
 
 ## Exact next step
 
-The owner merges the intro-greeting PR.
+After the owner's go: run the SQL with `execute_sql`, run the grants query, then T-078 with the owner's `.env.local`.
 
 Owner follow-ups:
+- Update about-me with the new FAQ facts (design workflow, maintenance, international clients, reply time, price from USD 60).
+- Update the inzta-website card: the owner designed the marketplace listing visuals.
+- Note the foreign `portfolio` schema in the Fluxa project card.
+- Next.js security advisory on 16.4.2: decide on an upgrade (dependency change).
 - Rotate the clinic's old staging keys (commit e703484 in the clinic repo).
-- Update about-me 07:534 and 07:132.
 - Push or close `chore/F-008-renumber-ids`.
 
 ## Do not do next
 
-- Do not revive F-012 unless the owner asks.
-- Never run a client app with its real env, its `predev`, or `dev:prod`; never use VisualKain's `seed-data.ts`.
-- Do not put a Tailwind `transition-transform` on an element GSAP animates.
+- Do not read or print `.env*`; do not use the Fluxa secret key.
+- Do not run `supabase db push` or `apply_migration` against the shared project.
+- F-012 merges first; rebase F-013 over `_index.md`, `tech.md`, and `product.md` then.
 
 ## Validity
 
-Valid until 2026-10-26 or the next commit.
+Valid until 2026-12-22 or the next commit.

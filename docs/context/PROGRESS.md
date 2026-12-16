@@ -1,6 +1,6 @@
 <!-- GENERATED FILE — DO NOT EDIT. Rendered by `npm run context:render`.
 Source: sdd.config.json, docs/steering/, docs/specs/F-*/, docs/context/ASSUMPTIONS.md, docs/handoff/current.md.
-source_hash: 871fb4cda715a60eb4994e810209441655c796d49ac0768ea8b765f130d60dee -->
+source_hash: 1f4a6b1d614685d855443930948f3f89183f176ef51b2980839cf342cd897359 -->
 
 # Project Progress
 

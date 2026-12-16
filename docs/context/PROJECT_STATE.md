@@ -1,10 +1,10 @@
 <!-- GENERATED FILE — DO NOT EDIT. Rendered by `npm run context:render`.
 Source: sdd.config.json, docs/steering/, docs/specs/F-*/, docs/context/ASSUMPTIONS.md, docs/handoff/current.md.
-source_hash: 871fb4cda715a60eb4994e810209441655c796d49ac0768ea8b765f130d60dee -->
+source_hash: 1f4a6b1d614685d855443930948f3f89183f176ef51b2980839cf342cd897359 -->
 
 # Project State
 
-- Generated at: 2026-12-16T12:18:28.812Z
+- Generated at: 2026-12-16T12:19:17.928Z
 - Project: Sechan Portfolio (tier `lite`)
 - Active: F-001 / T-005
 - Open assumptions: 1
@@ -31,14 +31,14 @@ source_hash: 871fb4cda715a60eb4994e810209441655c796d49ac0768ea8b765f130d60dee --
 ## Git
 
 - Branch: `feat/F-013-ai-chatbot`
-- HEAD: `aff510d`
+- HEAD: `7090c53`
 - Worktree: dirty
 
 Recent commits:
 
+- `7090c53 feat(chat): Yuzu, an AI assistant that answers from site content`
+- `46d7bee docs(F-013): spec, ADRs, and steering for the Yuzu chatbot`
 - `aff510d content: mark the Mangcoding internship as ended (Feb to Oct 2026)`
 - `7c7f652 Merge pull request #20 from VXerys/feat/bookmate-video-links`
 - `cdd950a feat(work): BookMate plays its website, Website links, cleaner recordings`
-- `37c5398 Merge pull request #19 from VXerys/feat/marketiv-landing-video`
-- `e5fd5ce feat(work): Marketiv plays its landing page and lists its screens`
 <!-- GENERATED:GIT_FACTS:END -->

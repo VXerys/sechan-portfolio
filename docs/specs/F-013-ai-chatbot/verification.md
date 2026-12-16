@@ -30,7 +30,7 @@ Evidence that acceptance criteria hold at a named commit. A claim without a comm
   note: next build printed a Next.js security advisory for 16.4.2 and stopped once; the rerun completed (exit 0). Upgrade not done here (dependency change needs owner approval).
   ```
 - date: 2026-12-15
-- commit: working tree on `feat/F-013-ai-chatbot`, base aff510d (uncommitted until the owner approves the widget)
+- commit: 7090c53 (checks ran on the working tree that became this commit; base aff510d)
 - covers: [AC-106, AC-107, AC-108, AC-109, AC-110, AC-112, AC-116, AC-119, AC-120, AC-121, AC-123]
 
 ### EV-071 — Retrieval eval (NFR-014)
@@ -41,7 +41,7 @@ Evidence that acceptance criteria hold at a named commit. A claim without a comm
   the one accepted negative is "student ID number", which checkInput stops as private before retrieval
   ```
 - date: 2026-12-15
-- commit: working tree, base aff510d
+- commit: 7090c53
 - covers: [AC-106, AC-107]
 
 ### EV-072 — Browser at 1280, 768, 360 px, keyboard, language, degraded paths
@@ -61,7 +61,7 @@ Evidence that acceptance criteria hold at a named commit. A claim without a comm
   <html lang="id">: launcher "Tanya Yuzu", greeting, chips, placeholder and privacy note in Indonesian; back to "en" switches live
   ```
 - date: 2026-12-15
-- commit: working tree, base aff510d
+- commit: 7090c53
 - covers: [AC-100, AC-101, AC-102, AC-104, AC-105, AC-107, AC-111, AC-113, AC-114, AC-122, AC-123]
 
 ## Coverage
