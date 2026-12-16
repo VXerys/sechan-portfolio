@@ -1,32 +1,67 @@
 @import "tailwindcss";
 
+/* Every colour, radius and type family of the site (ADR-0012). Components use these names, never raw values. */
 @theme {
-  --color-ink: #0c0c0b;
-  --color-ink-2: #161614;
-  --color-paper: #efede6;
-  --color-muted: #8f8d85;
-  --color-line: #2a2a27;
-  --color-accent: #d4ff3a;
+  --color-cream: #f6ede6;
+  --color-paper: #fffaf6;
+  --color-blush: #f8e5df;
+  --color-sand: #f3e4da;
+  --color-oat: #efe0d5;
+  --color-peach: #f2b89c;
+  --color-apricot: #f9cfbb;
+  --color-muted: #5d544b;
+  --color-ink: #141210;
+  --color-ink-soft: #3d362f;
+  --color-espresso: #1f1713;
+  --color-raised: #2e231d;
+  --color-warm: #eadfd4;
+  --color-orange: #ff5a1f;
+  --color-orange-deep: #f2500f;
+  --color-orange-text: #e8480c;
+  --color-flame: #ff6a33;
+  --color-rust: #c43d08;
+  --color-yellow: #ffd23f;
 
-  --font-sans: var(--font-host), ui-sans-serif, system-ui, sans-serif;
-  --font-display: var(--font-archivo), ui-sans-serif, system-ui, sans-serif;
-  --font-serif: var(--font-instrument), ui-serif, Georgia, serif;
-  --font-mono: var(--font-jetbrains), ui-monospace, monospace;
+  --radius-xs: 12px;
+  --radius-sm: 14px;
+  --radius-md: 20px;
+  --radius-lg: 24px;
+  --radius-xl: 32px;
+  --radius-2xl: 36px;
+  --radius-3xl: 44px;
+  --radius-4xl: 56px;
+  --radius-sheet: 80px;
 
-  --ease-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --font-sans: var(--font-inter-tight), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-bricolage), "Arial Narrow", ui-sans-serif, system-ui, sans-serif;
+  --font-wordmark: var(--font-jost), ui-sans-serif, system-ui, sans-serif;
+  --font-note: var(--font-caveat), "Comic Sans MS", cursive;
+
+  --shadow-sticker: 0 10px 24px rgb(20 18 16 / 0.16);
+  --shadow-card: 0 18px 36px rgb(20 18 16 / 0.14);
+  --shadow-lift: 0 26px 48px rgb(0 0 0 / 0.3);
+
+  --ease-settle: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Loop rhythm, mirrored from src/lib/motion/timing.ts (checked by tokens.test.ts). */
+:root {
+  --drawing: 0.16s;
+  --cat-offset: -0.08s;
 }
 
 @layer base {
   html {
-    background: var(--color-ink);
-    color: var(--color-paper);
-    color-scheme: dark;
+    background: var(--color-cream);
+    color: var(--color-ink);
+    color-scheme: light;
     /* Reserves the scrollbar lane, so locking scroll during the intro does not reflow the page and stale every trigger. */
     scrollbar-gutter: stable;
+    -webkit-tap-highlight-color: transparent;
   }
 
   body {
-    background: var(--color-ink);
+    background: var(--color-cream);
     font-family: var(--font-sans);
     font-size: 1.0625rem;
     -webkit-font-smoothing: antialiased;
@@ -34,19 +69,21 @@
   }
 
   ::selection {
-    background: var(--color-accent);
+    background: var(--color-yellow);
     color: var(--color-ink);
   }
 
+  /* Ink ring with a yellow halo reads on cream, orange and espresso alike (AC-087). */
   :focus-visible {
-    outline: 2px solid var(--color-accent);
-    outline-offset: 4px;
-    border-radius: 2px;
+    outline: 3px solid var(--color-ink);
+    outline-offset: 3px;
+    box-shadow: 0 0 0 6px var(--color-yellow);
   }
 
   /* Sections and case studies take focus only so an in-page jump moves the reading position; they are not controls. */
   [tabindex="-1"]:focus {
     outline: none;
+    box-shadow: none;
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -66,52 +103,343 @@
 @layer components {
   .display {
     font-family: var(--font-display);
-    font-variation-settings: "wdth" 62;
     font-weight: 800;
+    font-stretch: 75%;
+    font-variation-settings: "opsz" 96;
     text-transform: uppercase;
-    line-height: 0.82;
+    line-height: 0.86;
     letter-spacing: -0.02em;
   }
 
-  /* Display-size serif for manifesto and summaries; italic spans carry the accent. */
-  .statement {
-    font-family: var(--font-serif);
-    font-weight: 400;
-    line-height: 0.98;
-    letter-spacing: -0.015em;
-  }
-  .statement em {
-    font-style: italic;
-    color: var(--color-accent);
-  }
-
   .label {
-    font-family: var(--font-mono);
-    font-size: 0.72rem;
-    letter-spacing: 0.08em;
+    font-size: 0.875rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
     text-transform: uppercase;
   }
 
-  .link-underline {
-    background-image: linear-gradient(currentColor, currentColor);
-    background-size: 0% 1px;
-    background-position: 0 100%;
-    background-repeat: no-repeat;
-    transition: background-size 0.5s var(--ease-expo);
-  }
-  .link-underline:hover,
-  .link-underline:focus-visible {
-    background-size: 100% 1px;
+  .note {
+    font-family: var(--font-note);
+    font-weight: 700;
+    font-size: 1.875rem;
+    line-height: 1;
+    white-space: nowrap;
   }
 
-  .grain {
-    pointer-events: none;
-    position: fixed;
-    inset: -50%;
-    z-index: 60;
-    opacity: 0.06;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  .wordmark {
+    font-family: var(--font-wordmark);
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.01em;
   }
+
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2rem;
+    padding: 0 0.875rem;
+    border-radius: 999px;
+    background: var(--color-sand);
+    font-size: 0.875rem;
+    font-weight: 500;
+    white-space: nowrap;
+  }
+
+  .pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.625rem;
+    min-height: 3rem;
+    padding: 0 1.375rem;
+    border-radius: 999px;
+    background: var(--color-paper);
+    color: var(--color-ink);
+    font-size: 1rem;
+    font-weight: 500;
+    white-space: nowrap;
+    transition: background-color 0.25s;
+  }
+  a.pill:hover,
+  button.pill:hover {
+    background: var(--color-sand);
+  }
+
+  /* Main action: ink pill with an orange arrow disc, 52 px tall (Foundations, touch targets). */
+  .talk {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.875rem;
+    min-height: 3.25rem;
+    padding: 0 0.375rem 0 1.5rem;
+    border-radius: 999px;
+    background: var(--color-ink);
+    color: var(--color-paper);
+    font-size: 1rem;
+    font-weight: 500;
+    white-space: nowrap;
+  }
+
+  .arrow {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    border-radius: 999px;
+    background: var(--color-orange);
+    color: var(--color-ink);
+    transition: transform 0.35s var(--ease-settle);
+  }
+  :is(a, button):is(:hover, :focus-visible) .arrow-turn {
+    transform: rotate(45deg);
+  }
+
+  .sticker {
+    position: absolute;
+    display: inline-flex;
+    align-items: center;
+    padding: 0.75rem 1.25rem;
+    border-radius: 999px;
+    font-size: 1rem;
+    font-weight: 600;
+    white-space: nowrap;
+    box-shadow: var(--shadow-sticker);
+  }
+}
+
+/* Sprites: a fixed-ratio box shows one frame of a horizontal strip; the strip steps one whole frame per drawing. */
+.sprite {
+  position: relative;
+  overflow: hidden;
+}
+.sprite > img {
+  display: block;
+  max-width: none;
+  width: calc(var(--frames) * 100%);
+  height: auto;
+}
+/* Walk strips: three outfits of four poses. Each outfit walks two strides before the next one, so the change reads
+   as a costume swap rather than a flicker (owner feedback 2026-12-16). 24 drawings per loop. */
+.sprite-walk > img {
+  animation: walk calc(24 * var(--drawing)) step-end infinite;
+}
+.sprite-late > img {
+  animation-delay: var(--cat-offset);
+}
+@keyframes walk {
+  0% {
+    transform: translateX(0.0000%);
+  }
+  4.1667% {
+    transform: translateX(-8.3333%);
+  }
+  8.3333% {
+    transform: translateX(-16.6667%);
+  }
+  12.5% {
+    transform: translateX(-25.0000%);
+  }
+  16.6667% {
+    transform: translateX(0.0000%);
+  }
+  20.8333% {
+    transform: translateX(-8.3333%);
+  }
+  25% {
+    transform: translateX(-16.6667%);
+  }
+  29.1667% {
+    transform: translateX(-25.0000%);
+  }
+  33.3333% {
+    transform: translateX(-33.3333%);
+  }
+  37.5% {
+    transform: translateX(-41.6667%);
+  }
+  41.6667% {
+    transform: translateX(-50.0000%);
+  }
+  45.8333% {
+    transform: translateX(-58.3333%);
+  }
+  50% {
+    transform: translateX(-33.3333%);
+  }
+  54.1667% {
+    transform: translateX(-41.6667%);
+  }
+  58.3333% {
+    transform: translateX(-50.0000%);
+  }
+  62.5% {
+    transform: translateX(-58.3333%);
+  }
+  66.6667% {
+    transform: translateX(-66.6667%);
+  }
+  70.8333% {
+    transform: translateX(-75.0000%);
+  }
+  75% {
+    transform: translateX(-83.3333%);
+  }
+  79.1667% {
+    transform: translateX(-91.6667%);
+  }
+  83.3333% {
+    transform: translateX(-66.6667%);
+  }
+  87.5% {
+    transform: translateX(-75.0000%);
+  }
+  91.6667% {
+    transform: translateX(-83.3333%);
+  }
+  95.8333% {
+    transform: translateX(-91.6667%);
+  }
+}
+
+/* Nap: asleep most of the 9 s, peeks with one eye, lifts her head, dozes off again. */
+.sprite-nap > img {
+  animation: nap 9s step-end infinite;
+}
+@keyframes nap {
+  0% {
+    transform: translateX(0);
+  }
+  38% {
+    transform: translateX(-33.3333%);
+  }
+  44% {
+    transform: translateX(0);
+  }
+  60% {
+    transform: translateX(-33.3333%);
+  }
+  64% {
+    transform: translateX(-66.6667%);
+  }
+  80% {
+    transform: translateX(-33.3333%);
+  }
+  86% {
+    transform: translateX(0);
+  }
+}
+.zzz {
+  animation: zzz 9s step-end infinite;
+}
+@keyframes zzz {
+  0% {
+    opacity: 1;
+  }
+  38% {
+    opacity: 0;
+  }
+  44% {
+    opacity: 1;
+  }
+  60% {
+    opacity: 0;
+  }
+  86% {
+    opacity: 1;
+  }
+}
+
+.sprite-blink > img {
+  animation: blink 4.2s step-end infinite;
+}
+@keyframes blink {
+  0% {
+    transform: translateX(0);
+  }
+  88% {
+    transform: translateX(-50%);
+  }
+  93% {
+    transform: translateX(0);
+  }
+}
+
+.drift {
+  animation: drift 7s ease-in-out infinite alternate;
+}
+@keyframes drift {
+  from {
+    transform: translateX(-36px);
+  }
+  to {
+    transform: translateX(36px);
+  }
+}
+
+.sway {
+  transform-origin: 50% 68%;
+  animation: sway 3.6s ease-in-out infinite alternate;
+}
+@keyframes sway {
+  from {
+    transform: rotate(-2deg);
+  }
+  to {
+    transform: rotate(2deg);
+  }
+}
+
+.float {
+  animation: float 2.6s ease-in-out infinite alternate;
+}
+@keyframes float {
+  from {
+    translate: 0 0;
+  }
+  to {
+    translate: 0 -10px;
+  }
+}
+
+/* Line boil (ADR-0012 exception): art only, fine pointers from 768 px, never under reduced motion (AC-146). */
+@media (prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine) and (min-width: 768px) {
+  .boil {
+    animation: boil calc(3 * var(--drawing)) step-end infinite;
+  }
+}
+@keyframes boil {
+  0% {
+    filter: url(#boil-a);
+  }
+  33% {
+    filter: url(#boil-b);
+  }
+  66% {
+    filter: url(#boil-c);
+  }
+}
+
+/* Reduced motion: every loop stops on its first drawing (AC-091, AC-145). */
+@media (prefers-reduced-motion: reduce) {
+  .sprite > img,
+  .zzz,
+  .drift,
+  .sway,
+  .float,
+  .boil {
+    animation: none !important;
+  }
+}
+
+/* Without JavaScript the page is a still: every figure shows its first drawing (EC-030). The boot script adds .js. */
+html:not(.js) .sprite > img,
+html:not(.js) .zzz,
+html:not(.js) .drift,
+html:not(.js) .sway,
+html:not(.js) .float,
+html:not(.js) .boil {
+  animation: none !important;
 }
 
 /* Lenis */
@@ -126,73 +454,34 @@ html.lenis body {
   overscroll-behavior: contain;
 }
 
-/* Hero elements hide only when JS is present and motion is allowed, so the intro has a clean first frame (AC-007). */
+/* The intro curtain exists only with JavaScript, motion allowed, and no earlier intro in this tab (AC-092). */
 .intro-overlay {
   display: none;
 }
 @media (prefers-reduced-motion: no-preference) {
-  html.js [data-intro] {
-    visibility: hidden;
-  }
-  html.js .intro-overlay {
-    display: block;
+  html.js:not(.intro-skip) .intro-overlay {
+    display: flex;
   }
 }
 
-@keyframes intro-rise {
-  from {
-    transform: translateY(115%);
-  }
-  to {
-    transform: translateY(0);
+/* Menu dialog (AC-149): full height on the right, dimmed page behind. */
+.menu-dialog {
+  border: 0;
+  color: inherit;
+}
+.menu-dialog::backdrop {
+  background: rgb(20 18 16 / 0.45);
+}
+
+/* An answer fades up as its question opens; transform and opacity only. */
+@media (prefers-reduced-motion: no-preference) {
+  .faq[open] .faq-answer {
+    animation: answer-in 0.45s var(--ease-settle);
   }
 }
-@keyframes intro-fade {
+@keyframes answer-in {
   from {
     opacity: 0;
-    transform: translateY(12px);
+    transform: translateY(-8px);
   }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-.intro-char {
-  animation: intro-rise 1.1s var(--ease-expo) both;
-}
-.intro-fade {
-  animation: intro-fade 0.7s ease-out both;
-}
-
-/* Pills: animated fill on fine pointers with motion; elsewhere hover and press show the filled state at once. */
-.pill:hover .pill-label,
-.pill:focus-visible .pill-label,
-.pill:active .pill-label {
-  color: var(--color-ink);
-}
-.pill:focus-visible .pill-fill,
-.pill:not([data-animated]):is(:hover, :active) .pill-fill {
-  clip-path: circle(150% at 50% 50%) !important;
-}
-
-/* Touch devices get their own press feedback instead of the grey tap flash. */
-html {
-  -webkit-tap-highlight-color: transparent;
-}
-
-/* Rolling label: the parent link or button drives it, so the hover state stays pure CSS. */
-.roll > span {
-  transition: transform 0.6s var(--ease-expo);
-}
-:is(a, button):is(:hover, :focus-visible) .roll > span {
-  transform: translateY(-100%);
-}
-
-@keyframes spin {
-  to {
-    transform: rotate(360deg);
-  }
-}
-.spin-slow {
-  animation: spin 16s linear infinite;
 }

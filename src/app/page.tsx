@@ -1,42 +1,59 @@
+import { Intro } from "@/components/motion/intro";
 import { About } from "@/components/sections/about";
-import { Capabilities } from "@/components/sections/capabilities";
-import { Contact } from "@/components/sections/contact";
+import { Build } from "@/components/sections/build";
 import { Experience } from "@/components/sections/experience";
+import { Footer } from "@/components/sections/footer";
 import { Hero } from "@/components/sections/hero";
-import { Marquee } from "@/components/sections/marquee";
+import { Proof } from "@/components/sections/proof";
+import { Questions } from "@/components/sections/questions";
+import { Ribbon } from "@/components/sections/ribbon";
 import { Testimonials } from "@/components/sections/testimonials";
 import { Work } from "@/components/sections/work";
-import { Header } from "@/components/site/header";
-import { achievements, education, experience, profile, program, projects, skills } from "@/content/portfolio";
+import { contact, profile, projects, stack } from "@/content/portfolio";
 import { testimonials } from "@/content/testimonials";
+import { mailtoHref } from "@/lib/mailto";
 import { showTestimonials } from "@/lib/testimonials";
 
-const MARQUEE = ["Flutter", "Next.js", "Supabase", "React Native", "PostgreSQL", "Applied AI", "TypeScript", "Appwrite"];
+// Desktop header pills follow the canvas; the menu lists every section in page order.
+const NAV = [
+  { href: "#work", label: "Work" },
+  { href: "#about", label: "About" },
+  { href: "#questions", label: "Questions" },
+];
 
 export default function Home() {
   // Filtered here, on the server, so entries still waiting for approval never reach a client prop (BR-008).
   const quotes = showTestimonials(testimonials);
-  const contactNumber = quotes.length > 0 ? "07" : "06";
+  const mailto = profile.email ? mailtoHref(profile.email, contact.subject, contact.body) : null;
+  const sections = [
+    { href: "#work", label: "Work" },
+    { href: "#about", label: "About" },
+    { href: "#experience", label: "Experience" },
+    { href: "#proof", label: "Proof" },
+    { href: "#questions", label: "Questions" },
+    { href: "#contact", label: "Contact" },
+  ];
 
   return (
     <>
-      <a href="#main" className="label sr-only z-[80] bg-accent px-4 py-3 text-ink focus:not-sr-only focus:fixed focus:left-4 focus:top-4">
+      <a href="#main" className="sr-only z-[95] rounded-full bg-yellow px-5 py-3 font-semibold text-ink focus:not-sr-only focus:fixed focus:top-4 focus:left-4">
         Skip to content
       </a>
-      <Header name={profile.name} />
-      <main id="main">
-        <Hero profile={profile} />
-        {/* One rounded sheet slides over the pinned hero and lifts off the footer; overflow-clip keeps sticky columns working. */}
-        <div className="relative z-10 overflow-clip rounded-[28px] bg-ink shadow-[0_-30px_60px_rgba(0,0,0,0.45)] md:rounded-[56px]">
-          <Marquee items={MARQUEE} />
-          <About profile={profile} />
-          <Work projects={projects} quotes={quotes} />
-          <Experience entries={experience} program={program} education={education} projects={projects} />
-          <Capabilities skills={skills} achievements={achievements} />
-          <Testimonials testimonials={quotes} projects={projects} number="06" />
-        </div>
+      <Intro />
+      <main id="main" tabIndex={-1}>
+        <Hero mailto={mailto} nav={NAV} sections={sections} elsewhere={profile.links} />
+        <Ribbon items={stack} />
+        <About />
+        <Work projects={projects} quotes={quotes} />
+        <Build />
+        <Experience />
+        <Proof />
+        <Testimonials testimonials={quotes} projects={projects} />
+        <Questions />
+        {/* F-013 mounts the Ask Yuzu card here. */}
+        <div id="ask" />
       </main>
-      <Contact profile={profile} number={contactNumber} />
+      <Footer mailto={mailto} />
     </>
   );
 }

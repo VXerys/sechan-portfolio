@@ -31,9 +31,22 @@ export type Project = {
   links: Link[];
   featured: boolean;
   imageHint: string;
+  // Featured cards only (F-012): a shorter title, three chips and one sticker, each restating a fact above.
+  card?: ProjectCard;
 };
+export type Tone = "ink" | "espresso" | "yellow" | "orange" | "paper";
+export type ProjectCard = { title?: string; chips: string[]; sticker: { text: string; tone: Tone } };
 // legalName is shown small under the brand, so a reader can match the company on official records.
-export type Experience = { company: string; legalName?: string; role: string; period: string; points: string[] };
+// stat and line feed the F-012 job cards; both restate a point below them.
+export type Experience = {
+  company: string;
+  legalName?: string;
+  role: string;
+  period: string;
+  points: string[];
+  line: string;
+  stat: { value: string; text: string };
+};
 // No capstone field: about-me records no VERIFIED capstone partner, so the card cannot name one (BR-011).
 export type Program = { name: string; path: string; role: string; period: string; status: string };
 // Projects are referenced by slug so a chip can only point at a case study or More work row that exists.
@@ -48,7 +61,18 @@ export type Education = {
   projectsLabel: string;
   projects: EducationProject[];
 };
-export type Achievement = { title: string; issuer: string; year: string; note: string | null };
+// Proof cards (F-012) split the title into a headline and a sub line; shown: false keeps an entry in the
+// record but off the page (owner decision 2026-12-16: Database Foundations is left out).
+export type Achievement = {
+  title: string;
+  issuer: string;
+  year: string;
+  note: string | null;
+  kind: "Award" | "Funding" | "Paper" | "Program" | "Certification" | "Course";
+  headline: string;
+  sub: string;
+  shown: boolean;
+};
 export type SkillGroup = { group: string; items: string[] };
 // Availability copy follows the owner's positioning decision of 2026-10-16: freelance first, then full-time, then internships.
 export type Contact = { ctaLabel: string; subject: string; body: string; hiringLabel: string };
@@ -116,6 +140,10 @@ export const projects: Project[] = [
     ],
     featured: true,
     imageHint: "BookMate Google Play listing or reading activity screen, phone frame",
+    card: {
+      chips: ["Mobile app", "Flutter · Supabase", "Main contributor"],
+      sticker: { text: "Live on Google Play", tone: "yellow" },
+    },
   },
   {
     slug: "marketiv",
@@ -145,6 +173,10 @@ export const projects: Project[] = [
     links: [{ label: "Website", href: "https://marketiv.id" }],
     featured: true,
     imageHint: "MSME or creator dashboard in a desktop browser, or the KMI EXPO 2026 booth",
+    card: {
+      chips: ["Marketplace", "Next.js · Appwrite", "Co-Founder and CTO"],
+      sticker: { text: "Funded by P2MW 2026", tone: "ink" },
+    },
   },
   {
     slug: "cartify",
@@ -177,6 +209,10 @@ export const projects: Project[] = [
     ],
     featured: true,
     imageHint: "Cartify cart screen with budget bar and voice input, phone frame",
+    card: {
+      chips: ["Mobile app, applied AI", "Lead engineer", "First author"],
+      sticker: { text: "SENTIMETER 2026 paper", tone: "orange" },
+    },
   },
   {
     slug: "clinic-information-system",
@@ -204,6 +240,11 @@ export const projects: Project[] = [
     links: [],
     featured: true,
     imageHint: "Clinic dashboard with dummy data only, desktop browser; never real patient data",
+    card: {
+      title: "Clinic system",
+      chips: ["Web app", "Klinik Cikidang Medika", "Sole developer"],
+      sticker: { text: "Delivered to client", tone: "espresso" },
+    },
   },
   {
     slug: "fluxa",
@@ -367,6 +408,8 @@ export const experience: Experience[] = [
       "Co-built the Appwrite backend: Midtrans payments, escrow, creator withdrawals and a Vertex AI campaign brief generator.",
       "Added idempotency keys to checkout so retries cannot create a second payment.",
     ],
+    line: "Marketplace for MSMEs and micro-creators, Next.js 16",
+    stat: { value: "231", text: "commits authored, of 398 in the main repository." },
   },
   {
     // Brand name per the owner (2026-10-16); the legal entity is PT Nugraha Kreasi Digital.
@@ -381,6 +424,8 @@ export const experience: Experience[] = [
       "Welling (React Native Expo, South Korean client): built the Community feature and fixed the test-strip scan flow with a teammate.",
       "Full on-site Feb to Jun 2026, then on-site 2 to 3 days a week from Jul to Oct 2026, maintaining BookMate.",
     ],
+    line: "BookMate, Flutter and Supabase",
+    stat: { value: "286", text: "of 326 BookMate commits, as its main contributor." },
   },
   {
     company: "Freelance",
@@ -392,6 +437,8 @@ export const experience: Experience[] = [
       "InztaMoto: moved a JavaScript ERP into a Next.js 14 shell without stopping daily operations.",
       "Also built a wedding invitation site with a live RSVP guestbook and an admin panel (Next.js 16, Supabase).",
     ],
+    line: "Clinic, garment finance and ERP builds",
+    stat: { value: "7,493", text: "legacy rows migrated into the Klinik Cikidang Medika system." },
   },
 ];
 
@@ -425,36 +472,42 @@ export const achievements: Achievement[] = [
     issuer: "Belmawa Kemendikbudristek RI and Universitas Jenderal Soedirman",
     year: "2026",
     note: "Team award with Marketiv. I built the platform and demoed it at the booth.",
+    kind: "Award", headline: "Juara Harapan 2", sub: "KMI EXPO 2026 · Digital Business (Early Stage)", shown: true,
   },
   {
     title: "P2MW 2026 Funding Recipient",
     issuer: "Kemendikbudristek RI",
     year: "2026",
     note: "National student entrepreneurship funding for Marketiv.",
+    kind: "Funding", headline: "P2MW 2026", sub: "Funding Recipient", shown: true,
   },
   {
     title: "First Author and Presenter, SENTIMETER 2026",
     issuer: "Universitas Nusa Putra",
     year: "2026",
     note: "Paper on Cartify, a voice shopping assistant. Proceedings Vol 5, pp. 62-75.",
+    kind: "Paper", headline: "SENTIMETER 2026", sub: "First Author and Presenter", shown: true,
   },
   {
     title: "Next-Gen AI Engineer path, Asah 2026",
     issuer: "Dicoding Indonesia, supported by GoTo",
     year: "2026",
     note: "Certified independent study, Aug 2026 to Jan 2027. In progress.",
+    kind: "Program", headline: "Asah 2026", sub: "Next-Gen AI Engineer path", shown: true,
   },
   {
     title: "MTCNA (MikroTik Certified Network Associate)",
     issuer: "MikroTik",
     year: "2026",
     note: "Credential ID 2605NA1866",
+    kind: "Certification", headline: "MTCNA", sub: "MikroTik Certified Network Associate", shown: true,
   },
   {
     title: "Database Foundations",
     issuer: "Oracle Academy",
     year: "2025",
     note: "Award of completion",
+    kind: "Course", headline: "Database Foundations", sub: "Award of completion", shown: false,
   },
 ];
 
@@ -486,4 +539,103 @@ export const contact: Contact = {
   subject: "Project inquiry from your portfolio",
   body: "Hi Sechan,\n\nI'd like to talk about:\n- Project or role:\n- Timeline:\n- Budget range (optional):\n\nThanks,\n",
   hiringLabel: "Hiring? Find me on LinkedIn",
+};
+
+// F-012 additions. Each line restates a fact above or an owner decision; none adds a new claim (BR-019, BR-023).
+
+// Working hours, owner decision 2026-12-16 ("dari jam 9 pagi sampai jam 5 sore").
+export const hours = { days: "Monday–Friday", time: "09:00 – 17:00", zone: "GMT+7", place: "Sukabumi, ID" };
+
+export const availabilityList: Array<{ label: string; first?: boolean }> = [
+  { label: "Freelance builds", first: true },
+  { label: "Full-time roles" },
+  { label: "3 to 6 month internships" },
+];
+
+export const heroStickers = { primary: "Freelance first", stack: "Flutter · Next.js · Applied AI" };
+
+export const stack = ["Flutter", "Next.js", "Supabase", "Applied AI", "React Native", "Appwrite"];
+
+// The three habits from profile.manifesto, as stickers around the About paragraph.
+export const aboutStickers = ["Plan first", "Money rules tested", "Access in the DB"];
+
+export type Service = { id: "mobile" | "web" | "backend" | "ai"; title: string; text: string; projects: string[] };
+// projects are slugs, so a service can only cite a case study that exists.
+export const services: Service[] = [
+  {
+    id: "mobile",
+    title: "Mobile apps",
+    text: "Flutter or React Native, built offline-first for weak signal and released to Google Play.",
+    projects: ["bookmate", "fluxa", "cartify"],
+  },
+  {
+    id: "web",
+    title: "Web dashboards",
+    text: "Next.js dashboards where each role sees only its own data, from clinics to finance.",
+    projects: ["clinic-information-system", "visualkain-finance", "marketiv"],
+  },
+  {
+    id: "backend",
+    title: "Backend and data",
+    text: "Supabase or Appwrite with row-level security, versioned migrations and tested money rules.",
+    projects: ["clinic-information-system", "marketiv"],
+  },
+  {
+    id: "ai",
+    title: "Applied AI",
+    text: "Speech and LLM features that turn messy input into typed data the app can trust.",
+    projects: ["cartify", "fluxa"],
+  },
+];
+
+export type Faq = { question: string; answer: string };
+// Every name and number in an answer also appears in the content above (faq.test.ts, AC-142).
+export const faq: Faq[] = [
+  {
+    question: "Do you take freelance projects?",
+    answer:
+      "Yes, freelance comes first. I build mobile and web projects from first spec to launch, and I work remote or hybrid from Sukabumi, Bandung or Jakarta.",
+  },
+  {
+    question: "What do you usually build with?",
+    answer:
+      "Flutter and React Native for mobile, Next.js for the web, Supabase or Appwrite for the backend, and applied AI on top where it earns its place.",
+  },
+  {
+    question: "Are you open to full-time roles or internships?",
+    answer: "Yes. After freelance, I am open to full-time roles and 3 to 6 month internships.",
+  },
+  {
+    question: "Can you add AI features to an app I already have?",
+    answer:
+      "That is the applied AI part of my work: speech and LLM features that turn messy input into typed data the app can trust, as in Cartify and Fluxa.",
+  },
+  {
+    question: "Have you shipped anything people actually use?",
+    answer:
+      "BookMate is live on Google Play, and the clinic system was delivered to Klinik Cikidang Medika, including a migration of 7,493 legacy rows.",
+  },
+  {
+    question: "How do we start?",
+    answer:
+      "Email me with what you want to build. The Start a project button opens an email draft that asks for the project, the timeline and an optional budget range.",
+  },
+];
+
+// Section lines and hand-written notes from the canvas. Notes are jokes about what a label already says.
+export const sectionCopy = {
+  work: "Four case studies, each with the problem, what I built myself, the stack, and outcomes I can prove.",
+  experience: "A startup I co-founded, an internship that shipped to Google Play, and freelance builds for real clients.",
+  footer: "Made with two cats on review duty.",
+  // Fixed rather than computed: the page is prerendered, and a build-time clock would be the only moving part.
+  copyrightYear: "2026",
+};
+
+export const notes = {
+  me: "that's me",
+  cats: "my code review team",
+  work: "all real, no lorem",
+  workday: "a normal workday",
+  proof: "receipts included",
+  nap: "off duty",
 };

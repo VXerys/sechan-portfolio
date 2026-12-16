@@ -1,37 +1,39 @@
 import type { Metadata, Viewport } from "next";
-import { Archivo, Host_Grotesk, Instrument_Serif, JetBrains_Mono } from "next/font/google";
+import { Bricolage_Grotesque, Caveat, Inter_Tight, Jost } from "next/font/google";
 
-import { Intro } from "@/components/motion/intro";
-import { SliceTransition } from "@/components/motion/slice-transition";
+import { BoilFilters } from "@/components/art/boil-filters";
 import { SmoothScroll } from "@/components/motion/smooth-scroll";
-import { Cursor } from "@/components/site/cursor";
 import { profile, siteUrl } from "@/content/portfolio";
+import { INTRO_SEEN_KEY } from "@/lib/motion/timing";
+import { COLOR } from "@/lib/tokens";
 import "./globals.css";
 
-const archivo = Archivo({
-  variable: "--font-archivo",
+// Condensed display face: the width axis drives the poster headings (font-stretch 75%), opsz keeps large sizes tight.
+const bricolage = Bricolage_Grotesque({
+  variable: "--font-bricolage",
   subsets: ["latin"],
-  axes: ["wdth"],
+  axes: ["opsz", "wdth"],
   display: "swap",
 });
 
-const hostGrotesk = Host_Grotesk({
-  variable: "--font-host",
+const interTight = Inter_Tight({
+  variable: "--font-inter-tight",
   subsets: ["latin"],
   display: "swap",
 });
 
-const instrument = Instrument_Serif({
-  variable: "--font-instrument",
+// The wordmark and hand notes use one weight each, so only that file is downloaded.
+const jost = Jost({
+  variable: "--font-jost",
   subsets: ["latin"],
-  weight: "400",
-  style: ["normal", "italic"],
+  weight: "500",
   display: "swap",
 });
 
-const jetbrains = JetBrains_Mono({
-  variable: "--font-jetbrains",
+const caveat = Caveat({
+  variable: "--font-caveat",
   subsets: ["latin"],
+  weight: "700",
   display: "swap",
 });
 
@@ -52,29 +54,28 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#0c0c0b",
+  themeColor: COLOR.blush,
 };
 
-// Runs before paint: marks JS as available, stops the browser restoring a mid-page scroll under the intro, and
-// removes the class again if the intro never starts (script error), so content always shows.
-const bootScript = `document.documentElement.classList.add('js');if('scrollRestoration' in history){history.scrollRestoration='manual'}setTimeout(function(){if(!document.documentElement.dataset.intro){document.documentElement.classList.remove('js')}},6000);`;
+// Runs before paint. Marks JS as available; skips the intro when it already played in this tab, motion is reduced
+// (AC-092), or the visit is a deep link (another page, or a #section that the curtain would scroll away from), and
+// only then takes over scroll restoration. If the intro never starts (script error), the curtain is dropped so
+// content always shows.
+const bootScript = `(function(){var d=document.documentElement;d.classList.add('js');var skip=false;try{skip=sessionStorage.getItem('${INTRO_SEEN_KEY}')==='1'}catch(e){}if(window.matchMedia('(prefers-reduced-motion: reduce)').matches)skip=true;if(skip||location.pathname!=='/'||location.hash){d.classList.add('intro-skip')}else{if('scrollRestoration' in history){history.scrollRestoration='manual'}setTimeout(function(){if(!d.dataset.intro){d.classList.add('intro-skip')}},6000)}})();`;
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
-      className={`${archivo.variable} ${hostGrotesk.variable} ${instrument.variable} ${jetbrains.variable}`}
+      className={`${bricolage.variable} ${interTight.variable} ${jost.variable} ${caveat.variable}`}
       suppressHydrationWarning
     >
       <head>
         <script dangerouslySetInnerHTML={{ __html: bootScript }} />
       </head>
       <body>
+        <BoilFilters />
         <SmoothScroll />
-        <Intro />
-        <SliceTransition />
-        <Cursor />
-        <div className="grain" aria-hidden="true" />
         {children}
       </body>
     </html>

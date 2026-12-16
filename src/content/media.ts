@@ -1,6 +1,5 @@
 import type { StaticImageData } from "next/image";
 
-import portrait from "@/assets/images/portrait.webp";
 import cartifyCover from "@/assets/images/cartify-cover.webp";
 import bookmatePoster from "@/assets/images/bookmate-web-poster.webp";
 import marketivPoster from "@/assets/images/marketiv-landing-poster.webp";
@@ -15,11 +14,6 @@ export type ProjectMedia = {
   composed?: boolean;
   // A screen recording that plays while the frame is in view; src stays the poster for reduced motion and loading.
   video?: { src: string; type: string };
-};
-
-export const portraitImage = {
-  src: portrait,
-  alt: "Portrait of M Sechan Alfarisi in a black suit and red tie against a red backdrop",
 };
 
 // Listing covers (F-010) replace the posters; Marketiv and BookMate play recordings of their live websites instead,

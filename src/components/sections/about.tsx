@@ -1,91 +1,56 @@
-"use client";
+import { Sticker } from "@/components/art/sticker";
+import { Scene } from "@/components/motion/scene";
+import { WordFill } from "@/components/motion/word-fill";
+import { aboutStickers, education, hours, profile, projects } from "@/content/portfolio";
 
-import { useRef } from "react";
+const TONES = ["orange", "ink", "yellow"] as const;
 
-import { Reveal } from "@/components/motion/reveal";
-import { Scramble } from "@/components/motion/scramble";
-import type { Profile } from "@/content/portfolio";
-import { gsap, MOTION_OK, SplitText, useGSAP } from "@/lib/motion/gsap";
-
-export function About({ profile }: { profile: Profile }) {
-  const section = useRef<HTMLElement>(null);
-  const statement = useRef<HTMLParagraphElement>(null);
-  const glyph = useRef<HTMLSpanElement>(null);
-  const [education, roles, ai] = profile.about;
-
-  useGSAP(
-    () => {
-      const el = statement.current;
-      if (!el) return;
-      const mm = gsap.matchMedia();
-      mm.add(MOTION_OK, () => {
-        // Scrubbed reading pace: each word lights up as the paragraph crosses the viewport.
-        const split = SplitText.create(el, { type: "words", aria: "auto" });
-        gsap.fromTo(
-          split.words,
-          { opacity: 0.14 },
-          { opacity: 1, ease: "none", stagger: 0.1, scrollTrigger: { trigger: el, start: "top 80%", end: "bottom 45%", scrub: true } },
-        );
-        gsap.fromTo(
-          glyph.current,
-          { rotate: -30, scale: 0.85 },
-          { rotate: 150, scale: 1.05, ease: "none", scrollTrigger: { trigger: section.current, start: "top bottom", end: "bottom top", scrub: true } },
-        );
-        return () => split.revert();
-      });
-      return () => mm.revert();
-    },
-    { scope: section },
-  );
-
-  const facts = [
-    { label: "Now", body: roles },
-    { label: "Study", body: education },
-    { label: "Applied AI", body: ai },
+// About (FR-051): the "how I work" line from profile.manifesto, filled while scrolling, with its three habits as
+// stickers and three facts as pills.
+export function About() {
+  const words = [
+    ...profile.manifesto.text.split(" ").map((text) => ({ text, accent: false })),
+    ...profile.manifesto.accent.split(" ").map((text) => ({ text, accent: true })),
+  ];
+  const marketivRole = projects.find((project) => project.slug === "marketiv")?.role.replace("&", "and");
+  const pills = [
+    { label: "Study", value: `Informatics, ${education.institution} · GPA ${education.gpa}` },
+    ...(marketivRole ? [{ label: "Now", value: `${marketivRole} at Marketiv` }] : []),
+    { label: "Based in", value: `${hours.place.split(",")[0]} · remote or hybrid` },
   ];
 
   return (
-    <section ref={section} id="about" data-section="01" data-section-label="About" aria-labelledby="about-title" className="relative overflow-hidden px-4 py-16 md:px-8 md:py-24">
-      <span
-        ref={glyph}
-        aria-hidden="true"
-        className="pointer-events-none absolute -right-[18vw] top-0 select-none font-serif text-[95vw] leading-none text-ink-2 md:-right-[8vw] md:text-[62vw]"
-      >
-        ✳
-      </span>
-      <div className="relative grid gap-10 md:grid-cols-12">
-        <h2 id="about-title" className="label text-muted md:col-span-3">
-          <Scramble text="(01) How I work" />
-        </h2>
-        <p ref={statement} className="statement text-[2.6rem] md:col-span-9 md:text-[5.2vw]">
-          {profile.manifesto.text} <em>{profile.manifesto.accent}</em>
-        </p>
-      </div>
-
-      <div className="relative mt-20 grid gap-px overflow-hidden border border-line bg-line md:mt-28 md:grid-cols-3">
-        {facts.map((fact, index) => (
-          <Reveal key={fact.label} mode="clip" delay={index * 0.1} className="group relative bg-ink p-6 transition-colors duration-500 hover:bg-ink-2 md:p-8">
-            <h3 className="label flex items-center justify-between text-accent">
-              {fact.label}
-              <span aria-hidden="true" className="text-muted transition-transform duration-500 ease-[var(--ease-expo)] group-hover:rotate-90">
-                +
-              </span>
-            </h3>
-            <p className="mt-4 text-[1.0625rem] leading-relaxed text-paper/80">{fact.body}</p>
-          </Reveal>
+    <Scene id="about" aria-labelledby="about-title" tabIndex={-1} className="flex scroll-mt-6 flex-col items-center overflow-x-clip gap-10 px-4 pt-14 pb-16 md:gap-14 md:px-7 md:pt-[120px] md:pb-[150px]">
+      <h2 id="about-title" data-rise className="label">
+        A bit about me
+      </h2>
+      <div className="relative max-w-[1180px]">
+        <WordFill words={words} className="display text-center text-[2.125rem] leading-none tracking-[-0.01em] normal-case md:text-[clamp(2.25rem,4.6vw,4.25rem)] md:leading-[1.02]" />
+        {aboutStickers.map((text, index) => (
+          <Sticker
+            key={text}
+            tone={TONES[index]}
+            tilt={[-7, 6, -3][index]}
+            className={
+              [
+                "-top-9 left-0 text-sm md:-top-[34px] md:left-[-1%] md:text-base",
+                "-top-10 right-[-5%] hidden md:inline-flex",
+                "-bottom-12 left-[12%] text-sm md:-bottom-[58px] md:text-base",
+              ][index]
+            }
+          >
+            {text}
+          </Sticker>
         ))}
       </div>
-
-      <dl className="label relative mt-10 grid gap-4 text-muted sm:grid-cols-2">
-        <div>
-          <dt className="sr-only">Location</dt>
-          <dd>{profile.location}</dd>
-        </div>
-        <div className="sm:text-right">
-          <dt className="sr-only">Availability</dt>
-          <dd className="normal-case tracking-normal">{profile.availability}</dd>
-        </div>
-      </dl>
-    </section>
+      <ul data-rise className="mt-3 flex max-w-[1120px] flex-wrap justify-center gap-2 md:gap-3">
+        {pills.map((pill) => (
+          <li key={pill.label} className="pill min-h-12 text-base md:min-h-14 md:text-[1.0625rem]">
+            <b className="font-semibold">{pill.label}</b>
+            <span className="whitespace-normal">{pill.value}</span>
+          </li>
+        ))}
+      </ul>
+    </Scene>
   );
 }
