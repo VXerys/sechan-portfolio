@@ -1,6 +1,6 @@
 <!-- GENERATED FILE — DO NOT EDIT. Rendered by `npm run context:render`.
 Source: sdd.config.json, docs/steering/, docs/specs/F-*/, docs/context/ASSUMPTIONS.md, docs/handoff/current.md.
-source_hash: 0168c0fd58a47fb5d3741568db19df02d281e29945d874b6b07d412eb29417dc -->
+source_hash: f799dba2d4723d9f5f6bb7ec24330eef968d124fe8e1f74dc08c96987317fb92 -->
 
 # Project Progress
 
@@ -108,3 +108,21 @@ source_hash: 0168c0fd58a47fb5d3741568db19df02d281e29945d874b6b07d412eb29417dc --
 | T-037 Content and tests | done | FR-033, FR-034, FR-035 |  | EV-029 |
 | T-038 Experience UI and project chips | done | FR-033, FR-034 | T-037 | EV-029, EV-030, EV-031 |
 | T-039 Verification | done | FR-033, FR-034, FR-035 | T-037, T-038 | EV-029, EV-030, EV-031 |
+
+## F-012 — Cat studio redesign (`implementing`, in_progress)
+
+| Task | Status | Requirements | Depends on | Evidence |
+|---|---|---|---|---|
+| T-056 Tokens, fonts, and ADR-0012 | in_progress | FR-045, FR-046 |  |  |
+| T-057 Art set | planned | FR-048, FR-054, FR-055, FR-056, FR-057 | T-056 |  |
+| T-058 Art primitives and loops | planned | FR-048, FR-058 | T-057 |  |
+| T-059 Content additions | planned | FR-053, FR-054, FR-055, FR-056, FR-057 | T-056 |  |
+| T-060 Header and menu | planned | FR-047 | T-058 |  |
+| T-061 Hero, intro, and ribbon | planned | FR-048, FR-049, FR-050 | T-058, T-059, T-060 |  |
+| T-062 Selected work and case studies | planned | FR-052 | T-061 |  |
+| T-063 About and What I can build | planned | FR-051, FR-053 | T-061 |  |
+| T-064 Experience and Proof | planned | FR-054, FR-055 | T-061 |  |
+| T-065 Questions, testimonials, and footer | planned | FR-056, FR-057 | T-061 |  |
+| T-066 Line boil | planned | FR-058 | T-058 |  |
+| T-067 Retire old pieces | planned | FR-059 | T-062, T-063, T-064, T-065 |  |
+| T-068 Phase verification and quality gate | planned | FR-045, FR-046, FR-047, FR-048, FR-049, FR-050, FR-051, FR-052, FR-053, FR-054, FR-055, FR-056, FR-057, FR-058, FR-059 | T-066, T-067 |  |

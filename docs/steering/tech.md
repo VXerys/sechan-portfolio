@@ -47,6 +47,7 @@ Run these before claiming any task done. Report a command that cannot run; never
 - Every GSAP animation lives in a client component inside `useGSAP` (scoped, auto-reverted). Register plugins once in `src/lib/motion/`.
 - Every animation has a `prefers-reduced-motion` path built with `gsap.matchMedia()`; content is readable with JavaScript disabled.
 - Animate `transform` and `opacity` only; no layout properties in scroll-linked tweens.
+- One exception (ADR-0012): illustrations may cycle a stepped SVG displacement filter (line boil) on fine pointers from 768 px; never on text, never scroll-linked, off under reduced motion.
 
 ## Environment and secrets
 

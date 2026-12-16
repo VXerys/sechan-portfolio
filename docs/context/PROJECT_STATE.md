@@ -1,13 +1,13 @@
 <!-- GENERATED FILE — DO NOT EDIT. Rendered by `npm run context:render`.
 Source: sdd.config.json, docs/steering/, docs/specs/F-*/, docs/context/ASSUMPTIONS.md, docs/handoff/current.md.
-source_hash: 0168c0fd58a47fb5d3741568db19df02d281e29945d874b6b07d412eb29417dc -->
+source_hash: f799dba2d4723d9f5f6bb7ec24330eef968d124fe8e1f74dc08c96987317fb92 -->
 
 # Project State
 
-- Generated at: 2026-10-19T12:52:04.890Z
+- Generated at: 2026-12-16T12:18:48.279Z
 - Project: Sechan Portfolio (tier `lite`)
 - Active: F-001 / T-005
-- Open assumptions: 1
+- Open assumptions: 2
 - Blocked tasks: none
 
 ## Features
@@ -25,19 +25,20 @@ source_hash: 0168c0fd58a47fb5d3741568db19df02d281e29945d874b6b07d412eb29417dc --
 | F-009 Mobile polish, section indicator, motion set 2 | implementing | in_progress | 0 | 0 | 0 | 1 | 4 | 0 |
 | F-010 Project listing images | verification | complete | 0 | 0 | 0 | 0 | 10 | 1 |
 | F-011 Experience highlights and clinic naming | verification | complete | 0 | 0 | 0 | 0 | 3 | 0 |
+| F-012 Cat studio redesign | implementing | in_progress | 12 | 1 | 0 | 0 | 0 | 0 |
 
 <!-- GENERATED:GIT_FACTS:START -->
 ## Git
 
-- Branch: `fix/intro-greeting`
-- HEAD: `b3ac4bc`
+- Branch: `feat/F-012-cat-studio`
+- HEAD: `aff510d`
 - Worktree: dirty
 
 Recent commits:
 
-- `b3ac4bc Merge pull request #14 from VXerys/fix/more-work-gallery-copy`
-- `f0d2257 feat(F-010): story-led listing covers instead of a repeated title`
-- `6aef67f Merge pull request #13 from VXerys/fix/more-work-gallery-copy`
-- `f66e72c docs(F-010): point the handoff at an F-010 task`
-- `25d08a5 fix(F-010): show panel covers on desktop, hold tapped row, Cartify cover, manifesto copy`
+- `aff510d content: mark the Mangcoding internship as ended (Feb to Oct 2026)`
+- `7c7f652 Merge pull request #20 from VXerys/feat/bookmate-video-links`
+- `cdd950a feat(work): BookMate plays its website, Website links, cleaner recordings`
+- `37c5398 Merge pull request #19 from VXerys/feat/marketiv-landing-video`
+- `e5fd5ce feat(work): Marketiv plays its landing page and lists its screens`
 <!-- GENERATED:GIT_FACTS:END -->

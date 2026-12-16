@@ -1,6 +1,6 @@
 <!-- GENERATED FILE — DO NOT EDIT. Rendered by `npm run adapters:sync`.
 Source: docs/steering/, sdd.config.json.
-source_hash: 57c9392c6e3987c4f6da79a4386b651dd320b8f35c200d99cd59174b1b015262 -->
+source_hash: a2cfeca14a3a989459f72946b36102c6142f59523b96a62507f6fcf57eee2939 -->
 
 # Repository contract: Sechan Portfolio
 
@@ -140,6 +140,7 @@ Run these before claiming any task done. Report a command that cannot run; never
 - Every GSAP animation lives in a client component inside `useGSAP` (scoped, auto-reverted). Register plugins once in `src/lib/motion/`.
 - Every animation has a `prefers-reduced-motion` path built with `gsap.matchMedia()`; content is readable with JavaScript disabled.
 - Animate `transform` and `opacity` only; no layout properties in scroll-linked tweens.
+- One exception (ADR-0012): illustrations may cycle a stepped SVG displacement filter (line boil) on fine pointers from 768 px; never on text, never scroll-linked, off under reduced motion.
 
 ### Environment and secrets
 

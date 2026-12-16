@@ -600,6 +600,150 @@ features:
           - EV-029
           - EV-030
           - EV-031
+  - id: F-012
+    title: Cat studio redesign
+    status: implementing
+    phase: in_progress
+    spec_path: docs/specs/F-012-cat-studio-redesign
+    tasks:
+      - id: T-056
+        title: Tokens, fonts, and ADR-0012
+        status: in_progress
+        requirements:
+          - FR-045
+          - FR-046
+        depends_on: []
+        evidence: []
+      - id: T-057
+        title: Art set
+        status: planned
+        requirements:
+          - FR-048
+          - FR-054
+          - FR-055
+          - FR-056
+          - FR-057
+        depends_on:
+          - T-056
+        evidence: []
+      - id: T-058
+        title: Art primitives and loops
+        status: planned
+        requirements:
+          - FR-048
+          - FR-058
+        depends_on:
+          - T-057
+        evidence: []
+      - id: T-059
+        title: Content additions
+        status: planned
+        requirements:
+          - FR-053
+          - FR-054
+          - FR-055
+          - FR-056
+          - FR-057
+        depends_on:
+          - T-056
+        evidence: []
+      - id: T-060
+        title: Header and menu
+        status: planned
+        requirements:
+          - FR-047
+        depends_on:
+          - T-058
+        evidence: []
+      - id: T-061
+        title: Hero, intro, and ribbon
+        status: planned
+        requirements:
+          - FR-048
+          - FR-049
+          - FR-050
+        depends_on:
+          - T-058
+          - T-059
+          - T-060
+        evidence: []
+      - id: T-062
+        title: Selected work and case studies
+        status: planned
+        requirements:
+          - FR-052
+        depends_on:
+          - T-061
+        evidence: []
+      - id: T-063
+        title: About and What I can build
+        status: planned
+        requirements:
+          - FR-051
+          - FR-053
+        depends_on:
+          - T-061
+        evidence: []
+      - id: T-064
+        title: Experience and Proof
+        status: planned
+        requirements:
+          - FR-054
+          - FR-055
+        depends_on:
+          - T-061
+        evidence: []
+      - id: T-065
+        title: Questions, testimonials, and footer
+        status: planned
+        requirements:
+          - FR-056
+          - FR-057
+        depends_on:
+          - T-061
+        evidence: []
+      - id: T-066
+        title: Line boil
+        status: planned
+        requirements:
+          - FR-058
+        depends_on:
+          - T-058
+        evidence: []
+      - id: T-067
+        title: Retire old pieces
+        status: planned
+        requirements:
+          - FR-059
+        depends_on:
+          - T-062
+          - T-063
+          - T-064
+          - T-065
+        evidence: []
+      - id: T-068
+        title: Phase verification and quality gate
+        status: planned
+        requirements:
+          - FR-045
+          - FR-046
+          - FR-047
+          - FR-048
+          - FR-049
+          - FR-050
+          - FR-051
+          - FR-052
+          - FR-053
+          - FR-054
+          - FR-055
+          - FR-056
+          - FR-057
+          - FR-058
+          - FR-059
+        depends_on:
+          - T-066
+          - T-067
+        evidence: []
 active:
   feature_id: F-001
   task_id: T-005
@@ -607,6 +751,9 @@ assumptions_open:
   - id: A-003
     feature: F-002
     title: Testimonials are real, attributed, and approved
+  - id: A-020
+    feature: F-012
+    title: Name of the grey-black cat
 blockers: []
-generated_at: 2026-10-19T12:52:04.890Z
-source_hash: 0168c0fd58a47fb5d3741568db19df02d281e29945d874b6b07d412eb29417dc
+generated_at: 2026-12-16T12:18:48.279Z
+source_hash: f799dba2d4723d9f5f6bb7ec24330eef968d124fe8e1f74dc08c96987317fb92

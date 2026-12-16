@@ -1,6 +1,6 @@
 <!-- GENERATED FILE — DO NOT EDIT. Rendered by `npm run context:render`.
 Source: sdd.config.json, docs/steering/, docs/specs/F-*/, docs/context/ASSUMPTIONS.md, docs/handoff/current.md.
-source_hash: 0168c0fd58a47fb5d3741568db19df02d281e29945d874b6b07d412eb29417dc -->
+source_hash: f799dba2d4723d9f5f6bb7ec24330eef968d124fe8e1f74dc08c96987317fb92 -->
 
 # Brief
 
@@ -50,9 +50,9 @@ None.
 ## Handoff
 Next step:
 
-The owner merges the intro-greeting PR.
+Owner approves the spec and ADR-0012 (status `review` to `approved`), answers A-020 to A-022, and gives the go to commit. Then start T-056: additive tokens and fonts, `tokens.test.ts`, `contrast.test.ts`.
 
-Owner follow-ups:
+Owner follow-ups carried over:
 - Rotate the clinic's old staging keys (commit e703484 in the clinic repo).
 - Update about-me 07:534 and 07:132.
 - Push or close `chore/F-008-renumber-ids`.
@@ -74,3 +74,4 @@ None.
 | F-009 Mobile polish, section indicator, motion set 2 | implementing | in_progress | 4/5 |
 | F-010 Project listing images | verification | complete | 10/11 |
 | F-011 Experience highlights and clinic naming | verification | complete | 3/3 |
+| F-012 Cat studio redesign | implementing | in_progress | 0/13 |
