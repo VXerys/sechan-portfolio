@@ -37,7 +37,7 @@ export function Experience() {
               Experience
             </p>
             <h2 id="experience-title" data-words className="display text-[3.75rem] leading-[0.84] md:text-[clamp(4.5rem,9.6vw,9.75rem)] md:leading-[0.82]">
-              Where I&apos;ve
+              Where I&apos;ve{" "}
               <br />
               <span className="text-yellow">shipped</span>
             </h2>

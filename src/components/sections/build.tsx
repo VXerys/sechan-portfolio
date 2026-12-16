@@ -24,7 +24,7 @@ export function Build() {
   return (
     <Scene aria-labelledby="build-title" className="relative overflow-x-clip px-3.5 pt-2 pb-28 md:px-7 md:pt-10 md:pb-[220px]">
       <h2 id="build-title" data-words className="display mb-6 text-center text-[3rem] md:mb-10 md:text-[clamp(3.5rem,8vw,8.25rem)]">
-        What I can
+        What I can{" "}
         <br />
         build for you
       </h2>
@@ -49,7 +49,7 @@ export function Build() {
                       layout.note,
                     )}
                   >
-                    {service.text}
+                    {service.text}{" "}
                     <br />
                     <b className="font-semibold">{service.projects.map(titleOf).join(" · ")}</b>
                   </p>

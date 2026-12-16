@@ -14,7 +14,7 @@ export function Proof() {
       <Sheet className="rounded-t-3xl bg-cream px-3.5 pt-14 pb-16 text-ink md:rounded-t-sheet md:px-7 md:pt-[130px] md:pb-[150px]">
         <div className="mx-auto max-w-[1240px]">
           <h2 id="proof-title" data-words className="display mb-20 text-center text-[3.5rem] md:mb-[88px] md:text-[clamp(3.5rem,8vw,8.25rem)]">
-            Proof, not
+            Proof, not{" "}
             <br />
             <span className="text-orange-text">adjectives</span>
           </h2>

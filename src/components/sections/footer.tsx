@@ -39,7 +39,7 @@ export function Footer({ mailto, home = true }: { mailto: string | null; home?: 
       <div className="relative mx-auto flex max-w-[1384px] flex-wrap justify-between gap-12">
         <div className="flex flex-[1_1_520px] flex-col items-start gap-6 md:gap-7">
           <h2 id="contact-title" data-words className="display max-w-[640px] text-[3.25rem] leading-[0.88] text-paper normal-case md:text-[clamp(3.5rem,6.6vw,6.5rem)]">
-            Scrolled this far?
+            Scrolled this far?{" "}
             <br />
             Let&apos;s talk.
           </h2>
@@ -85,12 +85,12 @@ export function Footer({ mailto, home = true }: { mailto: string | null; home?: 
           <div className="col-span-2 flex flex-col gap-3.5 md:col-span-1">
             <span className="text-base font-semibold">Based in</span>
             <span className="text-lg leading-tight font-medium md:text-[1.375rem]">
-              {hours.place}
+              {hours.place}{" "}
               <br />
               {hours.zone}
             </span>
             <span className="text-base leading-snug font-medium">
-              {hours.days}
+              {hours.days}{" "}
               <br />
               {hours.time}
             </span>

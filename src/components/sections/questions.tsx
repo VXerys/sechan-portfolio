@@ -17,7 +17,7 @@ export function Questions() {
             Questions
           </p>
           <h2 id="questions-title" data-words className="display text-[3.625rem] leading-[0.84] md:text-[clamp(4rem,8.4vw,8.75rem)]">
-            Before
+            Before{" "}
             <br />
             you ask
           </h2>

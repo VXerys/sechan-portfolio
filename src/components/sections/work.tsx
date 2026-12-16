@@ -19,7 +19,7 @@ export function Work({ projects }: Props) {
     <Scene id="work" aria-labelledby="work-title" tabIndex={-1} className="mx-auto max-w-[1384px] scroll-mt-6 px-3.5 pb-16 md:px-7 md:pb-[140px]">
       <div className="mb-6 flex flex-col gap-5 md:mb-14 md:flex-row md:flex-wrap md:items-end md:justify-between md:gap-6">
         <h2 id="work-title" data-words className="display text-[4rem] leading-[0.84] md:text-[clamp(4rem,10vw,10.5rem)]">
-          Selected
+          Selected{" "}
           <br />
           work
         </h2>

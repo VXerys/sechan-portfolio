@@ -51,7 +51,7 @@ export function Header({ nav, sections, elsewhere, mailto, hours }: Props) {
         </a>
         <div className="flex items-center justify-end gap-2 md:gap-4">
           <p className="hidden text-[1.0625rem] leading-tight font-medium lg:block">
-            {hours.days}
+            {hours.days}{" "}
             <br />
             {hours.time} <span className="text-[0.8125rem] text-muted">{hours.zone}</span>
           </p>
