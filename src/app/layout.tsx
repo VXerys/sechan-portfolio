@@ -30,11 +30,14 @@ const jost = Jost({
   display: "swap",
 });
 
+// Not preloaded: Chrome holds the first paint until preloaded fonts arrive, and the notes are absolutely placed
+// decorations, so swapping their face later moves nothing else.
 const caveat = Caveat({
   variable: "--font-caveat",
   subsets: ["latin"],
   weight: "700",
   display: "swap",
+  preload: false,
 });
 
 export const metadata: Metadata = {
