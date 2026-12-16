@@ -1,6 +1,6 @@
 <!-- GENERATED FILE — DO NOT EDIT. Rendered by `npm run context:render`.
 Source: sdd.config.json, docs/steering/, docs/specs/F-*/, docs/context/ASSUMPTIONS.md, docs/handoff/current.md.
-source_hash: 0168c0fd58a47fb5d3741568db19df02d281e29945d874b6b07d412eb29417dc -->
+source_hash: 871fb4cda715a60eb4994e810209441655c796d49ac0768ea8b765f130d60dee -->
 
 # Project Progress
 
@@ -108,3 +108,18 @@ source_hash: 0168c0fd58a47fb5d3741568db19df02d281e29945d874b6b07d412eb29417dc --
 | T-037 Content and tests | done | FR-033, FR-034, FR-035 |  | EV-029 |
 | T-038 Experience UI and project chips | done | FR-033, FR-034 | T-037 | EV-029, EV-030, EV-031 |
 | T-039 Verification | done | FR-033, FR-034, FR-035 | T-037, T-038 | EV-029, EV-030, EV-031 |
+
+## F-013 — Yuzu: AI chatbot with message inbox (`implementing`, in_progress)
+
+| Task | Status | Requirements | Depends on | Evidence |
+|---|---|---|---|---|
+| T-070 Steering, ADRs, and spec | review | FR-060, FR-067, FR-068 |  | EV-070 |
+| T-071 Supabase schema `portfolio` | planned | FR-065, FR-066, FR-067, FR-068 | T-070 |  |
+| T-072 FAQ and widget copy | review | FR-061, FR-064 | T-070 | EV-070, EV-071 |
+| T-073 Retrieval and eval set | review | FR-062 | T-072 | EV-070, EV-071 |
+| T-074 Prompt, guard, Groq client, orchestration | review | FR-062, FR-063, FR-064 | T-073 | EV-070 |
+| T-075 Limits, validation, Supabase client | review | FR-065, FR-067, FR-068 | T-070 | EV-070 |
+| T-076 Route handlers and platform config | review | FR-062, FR-065, FR-066, FR-067, FR-068 | T-074, T-075 | EV-070 |
+| T-077 Yuzu widget | review | FR-060, FR-061, FR-064, FR-065, FR-066 | T-072, T-076 | EV-070, EV-072 |
+| T-078 Local end-to-end with the owner's environment | planned | FR-062, FR-065, FR-066, FR-067, FR-068 | T-071, T-076, T-077 |  |
+| T-079 Verification and handoff | in_progress | FR-060, FR-061, FR-062, FR-063, FR-064, FR-065, FR-066, FR-067, FR-068 | T-078 | EV-070, EV-072 |

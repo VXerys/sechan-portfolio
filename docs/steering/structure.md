@@ -20,6 +20,7 @@ Where things live and which direction dependencies point. Document only what an 
 | `src/components/` | shared UI components | no data fetching; props in, markup out |
 | `src/lib/` | domain logic, data access, service facades | framework-free; the only place that talks to the data store |
 | `public/` | static assets | no generated files committed |
+| `supabase/migrations/` | SQL for the `portfolio` schema in the shared Supabase project | applied by hand after owner approval; rules in `database.md` |
 | `src/**/*.test.ts` | tests next to the code they cover | mirrors the source layout |
 
 ## Generated paths

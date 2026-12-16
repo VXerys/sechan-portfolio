@@ -52,5 +52,7 @@ Status vocabulary matches the template frontmatter. A proposal that is not taken
 
 | ADR | Status | Decision | Superseded by |
 |---|---|---|---|
+| [ADR-0010](ADR-0010-route-handlers-and-groq.md) | approved | Route handlers under `src/app/api/` and Groq (`gpt-oss-20b`, fallback `gpt-oss-120b`) for the chatbot | |
+| [ADR-0011](ADR-0011-portfolio-schema-in-shared-supabase.md) | approved | Chatbot data in a `portfolio` schema of the shared personal Supabase project, behind token-gated functions | |
 
 Use `docs/_templates/adr.md` for new records.

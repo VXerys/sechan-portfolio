@@ -600,6 +600,137 @@ features:
           - EV-029
           - EV-030
           - EV-031
+  - id: F-013
+    title: "Yuzu: AI chatbot with message inbox"
+    status: implementing
+    phase: in_progress
+    spec_path: docs/specs/F-013-ai-chatbot
+    tasks:
+      - id: T-070
+        title: Steering, ADRs, and spec
+        status: review
+        requirements:
+          - FR-060
+          - FR-067
+          - FR-068
+        depends_on: []
+        evidence:
+          - EV-070
+      - id: T-071
+        title: Supabase schema `portfolio`
+        status: planned
+        requirements:
+          - FR-065
+          - FR-066
+          - FR-067
+          - FR-068
+        depends_on:
+          - T-070
+        evidence: []
+      - id: T-072
+        title: FAQ and widget copy
+        status: review
+        requirements:
+          - FR-061
+          - FR-064
+        depends_on:
+          - T-070
+        evidence:
+          - EV-070
+          - EV-071
+      - id: T-073
+        title: Retrieval and eval set
+        status: review
+        requirements:
+          - FR-062
+        depends_on:
+          - T-072
+        evidence:
+          - EV-070
+          - EV-071
+      - id: T-074
+        title: Prompt, guard, Groq client, orchestration
+        status: review
+        requirements:
+          - FR-062
+          - FR-063
+          - FR-064
+        depends_on:
+          - T-073
+        evidence:
+          - EV-070
+      - id: T-075
+        title: Limits, validation, Supabase client
+        status: review
+        requirements:
+          - FR-065
+          - FR-067
+          - FR-068
+        depends_on:
+          - T-070
+        evidence:
+          - EV-070
+      - id: T-076
+        title: Route handlers and platform config
+        status: review
+        requirements:
+          - FR-062
+          - FR-065
+          - FR-066
+          - FR-067
+          - FR-068
+        depends_on:
+          - T-074
+          - T-075
+        evidence:
+          - EV-070
+      - id: T-077
+        title: Yuzu widget
+        status: review
+        requirements:
+          - FR-060
+          - FR-061
+          - FR-064
+          - FR-065
+          - FR-066
+        depends_on:
+          - T-072
+          - T-076
+        evidence:
+          - EV-070
+          - EV-072
+      - id: T-078
+        title: Local end-to-end with the owner's environment
+        status: planned
+        requirements:
+          - FR-062
+          - FR-065
+          - FR-066
+          - FR-067
+          - FR-068
+        depends_on:
+          - T-071
+          - T-076
+          - T-077
+        evidence: []
+      - id: T-079
+        title: Verification and handoff
+        status: in_progress
+        requirements:
+          - FR-060
+          - FR-061
+          - FR-062
+          - FR-063
+          - FR-064
+          - FR-065
+          - FR-066
+          - FR-067
+          - FR-068
+        depends_on:
+          - T-078
+        evidence:
+          - EV-070
+          - EV-072
 active:
   feature_id: F-001
   task_id: T-005
@@ -608,5 +739,5 @@ assumptions_open:
     feature: F-002
     title: Testimonials are real, attributed, and approved
 blockers: []
-generated_at: 2026-10-19T12:52:04.890Z
-source_hash: 0168c0fd58a47fb5d3741568db19df02d281e29945d874b6b07d412eb29417dc
+generated_at: 2026-12-16T12:18:28.812Z
+source_hash: 871fb4cda715a60eb4994e810209441655c796d49ac0768ea8b765f130d60dee

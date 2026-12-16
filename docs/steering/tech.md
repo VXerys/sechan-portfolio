@@ -11,13 +11,14 @@ Stack and commands. `npm run init` fills every `PRESET_` placeholder from the ch
 | Concern | Technology | Reason or constraint |
 |---|---|---|
 | Language and runtime | TypeScript 5 on Node 22+ (developed on Node 24) | |
-| Application framework | Next.js 16.4 (App Router, Turbopack), React 19.3 | static content site; no route handlers |
+| Application framework | Next.js 16.4 (App Router, Turbopack), React 19.3 | static content pages plus route handlers under `src/app/api/` (chat, feedback, messages, daily cron) for the F-013 chatbot (ADR-0010) |
+| LLM provider | Groq chat completions over `fetch`, `openai/gpt-oss-20b` with fallback `openai/gpt-oss-120b` | no SDK; key `GROQ_API_KEY` is server-only; buffered responses so the output guard runs first (ADR-0010) |
 | Styling | Tailwind CSS v4 (`@tailwindcss/turbopack`) | design tokens in `src/app/globals.css` |
 | Motion | GSAP 3 + `@gsap/react` (`useGSAP`), ScrollTrigger, SplitText | one animation engine; no Framer Motion alongside it |
 | Smooth scroll | Lenis, driven by the GSAP ticker | one scroll engine; disabled under `prefers-reduced-motion` |
-| Data store | none | portfolio content is typed data in `src/content/` |
+| Data store | Supabase Postgres, schema `portfolio` in the owner's shared personal project (`ap-southeast-1`) | chatbot messages, masked chat logs, rate limits only; reached through token-gated RPC over `fetch`, never the secret key (ADR-0011); portfolio content stays typed data in `src/content/` |
 | Test framework | Node test runner with type stripping (`node --test`) | content invariants; no browser test runner yet |
-| Deployment target | Vercel Hobby, project `sechan-portfolio`, production branch `main` | canonical https://www.sechanalfarisi.dev; apex 308-redirects to www; DNS at name.com (A `@`, CNAME `www`) |
+| Deployment target | Vercel Hobby, project `sechan-portfolio`, production branch `main` | canonical https://www.sechanalfarisi.dev; apex 308-redirects to www; DNS at name.com (A `@`, CNAME `www`); functions in `sin1` and one daily cron (`vercel.json`) |
 | Source and test paths | `src/**`, `public/**` | globs used by `fileMatch` steering rules |
 
 ## Commands
@@ -33,7 +34,7 @@ Run these before claiming any task done. Report a command that cannot run; never
 | Test | `npm test` |
 | Build | `npm run build` |
 | Run locally | `npm run dev` |
-| Data store change check | `none` |
+| Data store change check | `none` (SQL in `supabase/migrations/` is reviewed by hand and applied with the SQL editor or `execute_sql`; see `database.md`) |
 | Context validation | `npm run context:validate` |
 
 ## Stack rules
@@ -52,6 +53,7 @@ Run these before claiming any task done. Report a command that cannot run; never
 
 - Secrets come from the environment or a secret manager; `.env*`, key files, and store credentials are never read, printed, or committed by an agent.
 - Example-config files (`.env.example` or equivalent) document required variables without values.
+- Server-only variables (F-013): `GROQ_API_KEY`, `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`, `PORTFOLIO_DB_TOKEN`, `CRON_SECRET`; optional `GROQ_MODEL`, `GROQ_FALLBACK_MODEL`, `CHAT_MODEL_CALLS_PER_DAY` (default 150). None uses the `NEXT_PUBLIC_` prefix. The owner fills `.env.local` and the Vercel environment.
 
 ## Dependency policy
 

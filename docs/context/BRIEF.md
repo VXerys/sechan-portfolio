@@ -1,6 +1,6 @@
 <!-- GENERATED FILE — DO NOT EDIT. Rendered by `npm run context:render`.
 Source: sdd.config.json, docs/steering/, docs/specs/F-*/, docs/context/ASSUMPTIONS.md, docs/handoff/current.md.
-source_hash: 0168c0fd58a47fb5d3741568db19df02d281e29945d874b6b07d412eb29417dc -->
+source_hash: 871fb4cda715a60eb4994e810209441655c796d49ac0768ea8b765f130d60dee -->
 
 # Brief
 
@@ -50,11 +50,14 @@ None.
 ## Handoff
 Next step:
 
-The owner merges the intro-greeting PR.
+After the owner approves the look: commit on the branch in separate steps. After the go: run the SQL with `execute_sql`, run the grants query, then T-078 with the owner's `.env.local`.
 
 Owner follow-ups:
+- Update about-me with the new FAQ facts (design workflow, maintenance, international clients, reply time, price from USD 60).
+- Update the inzta-website card: the owner designed the marketplace listing visuals.
+- Note the foreign `portfolio` schema in the Fluxa project card.
+- Next.js security advisory on 16.4.2: decide on an upgrade (dependency change).
 - Rotate the clinic's old staging keys (commit e703484 in the clinic repo).
-- Update about-me 07:534 and 07:132.
 - Push or close `chore/F-008-renumber-ids`.
 
 ## Other open tasks
@@ -74,3 +77,4 @@ None.
 | F-009 Mobile polish, section indicator, motion set 2 | implementing | in_progress | 4/5 |
 | F-010 Project listing images | verification | complete | 10/11 |
 | F-011 Experience highlights and clinic naming | verification | complete | 3/3 |
+| F-013 Yuzu: AI chatbot with message inbox | implementing | in_progress | 0/10 |
