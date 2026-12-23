@@ -6,9 +6,9 @@ status: implementing
 tier: full
 owner: "M Sechan Alfarisi"
 created: 2026-12-15
-last_updated: 2026-12-15
-last_verified: 2026-12-15
-requirements: [FR-060, FR-061, FR-062, FR-063, FR-064, FR-065, FR-066, FR-067, FR-068]
+last_updated: 2026-12-23
+last_verified: 2026-12-23
+requirements: [FR-060, FR-061, FR-062, FR-063, FR-064, FR-065, FR-066, FR-067, FR-068, FR-069]
 supersedes: null
 ---
 
@@ -20,19 +20,19 @@ Framework-free logic in `src/lib/chat/` (text pipeline, corpus, BM25, prompt, gu
 
 ## Current state
 
-- Single page `src/app/page.tsx`, root layout `src/app/layout.tsx` with site-wide client pieces (`SmoothScroll`, `Intro`, `Cursor`). No route handlers, no env vars, no `.env.example`.
-- Intro completion is published by `src/lib/motion/intro-state.ts` (`whenIntroDone`); scroll lock by `setScrollLocked` in `src/components/motion/smooth-scroll.tsx`.
-- Every project renders with `id={project.slug}` (case study or More work row), and sections use `#about`, `#work`, `#experience`, `#capabilities`, `#testimonials`, `#contact`.
+- F-013 was built on the old dark site and merged into the F-012 cat-studio design (T-080). F-012's design system wins everywhere. The footer gained an Ask Yuzu link, and its copyright row moved left to leave the launcher a resting place.
+- Pages: the home page and `/work/[slug]`. Both mount the root layout, so the launcher is on both. Only the home page mounts `Intro`; a case page opened directly carries the boot script's `intro-skip` class, which the widget reads.
+- Cache Components keeps the page you left in the document, hidden, so an id can match twice. Section lookups go through `findShown` in `src/lib/dom.ts`, also in F-012's `goToSection`.
 - `<html lang="en">` is hard-coded; F-012 will set it from the language toggle.
 
 ## Component changes
 
 | Path | Change | Responsibility after change |
 |---|---|---|
-| `src/content/faq.ts` | new | 12 approved FAQ entries, EN and ID, starter flags, follow-up order |
-| `src/content/chat-copy.ts` | new | widget copy and reply templates in EN and ID; avatar constant |
+| `src/content/faq.ts` | new | the one source of FAQ facts: `faq` (12 approved entries, third person, EN and ID, for the chat) and `pageQuestions` (the six on the page, first person). `sameAs` names the chat entry a page question repeats; tests keep the two free of contradictions |
+| `src/content/chat-copy.ts` | new | widget copy and reply templates in EN and ID; Ask card copy; section labels for source chips |
 | `src/lib/chat/text.ts` | new | normalize, tokenize, synonyms, language detection |
-| `src/lib/chat/corpus.ts`, `aliases.ts` | new | documents with ids, labels, anchors, retrieval aliases |
+| `src/lib/chat/corpus.ts`, `aliases.ts` | new | documents with ids, labels, site-absolute links (`/#section`, `/work/slug`), retrieval aliases |
 | `src/lib/chat/bm25.ts` | new | index, search, gate |
 | `src/lib/chat/eval-set.ts` | new | labelled questions for NFR-014 |
 | `src/lib/chat/prompt.ts` | new | system prompt, context framing, history window, canary |
@@ -46,10 +46,13 @@ Framework-free logic in `src/lib/chat/` (text pipeline, corpus, BM25, prompt, gu
 | `src/lib/chat/server.ts` | new | per-instance singletons for the routes: index, store, limiter, canary |
 | `src/lib/chat/client.ts` | new | browser-safe widget logic: language, chips, history, session restore, Markdown subset |
 | `src/app/api/chat/route.ts`, `chat/feedback/route.ts`, `messages/route.ts`, `cron/daily/route.ts` | new | boundaries |
-| `src/components/chat/*` | new | launcher (eager), panel, answer renderer, message form, hooks |
+| `src/components/chat/*` | new | launcher (eager), panel, answer renderer, message form, hooks; `open-chat.ts` lets any control on the page open the panel with a question; `ask-controls.tsx` holds the card's client parts |
+| `src/components/sections/ask.tsx` | new | Ask Yuzu card (Server Component) |
+| `src/lib/dom.ts` | new | `findShown`: the match for a selector on the page in view |
+| `src/components/sections/footer.tsx`, `src/app/page.tsx`, `src/components/sections/build.tsx` | Ask link and menu entry, `#build` anchor | targets for the menu and source chips |
 | `src/app/layout.tsx` | mount `ChatWidget` | site-wide launcher |
-| `src/app/globals.css` | chat tokens and keyframes | styling contract for F-012 |
-| `public/chat/yuzu.webp` | new | Yuzu face: 256 px square crop of the open-eyes frame of the design sprite; the path lives in `yuzuAvatar` |
+| `src/app/globals.css` | chat tokens and keyframes | chat styling on the F-012 palette |
+| `src/assets/art/yuzu-face.webp`, `yuzu-seat.webp` | reused from F-012 | avatar and seated Yuzu; the separate `public/chat/yuzu.webp` is gone |
 | `supabase/migrations/20261215000000_portfolio_chatbot.sql` | new | schema `portfolio` |
 | `vercel.json`, `.env.example`, `.gitignore` | new or changed | region `sin1`, daily cron, env names, `!.env.example` |
 
@@ -82,42 +85,39 @@ Errors everywhere: `{ error: { code, message, details? } }`, codes `invalid_requ
 | Supabase down | RPC timeout (3 s) or error | memory limiter, skip log; messages 503 | chat works; form shows email |
 | Network or abort | fetch reject in widget | keep question, show Retry | error bubble |
 
-## Styling contract (F-012 hand-off)
+## Styling
 
-Widget classes use only these tokens from `@theme` in `globals.css`. Current values map to the live dark palette; the F-012 column is the redesign's target from the design canvas (may still change).
+Chat classes use the tokens below, aliases of the F-012 palette in the `@theme` block of `globals.css`. Raw colours stay in that block (`tokens.test.ts`).
 
-| Token | Now | F-012 target |
-|---|---|---|
-| `--color-chat-surface` | `#161614` | `#fffaf6` |
-| `--color-chat-ink` | `#efede6` | `#141210` |
-| `--color-chat-muted` | `#a3a199` | `#5d544b` |
-| `--color-chat-user-bg` / `-user-fg` | `#efede6` / `#0c0c0b` | `#141210` / `#fffaf6` |
-| `--color-chat-bot-bg` | `#22221f` | `#f3e4da` |
-| `--color-chat-accent` / `-accent-fg` | `#d4ff3a` / `#0c0c0b` | `#ff5a1f` / `#141210` |
-| `--color-chat-input-bg` | `#0c0c0b` | `#f6ede6` |
-| `--color-chat-border` | `#2f2f2b` | `#f3e4da` (chips `#e2cfc2`) |
-| `--color-chat-launcher-bg` / `-fg` | accent / accent-fg | `#ff5a1f` / `#141210`; over the orange footer `#141210` / `#fffaf6` |
-| `--radius-chat-panel` | `36px` (sheet `30px 30px 0 0`) | same |
-| `--radius-chat-bubble` / `--radius-chat-tail` | `20px` / `6px` | same |
-| `--radius-chat-pill` / `--radius-chat-field` | `999px` / `16px` | same |
-| `--shadow-chat` | `0 24px 48px rgb(0 0 0 / 0.45)` | `0 24px 48px rgba(20,18,16,.18)` |
+| Token | Value |
+|---|---|
+| `--color-chat-surface` / `-ink` / `-muted` | paper / ink / muted |
+| `--color-chat-user-bg` / `-user-fg`, `--color-chat-bot-bg` | ink / paper, sand |
+| `--color-chat-accent` / `-accent-fg`, `--color-chat-input-bg` | orange / ink, cream |
+| `--color-chat-border`, `--color-chat-field` | `#e2cfc2`, `#9a8475` (form outlines, 3:1 on paper) |
+| `--color-chat-launcher-bg` / `-fg`, `-bg-alt` / `-fg-alt` | orange / ink, ink / paper over the footer |
+| `--radius-chat-panel` / `-sheet` / `-bubble` / `-tail` / `-pill` / `-field` | 36 / 30 / 20 / 6 / 999 / 16 px |
 
-Launcher alternates: `--color-chat-launcher-bg-alt` and `-fg-alt` apply while the footer (`#contact`) is under the launcher. Loading is a text line ("Yuzu is checking the site") with a gentle shimmer, never dots, circles, or counters; answers fade in block by block, both off under reduced motion.
+- Launcher: `.chat-dock` is a page-tall box that ends above the wordmark (`--wordmark-band`), and the launcher is sticky inside it, so it comes to rest without scroll code. An `IntersectionObserver` on the bottom 14% of the viewport sets `data-over="footer"` and `data-aside` (over anything marked `data-launcher-yields`).
+- Panel: 400 px from 768 px up, below the Menu pill; a modal bottom sheet with a scrim on phones. Yuzu sits on its top edge and hides on short screens or with the keyboard up. While it is open, the card's Yuzu is hidden, so there is one on screen.
+- Loading is a text line ("Yuzu is checking the site") with a gentle shimmer, never dots, circles, or counters; answers fade in block by block. Both are off under reduced motion.
+- Differences from the canvas: the intro says "how to work with Sechan" (it said "when Sechan is free", which the site does not publish); no drag handle and no "sits bottom right" note; form outlines are darker for contrast; Yuzu sits 52 px further left so the Menu pill does not cover her paw.
 
 ## Testing
 
 | Requirement or risk | Test | Layer |
 |---|---|---|
 | NFR-014, AC-106, AC-107 | `eval.test.ts`: hit@4 and gate rates over `eval-set.ts` | unit |
-| AC-105, BR-031, BR-037 | `faq.test.ts`: 12 entries, EN and ID, 4 starters, email matches profile, price wording | unit |
-| BR-030, BR-033 | `corpus.test.ts`: unique ids, anchors exist, no student ID, phone, or private email | unit |
+| AC-105, BR-031, BR-037 | `faq.test.ts`: 12 entries, EN and ID, 4 starters, email matches profile, price wording; page questions keep their order and state no name or number the chat FAQ lacks | unit |
+| BR-030, BR-033, AC-106 | `corpus.test.ts`: unique ids, every link matches a real section id or case page, no student ID, phone, or private email | unit |
 | AC-108, AC-109, AC-110 | `guard.test.ts`, `answer.test.ts` with a fake model | unit |
 | AC-112 | `text.test.ts`: language detection; `answer.test.ts`: reply language | unit |
 | AC-116, AC-120 | `validate.test.ts` | unit |
 | AC-121 | `rate-limit.test.ts` with injected clock | unit |
 | EC-011, NFR-012 | `groq.test.ts`: fallback, retry, timeout, key never in errors | unit |
 | AC-123 | `redact.test.ts` | unit |
-| AC-100 to AC-104, AC-111, AC-113, AC-114 to AC-119 | browser check at 360, 768, 1280 px, reduced motion, keyboard only | manual, recorded as EV |
+| AC-100 to AC-104, AC-111, AC-113, AC-114 to AC-119 | browser check at 360, 768, 1024, 1440 px, reduced motion, keyboard only | manual, recorded as EV |
+| AC-125 to AC-127, AC-103 | browser check of the card, its chips and field, and JavaScript off | manual, recorded as EV |
 | AC-115, AC-118, AC-124 | local run against the applied schema with the owner's env | manual, recorded as EV |
 
 ## Owner setup (once)

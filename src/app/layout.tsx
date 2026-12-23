@@ -77,7 +77,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <head>
         <script dangerouslySetInnerHTML={{ __html: bootScript }} />
       </head>
-      <body>
+      {/* Positioned, so the chat launcher's dock can span the whole page. */}
+      <body className="relative">
         <BoilFilters />
         <SmoothScroll />
         {children}

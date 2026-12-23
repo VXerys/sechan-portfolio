@@ -14,14 +14,6 @@ const base = {
   focusable: false,
 };
 
-export function CloseIcon({ className }: IconProps) {
-  return (
-    <svg {...base} className={className}>
-      <path d="M5 5l10 10M15 5L5 15" />
-    </svg>
-  );
-}
-
 export function NewChatIcon({ className }: IconProps) {
   return (
     <svg {...base} className={className}>
@@ -30,10 +22,10 @@ export function NewChatIcon({ className }: IconProps) {
   );
 }
 
-export function SendIcon({ className }: IconProps) {
+export function ArrowRightIcon({ className }: IconProps) {
   return (
-    <svg {...base} className={className}>
-      <path d="M10 16V4M5 9l5-5 5 5" />
+    <svg {...base} strokeWidth={2.2} className={className}>
+      <path d="M4 10h12M11 5l5 5-5 5" />
     </svg>
   );
 }
@@ -59,23 +51,6 @@ export function ThumbIcon({ className, down = false }: IconProps & { down?: bool
   return (
     <svg {...base} className={className} style={down ? { transform: "rotate(180deg)" } : undefined}>
       <path d="M7 9v7H4.5V9H7zm0 0l3-5.5c1.2 0 2 .9 1.8 2L11.4 8H15a1.5 1.5 0 0 1 1.5 1.8l-1 5A1.5 1.5 0 0 1 14 16H7" />
-    </svg>
-  );
-}
-
-export function MailIcon({ className }: IconProps) {
-  return (
-    <svg {...base} className={className}>
-      <rect x="3" y="5" width="14" height="10" rx="2" />
-      <path d="M3.5 6l6.5 5 6.5-5" />
-    </svg>
-  );
-}
-
-export function BackIcon({ className }: IconProps) {
-  return (
-    <svg {...base} className={className}>
-      <path d="M12 5l-5 5 5 5" />
     </svg>
   );
 }

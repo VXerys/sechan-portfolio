@@ -72,7 +72,7 @@ Values come from the Foundations board; names are the Tailwind v4 `@theme` keys.
 | `src/components/sections/proof.tsx` | replaces `capabilities.tsx` and `proof-track.tsx`: five tilted cards with icon, kind chip, year chip | AC-140 |
 | `src/components/sections/questions.tsx` | new: accordion of six questions, nap cat on the phone, "off duty" note | AC-141, AC-148 |
 | `src/components/sections/footer.tsx` | replaces `contact.tsx`: orange footer revealed under the page, "Scrolled this far? Let's talk.", actions, Menu, Elsewhere, Based in, hours, SECHAN wordmark with the grey cat on the E | AC-143, AC-144 |
-| `src/content/portfolio.ts` | add `faq`, `hours`, `services`, proof `kind` and `shown`, project `sticker` and `cardTitle`, section notes | BR-019, BR-023 |
+| `src/content/portfolio.ts` | add `faq` (since F-013 T-080: `pageQuestions` in `src/content/faq.ts`), `hours`, `services`, proof `kind` and `shown`, project `sticker` and `cardTitle`, section notes | BR-019, BR-023 |
 | `src/assets/art/` | new art set (table below) | |
 | removed in T-067 | `portrait.webp`, `cursor.tsx`, `slice-transition.tsx`, `section-indicator.tsx`, `local-time.tsx`, `marquee.tsx`, `capabilities.tsx`, `proof-track.tsx`, `contact.tsx`, and every motion component left without an importer | AC-147 |
 

@@ -6,9 +6,9 @@ status: implementing
 tier: full
 owner: "M Sechan Alfarisi"
 created: 2026-12-15
-last_updated: 2026-12-15
-last_verified: 2026-12-15
-requirements: [FR-060, FR-061, FR-062, FR-063, FR-064, FR-065, FR-066, FR-067, FR-068]
+last_updated: 2026-12-23
+last_verified: 2026-12-23
+requirements: [FR-060, FR-061, FR-062, FR-063, FR-064, FR-065, FR-066, FR-067, FR-068, FR-069]
 supersedes: null
 ---
 
@@ -107,6 +107,16 @@ The owner fills `.env.local` in the worktree. Ask the scripted questions (EN and
 - evidence: [EV-070, EV-072]
 
 Lint, typecheck, test, build; browser check at 360, 768, 1280 px, reduced motion, keyboard only; `verification.md`, handoff, context render and validate; commit on the branch.
+
+### T-080 — Yuzu in the cat-studio design, Ask Yuzu section
+- status: review
+- requirements: [FR-060, FR-061, FR-062, FR-065, FR-069]
+- depends_on: [T-077]
+- evidence: [EV-073, EV-074]
+
+Scope: merge `feat/F-013-ai-chatbot` into the F-012 design on `feat/F-013-on-staging`; one FAQ source; source links that work from the home page and case pages; launcher, panel and message form restyled; `src/components/sections/ask.tsx`. AC-100 to AC-107, AC-114, AC-117, AC-119, AC-122, AC-125 to AC-127.
+
+Waiting: the owner's review of the look on localhost.
 
 ## Deferred
 

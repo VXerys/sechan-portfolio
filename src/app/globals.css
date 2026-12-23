@@ -72,6 +72,18 @@
 :root {
   --drawing: 0.16s;
   --cat-offset: -0.08s;
+  /* Height of the footer's SECHAN band. The chat launcher stops above it at the end of the page. */
+  --wordmark-band: 26vw;
+}
+@media (min-width: 48rem) {
+  :root {
+    --wordmark-band: 24vw;
+  }
+}
+@media (min-width: 64rem) {
+  :root {
+    --wordmark-band: 360px;
+  }
 }
 
 @layer base {
@@ -510,128 +522,445 @@ html.lenis body {
   }
 }
 
-/* Yuzu chat widget (F-013) */
-.chat-panel {
-  font-size: 0.9375rem;
-  line-height: 1.5;
+/* Sections that need JavaScript to do anything say so instead of showing dead controls. */
+html:not(.js) .js-only {
+  display: none !important;
 }
-.chat-launcher {
-  animation: chat-rise 0.6s var(--ease-settle) both;
+html.js .no-js-only {
+  display: none !important;
 }
-.chat-panel:not([hidden]) {
-  animation: chat-rise 0.45s var(--ease-settle) both;
-}
-@keyframes chat-rise {
-  from {
+
+/* Yuzu chat (F-013): launcher, panel and its parts, in the F-012 look. */
+@layer components {
+  /* As tall as the page and click-through: the launcher sticks to the bottom of the viewport until this box ends,
+     so it comes to rest above the footer wordmark without any scroll listener. */
+  .chat-dock {
+    position: absolute;
+    inset: 0;
+    z-index: 30;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    justify-content: flex-end;
+    padding-right: 1rem;
+    pointer-events: none;
+  }
+  body:has(#contact) .chat-dock {
+    bottom: calc(var(--wordmark-band) + 1.5rem);
+  }
+  .chat-launcher {
+    position: sticky;
+    bottom: max(1rem, env(safe-area-inset-bottom));
+    display: inline-flex;
+    align-items: center;
+    gap: 0.625rem;
+    min-height: 3.25rem;
+    padding: 0 1.125rem 0 0.375rem;
+    border-radius: var(--radius-chat-pill);
+    background: var(--color-chat-launcher-bg);
+    color: var(--color-chat-launcher-fg);
+    font-weight: 500;
+    white-space: nowrap;
+    box-shadow: var(--shadow-sticker);
+    pointer-events: auto;
+    transition:
+      translate 0.5s var(--ease-settle),
+      opacity 0.3s,
+      background-color 0.25s,
+      color 0.25s;
+    animation: chat-pop 0.6s var(--ease-settle) backwards;
+  }
+  .chat-launcher[data-over="footer"] {
+    background: var(--color-chat-launcher-bg-alt);
+    color: var(--color-chat-launcher-fg-alt);
+  }
+  .chat-launcher[data-aside]:not(:focus-visible) {
+    translate: 0 6rem;
     opacity: 0;
-    transform: translateY(16px);
+    pointer-events: none;
   }
-  to {
-    opacity: 1;
-    transform: translateY(0);
+
+  .chat-scrim {
+    position: fixed;
+    inset: 0;
+    z-index: 60;
+    background: rgb(20 18 16 / 0.45);
+    animation: chat-fade 0.3s backwards;
   }
-}
-/* 24px minimum target everywhere, 44px where the pointer is a finger (WCAG 2.2 target size). */
-.chat-tap,
-.chat-pill,
-.chat-chip,
-.chat-icon-button,
-.chat-send {
-  min-height: 24px;
-  touch-action: manipulation;
-}
-@media (pointer: coarse) {
-  .chat-tap,
-  .chat-pill,
+
+  /* --seat is Yuzu's width; her drawing is 1.335 times as tall and overlaps the panel by a few pixels. */
+  .chat-panel {
+    --seat: 104px;
+    --clear: calc(var(--seat) * 1.335 + 0.5rem);
+    --room: calc(100dvh - var(--keyboard, 0px) - var(--clear));
+    position: fixed;
+    inset: auto 0 var(--keyboard, 0px);
+    z-index: 65;
+    color: var(--color-chat-ink);
+    font-size: 0.9375rem;
+    line-height: 1.45;
+  }
+  .chat-panel:not([hidden]) {
+    animation: chat-slide 0.5s var(--ease-settle) backwards;
+  }
+  .chat-seat {
+    position: absolute;
+    right: 1rem;
+    bottom: calc(100% - 5px);
+    z-index: 1;
+    width: var(--seat);
+    pointer-events: none;
+  }
+  /* There is one Yuzu: while she sits on the open panel, her seat on the Ask card is empty. */
+  .ask-seat {
+    transition: opacity 0.25s;
+  }
+  body:has(#yuzu-panel:not([hidden])) .ask-seat {
+    opacity: 0;
+  }
+  .chat-hello {
+    position: absolute;
+    top: 26%;
+    right: calc(100% + 10px);
+    padding: 0.625rem 1rem;
+    border-radius: var(--radius-chat-pill);
+    background: var(--color-paper);
+    font-size: 0.875rem;
+    font-weight: 600;
+    line-height: 1.2;
+    white-space: nowrap;
+    rotate: -4deg;
+    box-shadow: var(--shadow-sticker);
+  }
+  .chat-hello::after {
+    content: "";
+    position: absolute;
+    top: calc(50% - 6px);
+    right: -5px;
+    width: 12px;
+    height: 12px;
+    border-radius: 3px;
+    background: inherit;
+    rotate: 45deg;
+  }
+  .chat-sheet {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    height: min(44rem, var(--room));
+    padding: 1rem 1rem max(1rem, env(safe-area-inset-bottom));
+    overflow: hidden;
+    border-radius: var(--radius-chat-sheet) var(--radius-chat-sheet) 0 0;
+    background: var(--color-chat-surface);
+    box-shadow: var(--shadow-chat);
+  }
+
+  @media (min-width: 48rem) {
+    .chat-panel {
+      --seat: 112px;
+      /* Leaves the floating Menu pill, top right, uncovered. */
+      --clear: calc(var(--seat) * 1.335 + 5.5rem);
+      inset: auto 1.5rem 1.5rem auto;
+      width: 400px;
+      transform-origin: 85% 100%;
+    }
+    .chat-panel:not([hidden]) {
+      animation: chat-pop 0.45s var(--ease-settle) backwards;
+    }
+    .chat-scrim {
+      display: none;
+    }
+    .chat-seat {
+      right: 2.75rem;
+    }
+    .chat-hello {
+      background: var(--color-ink);
+      color: var(--color-paper);
+      rotate: 0deg;
+    }
+    /* No scrim here, so the greeting gets the same die-cut edge as Yuzu to stay legible over any part of the page. */
+    .chat-panel .chat-hello {
+      box-shadow: none;
+      filter: drop-shadow(2px 0 0 var(--color-paper)) drop-shadow(-2px 0 0 var(--color-paper)) drop-shadow(0 2px 0 var(--color-paper)) drop-shadow(0 -2px 0 var(--color-paper));
+    }
+    .chat-sheet {
+      height: min(40rem, calc(var(--room) - 1.5rem));
+      padding-bottom: 1rem;
+      border-radius: var(--radius-chat-panel);
+    }
+  }
+
+  /* The message form is only as tall as its fields. */
+  .chat-sheet:has(.chat-form) {
+    height: auto;
+    max-height: calc(var(--room) - 1.5rem);
+  }
+
+  /* Short screens and open keyboards need the height more than they need the cat. */
+  .chat-panel[data-keyboard] {
+    --clear: 0.75rem;
+  }
+  .chat-panel[data-keyboard] .chat-seat {
+    display: none;
+  }
+  @media (max-height: 38rem) {
+    .chat-panel {
+      --clear: 0.75rem;
+    }
+    .chat-seat {
+      display: none;
+    }
+  }
+  @media (max-height: 45rem) and (min-width: 48rem) {
+    .chat-panel {
+      --clear: 5.5rem;
+    }
+    .chat-seat {
+      display: none;
+    }
+  }
+
+  .chat-log {
+    position: relative;
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    gap: 0.75rem;
+    min-height: 0;
+    margin: 0 -0.375rem;
+    padding: 0.375rem;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+  .chat-bubble {
+    padding: 0.6875rem 0.9375rem;
+    border-radius: var(--radius-chat-bubble);
+    overflow-wrap: anywhere;
+  }
+  .chat-bubble-bot,
+  .chat-bubble-error {
+    align-self: flex-start;
+    max-width: 100%;
+    border-bottom-left-radius: var(--radius-chat-tail);
+  }
+  .chat-bubble-bot {
+    background: var(--color-chat-bot-bg);
+  }
+  .chat-bubble-error {
+    border: 1.5px solid var(--color-chat-field);
+  }
+  .chat-bubble-user {
+    align-self: flex-end;
+    max-width: 80%;
+    border-bottom-right-radius: var(--radius-chat-tail);
+    background: var(--color-chat-user-bg);
+    color: var(--color-chat-user-fg);
+    white-space: pre-wrap;
+  }
+
+  /* 44px where the pointer is a finger (WCAG 2.2 target size). */
   .chat-chip,
-  .chat-send {
-    min-height: 44px;
+  .chat-source {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    min-height: 2.25rem;
+    padding: 0.25rem 0.875rem;
+    border-radius: var(--radius-chat-pill);
+    font-size: 0.8125rem;
+    font-weight: 500;
+    line-height: 1.3;
+    text-align: left;
+    touch-action: manipulation;
+    transition: background-color 0.2s;
+  }
+  .chat-chip {
+    background: var(--color-sand);
+  }
+  .chat-chip:hover:not(:disabled) {
+    background: var(--color-chat-border);
+  }
+  .chat-chip:disabled {
+    opacity: 0.5;
+  }
+  .chat-source {
+    min-height: 2rem;
+    padding: 0.125rem 0.75rem;
+    border: 1.5px solid var(--color-chat-border);
+  }
+  .chat-source:hover {
+    background: var(--color-sand);
+  }
+  @media (pointer: coarse) {
+    .chat-chip,
+    .chat-source,
+    .chat-icon-button {
+      min-width: 2.75rem;
+      min-height: 2.75rem;
+    }
   }
   .chat-icon-button {
-    min-width: 44px;
-    min-height: 44px;
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    border-radius: var(--radius-chat-pill);
+    color: var(--color-chat-muted);
+    transition:
+      color 0.2s,
+      background-color 0.2s;
+  }
+  .chat-icon-button:hover:not([aria-disabled="true"]) {
+    background: var(--color-sand);
+    color: var(--color-chat-ink);
+  }
+  .chat-icon-button[aria-pressed="true"] {
+    background: var(--color-yellow);
+    color: var(--color-ink);
+  }
+  .chat-leave {
+    min-height: 2.75rem;
+    flex: 1 1 auto;
+    border: 2px solid var(--color-ink);
+    border-radius: var(--radius-chat-pill);
+    font-weight: 600;
+    transition: background-color 0.2s;
+  }
+  .chat-leave:hover {
+    background: var(--color-sand);
+    color: var(--color-ink);
+  }
+
+  .chat-field {
+    display: flex;
+    flex: none;
+    align-items: flex-end;
+    gap: 0.5rem;
+    padding: 0.3125rem 0.3125rem 0.3125rem 1rem;
+    border-radius: 1.6875rem;
+    background: var(--color-chat-input-bg);
+  }
+  /* The ring goes round the whole pill, not the borderless text box inside it. */
+  .chat-field:has(.chat-input:focus-visible) {
+    outline: 3px solid var(--color-ink);
+    outline-offset: 0;
+    box-shadow: 0 0 0 6px var(--color-yellow);
+  }
+  .chat-input {
+    flex: 1 1 auto;
+    min-width: 0;
+    min-height: 2.75rem;
+    max-height: 8rem;
+    padding: 0.6875rem 0;
+    background: transparent;
+    color: var(--color-chat-ink);
+    font-size: 0.9375rem;
+    line-height: 1.375rem;
+    text-overflow: ellipsis;
+    resize: none;
+    field-sizing: content;
+  }
+  .chat-input:focus-visible {
+    outline: none;
+    box-shadow: none;
+  }
+  .chat-input::placeholder,
+  .chat-text::placeholder {
+    color: var(--color-chat-muted);
+    opacity: 1;
+  }
+  .chat-send {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    border-radius: var(--radius-chat-pill);
+    background: var(--color-chat-accent);
+    color: var(--color-chat-accent-fg);
+  }
+  .chat-send:disabled {
+    background: var(--color-chat-border);
+  }
+
+  .chat-form {
+    position: relative;
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    gap: 0.75rem;
+    min-height: 0;
+    margin: 0 -0.5rem -0.5rem;
+    padding: 0.25rem 0.5rem 0.5rem;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+  .chat-text {
+    display: block;
+    width: 100%;
+    min-height: 2.875rem;
+    padding: 0 0.875rem;
+    border: 2px solid var(--color-chat-field);
+    border-radius: var(--radius-chat-field);
+    background: var(--color-chat-surface);
+    color: var(--color-chat-ink);
+  }
+
+  /* Phones zoom the page into any field set under 16px, so text boxes are never smaller there. */
+  @media (pointer: coarse) {
+    .chat-input,
+    .chat-text {
+      font-size: 1rem;
+    }
+  }
+
+  /* Loading is a line of text with a slow light sweep: no dots, spinners or counters. */
+  .chat-thinking {
+    align-self: flex-start;
+    padding: 0.25rem 0.375rem;
+    background: linear-gradient(90deg, var(--color-chat-muted) 0%, var(--color-chat-ink) 50%, var(--color-chat-muted) 100%);
+    background-size: 200% 100%;
+    background-clip: text;
+    color: transparent;
+    font-size: 0.875rem;
+    font-style: italic;
+    animation: chat-shimmer 1.8s linear infinite;
+  }
+  .chat-reveal > * {
+    animation: chat-fade 0.5s var(--ease-settle) backwards;
+    animation-delay: calc(var(--i, 0) * 90ms);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .chat-thinking {
+      background: none;
+      color: var(--color-chat-muted);
+    }
+    .chat-thinking,
+    .chat-reveal > *,
+    .chat-scrim,
+    .chat-launcher,
+    .chat-panel:not([hidden]) {
+      animation: none;
+    }
   }
 }
-.chat-pill {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  height: 2.75rem;
-  border-radius: var(--radius-chat-pill);
-  transition: background-color 0.2s, opacity 0.2s;
+@keyframes chat-pop {
+  from {
+    opacity: 0;
+    transform: translateY(16px) scale(0.92);
+  }
 }
-.chat-chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.375rem;
-  border: 1px solid var(--color-chat-border);
-  border-radius: var(--radius-chat-pill);
-  padding: 0.375rem 0.875rem;
-  font-size: 0.875rem;
-  line-height: 1.3;
-  color: var(--color-chat-ink);
-  transition: background-color 0.2s, border-color 0.2s;
+@keyframes chat-slide {
+  from {
+    transform: translateY(100%);
+  }
 }
-.chat-chip:hover {
-  border-color: var(--color-chat-ink);
-}
-.chat-chip:disabled {
-  opacity: 0.5;
-}
-.chat-chip-accent {
-  border-color: var(--color-chat-accent);
-  background: var(--color-chat-accent);
-  color: var(--color-chat-accent-fg);
-}
-.chat-chip-accent:hover {
-  border-color: var(--color-chat-accent);
-}
-.chat-icon-button {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 2.25rem;
-  height: 2.25rem;
-  border-radius: var(--radius-chat-pill);
-  color: var(--color-chat-muted);
-  transition: color 0.2s, background-color 0.2s;
-}
-.chat-icon-button-sm {
-  width: 2rem;
-  height: 2rem;
-}
-.chat-icon-button:hover:not(:disabled) {
-  color: var(--color-chat-ink);
-  background: var(--color-chat-bot-bg);
-}
-.chat-send {
-  display: inline-flex;
-  flex-shrink: 0;
-  align-items: center;
-  justify-content: center;
-  width: 2.5rem;
-  height: 2.5rem;
-  border-radius: var(--radius-chat-pill);
-  background: var(--color-chat-accent);
-  color: var(--color-chat-accent-fg);
-}
-.chat-send:disabled {
-  opacity: 0.35;
-}
-.chat-input {
-  field-sizing: content;
-}
-.chat-panel :focus-visible {
-  outline-offset: 2px;
-}
-/* Loading is a line of text with a slow light sweep: no dots, spinners or counters. */
-.chat-thinking {
-  background: linear-gradient(90deg, var(--color-chat-muted) 0%, var(--color-chat-ink) 50%, var(--color-chat-muted) 100%);
-  background-size: 200% 100%;
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-  animation: chat-shimmer 1.8s linear infinite;
+@keyframes chat-fade {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
 }
 @keyframes chat-shimmer {
   from {
@@ -639,31 +968,5 @@ html.lenis body {
   }
   to {
     background-position: -100% 0;
-  }
-}
-.chat-reveal > * {
-  animation: chat-fade 0.5s var(--ease-settle) both;
-  animation-delay: calc(var(--i, 0) * 90ms);
-}
-@keyframes chat-fade {
-  from {
-    opacity: 0;
-    transform: translateY(6px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .chat-thinking {
-    animation: none;
-    background: none;
-    color: var(--color-chat-muted);
-  }
-  .chat-reveal > *,
-  .chat-launcher,
-  .chat-panel:not([hidden]) {
-    animation: none;
   }
 }

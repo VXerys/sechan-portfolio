@@ -4,6 +4,7 @@ import { useEffect, useRef, type MouseEvent } from "react";
 
 import { ArrowUpRight, Close } from "@/components/art/icons";
 import { scrollToTarget, setScrollLocked } from "@/components/motion/smooth-scroll";
+import { findShown } from "@/lib/dom";
 import { gsap, MOTION_OK } from "@/lib/motion/gsap";
 
 export type MenuLink = { href: string; label: string };
@@ -19,7 +20,7 @@ type Props = {
 
 // Moves the reading position and keyboard focus to the section a link names, smoothly when Lenis runs.
 export function goToSection(href: string) {
-  const target = document.querySelector<HTMLElement>(href);
+  const target = findShown(href);
   if (!target) return false;
   if (!scrollToTarget(target)) target.scrollIntoView();
   target.focus({ preventScroll: true });

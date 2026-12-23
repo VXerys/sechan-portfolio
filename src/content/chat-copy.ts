@@ -1,9 +1,6 @@
 import type { Lang } from "./faq.ts";
 import { profile } from "./portfolio.ts";
 
-// One slot for Yuzu's face, so the design session can swap the asset without touching components.
-export const yuzuAvatar = { src: "/chat/yuzu.webp", width: 256, height: 256 } as const;
-
 export const CHAT_LIMITS = {
   questionMax: 500,
   questionMin: 2,
@@ -34,6 +31,7 @@ export type ChatCopy = {
   dialogLabel: string;
   title: string;
   subtitle: string;
+  hello: string;
   greeting: string;
   privacy: string;
   placeholder: string;
@@ -89,10 +87,12 @@ export type ChatCopy = {
 export const chatCopy: Record<Lang, ChatCopy> = {
   en: {
     launcher: "Ask Yuzu",
-    launcherAria: "Open chat with Yuzu, Sechan's AI assistant",
+    // Starts with the visible label, so voice control finds the button by what it says.
+    launcherAria: "Ask Yuzu, Sechan's AI assistant",
     dialogLabel: "Chat with Yuzu, Sechan's AI assistant",
     title: "Yuzu",
     subtitle: "AI assistant · answers from this site",
+    hello: "Hi, I'm Yuzu!",
     greeting: "Hi, I'm Yuzu, Sechan's AI assistant. Ask me about his work, his stack, or how to start a project.",
     privacy:
       "Yuzu is an AI and can be wrong. Questions are kept for 90 days with emails and phone numbers masked, to improve answers.",
@@ -147,10 +147,11 @@ export const chatCopy: Record<Lang, ChatCopy> = {
   },
   id: {
     launcher: "Tanya Yuzu",
-    launcherAria: "Buka chat dengan Yuzu, asisten AI Sechan",
+    launcherAria: "Tanya Yuzu, asisten AI Sechan",
     dialogLabel: "Chat dengan Yuzu, asisten AI Sechan",
     title: "Yuzu",
     subtitle: "Asisten AI · jawaban dari situs ini",
+    hello: "Hai, aku Yuzu!",
     greeting: "Hai, aku Yuzu, asisten AI Sechan. Tanyakan soal karyanya, stack-nya, atau cara memulai proyek.",
     privacy:
       "Yuzu adalah AI dan bisa keliru. Pertanyaan disimpan 90 hari dengan email dan nomor telepon disamarkan, untuk memperbaiki jawaban.",
@@ -203,6 +204,35 @@ export const chatCopy: Record<Lang, ChatCopy> = {
       rateLimited: `Kamu sudah mengirim beberapa pesan. Silakan email Sechan di ${email}.`,
     },
   },
+};
+
+// The Ask Yuzu card (F-012 canvas). The sample shows two approved FAQ answers word for word, one per language; the
+// chips are questions the page's own Questions section does not answer. All ids come from faq.ts.
+export const askCopy = {
+  chips: ["AI assistant", "Answers from this site only"],
+  title: ["Still curious?", "Ask Yuzu."],
+  intro: "She knows the projects, the stack and how to work with Sechan. When she doesn't know, she says so instead of guessing.",
+  steps: [
+    { lead: "You ask", rest: "in English or Indonesian" },
+    { lead: "She looks it up", rest: "in the pages of this site" },
+    { lead: "She answers", rest: "with links, or passes your message to Sechan" },
+  ],
+  sampleTitle: "Two answers from Yuzu",
+  sample: [
+    { id: "freelance", lang: "en" },
+    { id: "location", lang: "id" },
+  ],
+  suggestions: ["cost", "code", "maintenance"],
+  noScript: "The chat needs JavaScript. The questions above cover the basics, and email always works:",
+} as const satisfies {
+  chips: readonly string[];
+  title: readonly [string, string];
+  intro: string;
+  steps: readonly { lead: string; rest: string }[];
+  sampleTitle: string;
+  sample: readonly { id: string; lang: Lang }[];
+  suggestions: readonly string[];
+  noScript: string;
 };
 
 // Fixed replies the server sends without asking the model, so they are always accurate and in the right language.

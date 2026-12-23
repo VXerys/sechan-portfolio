@@ -1,6 +1,6 @@
 <!-- GENERATED FILE — DO NOT EDIT. Rendered by `npm run context:render`.
 Source: sdd.config.json, docs/steering/, docs/specs/F-*/, docs/context/ASSUMPTIONS.md, docs/handoff/current.md.
-source_hash: 196e8cc91fae6c1922f2d585bea91109a160e980aa3a8a612ddd90ca8cb15c31 -->
+source_hash: e307a5918c4155ac71350cd739955c2a9a521434aa4463c7d61b65656ac03a7c -->
 
 # Project Progress
 
@@ -142,3 +142,4 @@ source_hash: 196e8cc91fae6c1922f2d585bea91109a160e980aa3a8a612ddd90ca8cb15c31 --
 | T-077 Yuzu widget | review | FR-060, FR-061, FR-064, FR-065, FR-066 | T-072, T-076 | EV-070, EV-072 |
 | T-078 Local end-to-end with the owner's environment | planned | FR-062, FR-065, FR-066, FR-067, FR-068 | T-071, T-076, T-077 |  |
 | T-079 Verification and handoff | in_progress | FR-060, FR-061, FR-062, FR-063, FR-064, FR-065, FR-066, FR-067, FR-068 | T-078 | EV-070, EV-072 |
+| T-080 Yuzu in the cat-studio design, Ask Yuzu section | review | FR-060, FR-061, FR-062, FR-065, FR-069 | T-077 | EV-073, EV-074 |

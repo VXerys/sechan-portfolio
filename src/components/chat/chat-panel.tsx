@@ -2,11 +2,14 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useCallback, useEffect, useId, useReducer, useRef, useState, type KeyboardEvent, type MouseEvent, type ReactNode } from "react";
+import { useCallback, useEffect, useEffectEvent, useId, useReducer, useRef, useState, type CSSProperties, type KeyboardEvent, type MouseEvent, type ReactNode } from "react";
 
+import { Close } from "@/components/art/icons";
+import { Sprite } from "@/components/art/sprite";
 import { setScrollLocked } from "@/components/motion/smooth-scroll";
 import { goToSection } from "@/components/site/menu";
-import { CHAT_LIMITS, chatCopy, sectionLabels, yuzuAvatar } from "@/content/chat-copy";
+import { art } from "@/content/art";
+import { CHAT_LIMITS, chatCopy, sectionLabels } from "@/content/chat-copy";
 import { faq, type Lang } from "@/content/faq";
 import {
   followUps,
@@ -19,9 +22,12 @@ import {
   type ChatState,
   type Entry,
 } from "@/lib/chat/client";
-import { CloseIcon, CopyIcon, MailIcon, NewChatIcon, SendIcon, StopIcon, ThumbIcon } from "./chat-icons";
+import { cx } from "@/lib/cx";
+import { findShown } from "@/lib/dom";
+import { ArrowRightIcon, CopyIcon, NewChatIcon, StopIcon, ThumbIcon } from "./chat-icons";
 import { ChatMarkdown } from "./chat-markdown";
 import { ChatMessageForm } from "./chat-message-form";
+import type { PanelRequest } from "./open-chat";
 
 type Action =
   | { type: "user"; entry: Entry }
@@ -48,6 +54,9 @@ function reducer(state: ChatState, action: Action): ChatState {
   }
 }
 
+// Answers that end in "write to Sechan" turn the message button into the main action.
+const MESSAGE_FAQS = new Set(["start-project", "cost", "freelance", "start-date"]);
+
 const CID_KEY = "yuzu:cid";
 const MOBILE = "(max-width: 767px)";
 
@@ -73,7 +82,12 @@ function newId(): string {
 
 type Pending = { controller: AbortController; question: string };
 
-export default function ChatPanel({ open, lang, onClose }: { open: boolean; lang: Lang; onClose: () => void }) {
+// Closer than this and the change in the visual viewport is browser chrome, not an on-screen keyboard.
+const KEYBOARD_MIN = 120;
+
+type Props = { open: boolean; lang: Lang; request: PanelRequest; onClose: () => void };
+
+export default function ChatPanel({ open, lang, request, onClose }: Props) {
   const copy = chatCopy[lang];
   const titleId = useId();
   const [state, dispatch] = useReducer(reducer, null, () => restoreState(readSession(STORAGE_KEY)));
@@ -92,15 +106,18 @@ export default function ChatPanel({ open, lang, onClose }: { open: boolean; lang
   useEffect(() => writeSession(STORAGE_KEY, saveState(state)), [state]);
   useEffect(() => writeSession(CID_KEY, conversationId), [conversationId]);
 
-  // Focus moves into the panel on open; the launcher takes it back on close (AC-101).
+  // Focus moves into the panel on open; the widget gives it back to the opener on close (AC-101).
   useEffect(() => {
     if (!open) return;
-    // The first field of whichever form is showing: the question box, or the message form's name field.
     const id = window.setTimeout(() => {
-      panel.current?.querySelector<HTMLElement>('form textarea, form input:not([tabindex="-1"])')?.focus({ preventScroll: true });
+      // On a phone, focusing the field would raise the keyboard over the answer the visitor just asked for.
+      const answering = view === "chat" && Boolean(request.faqId ?? request.question) && window.matchMedia(MOBILE).matches;
+      // Otherwise the first field of whichever form is showing: the question box, or the message form's name.
+      const target = answering ? panel.current : panel.current?.querySelector<HTMLElement>('form textarea, form input:not([tabindex="-1"])');
+      target?.focus({ preventScroll: true });
     }, 30);
     return () => window.clearTimeout(id);
-  }, [open, view]);
+  }, [open, view, request]);
 
   // On phones the sheet is modal: the page behind stops scrolling until it closes (AC-102).
   useEffect(() => {
@@ -126,9 +143,13 @@ export default function ChatPanel({ open, lang, onClose }: { open: boolean; lang
     };
   }, [open]);
 
+  // The latest question goes to the top of the log, so its answer is read from the first line, not the last.
   useEffect(() => {
     const el = log.current;
-    if (el) el.scrollTo({ top: el.scrollHeight, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+    if (!el) return;
+    const question = [...el.querySelectorAll<HTMLElement>(".chat-bubble-user")].at(-1);
+    const top = question ? question.offsetTop - 6 : 0;
+    el.scrollTo({ top, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
   }, [state.entries.length, pending, view]);
 
   useEffect(() => {
@@ -150,7 +171,7 @@ export default function ChatPanel({ open, lang, onClose }: { open: boolean; lang
     }
     // Focus stays inside the sheet on phones, where it covers the page.
     if (event.key === "Tab" && window.matchMedia(MOBILE).matches && panel.current) {
-      const focusable = panel.current.querySelectorAll<HTMLElement>('a[href], button:not([disabled]), textarea, input:not([tabindex="-1"]), [tabindex]:not([tabindex="-1"])');
+      const focusable = panel.current.querySelectorAll<HTMLElement>('a[href], button:not([disabled]), textarea, input:not([tabindex="-1"])');
       if (focusable.length === 0) return;
       const first = focusable[0];
       const last = focusable[focusable.length - 1];
@@ -167,15 +188,25 @@ export default function ChatPanel({ open, lang, onClose }: { open: boolean; lang
   // A source on this page scrolls into view; anything else is a client navigation, so the conversation stays open.
   const onSource = (event: MouseEvent<HTMLAnchorElement>, href: string) => {
     if (window.matchMedia(MOBILE).matches) onClose();
-    if (!href.startsWith("/#") || !document.getElementById(href.slice(2))) return;
+    if (!href.startsWith("/#") || !findShown(href.slice(1))) return;
     event.preventDefault();
     // A frame later the sheet has closed and released the scroll lock.
     requestAnimationFrame(() => goToSection(href.slice(1)));
   };
 
+  // The control that asked (a chip, Send, Retry) is about to leave the page. Without this, focus would fall out of the
+  // panel, and Escape and Tab with it. On a phone the panel takes it, so the keyboard stays down.
+  const keepFocus = () => {
+    if (document.activeElement === field.current) return;
+    (window.matchMedia(MOBILE).matches ? panel : field).current?.focus({ preventScroll: true });
+  };
+
   const answerFaq = (id: string) => {
     const entry = faq.find((item) => item.id === id);
-    if (!entry || pending) return;
+    if (!entry) return;
+    keepFocus();
+    pending?.controller.abort();
+    setPending(null);
     dispatch({ type: "user", entry: { id: newId(), role: "user", text: entry.question[lang] } });
     const botId = newId();
     setFresh(botId);
@@ -188,7 +219,7 @@ export default function ChatPanel({ open, lang, onClose }: { open: boolean; lang
         kind: "faq",
         text: entry.answer[lang],
         sources: [{ id: `faq:${id}`, label: sectionLabels[entry.href] ?? "FAQ", href: entry.href }],
-        offerMessage: ["start-project", "cost", "freelance", "start-date"].includes(id),
+        offerMessage: MESSAGE_FAQS.has(id),
         logId: null,
         rating: null,
         retry: null,
@@ -199,6 +230,7 @@ export default function ChatPanel({ open, lang, onClose }: { open: boolean; lang
   const ask = async (raw: string) => {
     const question = raw.trim();
     if (question.length < CHAT_LIMITS.questionMin || question.length > CHAT_LIMITS.questionMax) return;
+    keepFocus();
     pending?.controller.abort();
     const history = historyFor(state.entries);
     const controller = new AbortController();
@@ -247,6 +279,20 @@ export default function ChatPanel({ open, lang, onClose }: { open: boolean; lang
     }
   };
 
+  // A question chosen on the page itself (the Ask Yuzu card) runs once the panel is up.
+  const run = useEffectEvent((next: PanelRequest) => {
+    if (!next.faqId && !next.question) return;
+    setView("chat");
+    if (next.faqId) answerFaq(next.faqId);
+    else if (next.question) void ask(next.question);
+  });
+  const handled = useRef(0);
+  useEffect(() => {
+    if (handled.current === request.key) return;
+    handled.current = request.key;
+    run(request);
+  }, [request]);
+
   const stop = () => {
     pending?.controller.abort();
     setPending(null);
@@ -293,232 +339,203 @@ export default function ChatPanel({ open, lang, onClose }: { open: boolean; lang
   const last = state.entries.at(-1);
   const chips = state.entries.length === 0 ? starterQuestions() : last?.role === "bot" && last.kind !== "error" && !pending ? followUps(state.asked) : [];
   const left = CHAT_LIMITS.questionMax - input.length;
+  const writing = view === "message";
+  // Stands out only when the last answer pointed at it (AC-107), so one button serves the whole conversation.
+  const suggestMessage = last?.role === "bot" && last.offerMessage && !pending;
 
   return (
-    <div
-      ref={panel}
-      id="yuzu-panel"
-      role="dialog"
-      aria-modal={false}
-      aria-labelledby={titleId}
-      hidden={!open}
-      onKeyDown={onKeyDown}
-      data-lenis-prevent
-      style={inset ? { transform: `translateY(-${inset}px)` } : undefined}
-      className="chat-panel fixed inset-x-0 bottom-0 z-[65] flex h-[88dvh] max-h-[88dvh] flex-col overflow-hidden rounded-t-chat-sheet bg-chat-surface text-chat-ink shadow-chat md:inset-x-auto md:bottom-24 md:right-6 md:h-[640px] md:max-h-[calc(100dvh-8rem)] md:w-[400px] md:rounded-chat-panel"
-    >
-      <header className="flex items-center gap-3 border-b border-chat-border px-4 py-3">
-        <Image src={yuzuAvatar.src} width={40} height={40} alt="" unoptimized className="size-10 shrink-0 rounded-full" />
-        <div className="min-w-0 flex-1">
-          <h2 id={titleId} className="text-base font-semibold leading-tight">
-            {copy.title}
-          </h2>
-          <p className="truncate text-xs text-chat-muted">{copy.subtitle}</p>
+    <>
+      {open ? <div className="chat-scrim" onClick={close} aria-hidden="true" /> : null}
+      <div
+        ref={panel}
+        id="yuzu-panel"
+        role="dialog"
+        aria-labelledby={titleId}
+        tabIndex={-1}
+        hidden={!open}
+        onKeyDown={onKeyDown}
+        data-keyboard={inset > KEYBOARD_MIN || undefined}
+        style={{ "--keyboard": `${inset}px` } as CSSProperties}
+        className="chat-panel"
+      >
+        {/* Yuzu sits on the top edge, as on the canvas. Decorative: the greeting below says the same. */}
+        <div aria-hidden="true" className="chat-seat">
+          <Image src={art.yuzuSeat.src} alt="" unoptimized className="boil block h-auto w-full" />
+          <span className="chat-hello">{copy.hello}</span>
         </div>
-        <button type="button" onClick={reset} aria-label={copy.newChat} title={copy.newChat} className="chat-icon-button">
-          <NewChatIcon className="size-5" />
-        </button>
-        <button type="button" onClick={close} aria-label={copy.close} title={copy.close} className="chat-icon-button">
-          <CloseIcon className="size-5" />
-        </button>
-      </header>
 
-      {view === "message" ? (
-        <ChatMessageForm copy={copy} lang={lang} conversationId={conversationId} onBack={() => setView("chat")} />
-      ) : (
-        <>
-          <div ref={log} role="log" aria-live="polite" aria-relevant="additions" aria-label={copy.dialogLabel} className="min-h-0 flex-1 space-y-4 overflow-y-auto overscroll-contain px-4 py-4">
-            <BotRow>
-              <p>{copy.greeting}</p>
-            </BotRow>
+        <div className="chat-sheet" data-lenis-prevent>
+          <header className="flex items-center gap-3 border-b-2 border-sand px-1 pb-3">
+            <Sprite src={art.yuzuFace.src} frames={art.yuzuFace.frames} mode="blink" alt="" className="w-11 shrink-0" />
+            <div className="min-w-0 flex-1">
+              <h2 id={titleId} className="text-[1.0625rem] leading-tight font-semibold">
+                {writing ? copy.form.title : copy.title}
+              </h2>
+              <p className="mt-0.5 text-[0.8125rem] leading-tight text-chat-muted">{writing ? copy.form.subtitle : copy.subtitle}</p>
+            </div>
+            <button type="button" onClick={close} aria-label={copy.close} title={copy.close} className="chat-icon-button size-11 bg-sand text-chat-ink hover:bg-oat">
+              <Close />
+            </button>
+          </header>
 
-            {state.entries.map((entry) =>
-              entry.role === "user" ? (
-                <div key={entry.id} className="flex justify-end">
-                  <p className="max-w-[85%] whitespace-pre-wrap break-words rounded-chat-bubble rounded-br-chat-tail bg-chat-user-bg px-4 py-2.5 text-chat-user-fg">
-                    <span className="sr-only">{copy.you}: </span>
-                    {entry.text}
-                  </p>
-                </div>
-              ) : (
-                <BotRow key={entry.id} tone={entry.kind === "error" ? "error" : "default"}>
-                  <span className="sr-only">{copy.yuzu}: </span>
-                  <ChatMarkdown text={entry.text} reveal={entry.kind !== "error" && fresh === entry.id} />
+          {writing ? (
+            <ChatMessageForm copy={copy} lang={lang} conversationId={conversationId} onBack={() => setView("chat")} />
+          ) : (
+            <>
+              <div ref={log} className="chat-log">
+                <div role="log" aria-live="polite" aria-relevant="additions" aria-label={copy.dialogLabel} className="flex flex-col gap-2.5">
+                  <Bubble>{copy.greeting}</Bubble>
 
-                  {/* Sources and the answer actions share one row, so the 640 px panel keeps room for the loading line. */}
-                  {entry.sources.length > 0 || entry.kind === "answer" ? (
-                    <div className="mt-3 flex flex-wrap items-end gap-x-1.5 gap-y-1">
-                      {entry.sources.length > 0 ? (
-                        <div className="min-w-0">
-                          <p className="mb-1.5 text-xs text-chat-muted">{copy.sources}</p>
-                          <ul className="flex flex-wrap gap-1.5">
-                            {entry.sources.map((source) => (
-                              <li key={source.id}>
-                                <Link href={source.href} onClick={(event) => onSource(event, source.href)} className="chat-chip">
-                                  {source.label}
-                                </Link>
-                              </li>
-                            ))}
-                          </ul>
-                        </div>
-                      ) : null}
-                      {entry.kind === "answer" ? (
-                        <div className="ml-auto flex items-center">
-                          <button type="button" onClick={() => void copyText(entry)} aria-label={copy.copy} title={copy.copy} className="chat-icon-button chat-icon-button-sm">
-                            <CopyIcon className="size-4" />
+                  {state.entries.map((entry) =>
+                    entry.role === "user" ? (
+                      <p key={entry.id} className="chat-bubble chat-bubble-user">
+                        <span className="sr-only">{copy.you}: </span>
+                        {entry.text}
+                      </p>
+                    ) : (
+                      <div key={entry.id} className="flex max-w-[92%] flex-col gap-2 self-start">
+                        <Bubble tone={entry.kind === "error" ? "error" : "default"}>
+                          <span className="sr-only">{copy.yuzu}: </span>
+                          <ChatMarkdown text={entry.text} reveal={entry.kind !== "error" && fresh === entry.id} />
+                        </Bubble>
+
+                        {entry.sources.length > 0 || entry.kind === "answer" ? (
+                          <div className="flex flex-wrap items-center gap-1.5">
+                            {entry.sources.length > 0 ? (
+                              <ul aria-label={copy.sources} className="flex min-w-0 flex-wrap gap-1.5">
+                                {entry.sources.map((source) => (
+                                  <li key={source.id}>
+                                    <Link href={source.href} onClick={(event) => onSource(event, source.href)} className="chat-source">
+                                      {source.label}
+                                      <ArrowRightIcon className="size-3" />
+                                    </Link>
+                                  </li>
+                                ))}
+                              </ul>
+                            ) : null}
+                            {entry.kind === "answer" ? (
+                              <div className="ml-auto flex items-center">
+                                <button type="button" onClick={() => void copyText(entry)} aria-label={copy.copy} title={copy.copy} className="chat-icon-button size-9">
+                                  <CopyIcon className="size-[1.125rem]" />
+                                </button>
+                                {entry.logId ? (
+                                  <>
+                                    <button type="button" onClick={() => void rate(entry, 1)} aria-label={copy.helpful} title={copy.helpful} aria-pressed={entry.rating === 1} aria-disabled={entry.rating !== null} className="chat-icon-button size-9">
+                                      <ThumbIcon className="size-[1.125rem]" />
+                                    </button>
+                                    <button type="button" onClick={() => void rate(entry, -1)} aria-label={copy.notHelpful} title={copy.notHelpful} aria-pressed={entry.rating === -1} aria-disabled={entry.rating !== null} className="chat-icon-button size-9">
+                                      <ThumbIcon down className="size-[1.125rem]" />
+                                    </button>
+                                  </>
+                                ) : null}
+                              </div>
+                            ) : null}
+                          </div>
+                        ) : null}
+
+                        {entry.retry ? (
+                          <button type="button" onClick={() => void ask(entry.retry ?? "")} disabled={Boolean(pending)} className="chat-chip self-start">
+                            {copy.retry}
                           </button>
-                          {entry.logId ? (
-                            <>
-                              <button
-                                type="button"
-                                onClick={() => void rate(entry, 1)}
-                                aria-label={copy.helpful}
-                                aria-pressed={entry.rating === 1}
-                                disabled={entry.rating !== null}
-                                className="chat-icon-button chat-icon-button-sm aria-pressed:text-chat-accent"
-                              >
-                                <ThumbIcon className="size-4" />
-                              </button>
-                              <button
-                                type="button"
-                                onClick={() => void rate(entry, -1)}
-                                aria-label={copy.notHelpful}
-                                aria-pressed={entry.rating === -1}
-                                disabled={entry.rating !== null}
-                                className="chat-icon-button chat-icon-button-sm aria-pressed:text-chat-accent"
-                              >
-                                <ThumbIcon down className="size-4" />
-                              </button>
-                            </>
-                          ) : null}
-                        </div>
-                      ) : null}
-                    </div>
-                  ) : null}
+                        ) : null}
+                        {copied === entry.id ? (
+                          <p className="text-[0.8125rem] text-chat-muted" role="status">
+                            {copy.copied}
+                          </p>
+                        ) : null}
+                        {entry.rating !== null ? (
+                          <p className="text-[0.8125rem] text-chat-muted" role="status">
+                            {copy.feedbackThanks}
+                          </p>
+                        ) : null}
+                      </div>
+                    ),
+                  )}
 
-                  {entry.retry || entry.offerMessage ? (
-                    <div className="mt-2 flex flex-wrap items-center gap-1.5">
-                      {entry.retry ? (
-                        <button type="button" onClick={() => void ask(entry.retry ?? "")} disabled={Boolean(pending)} className="chat-chip">
-                          {copy.retry}
-                        </button>
-                      ) : null}
-                      {entry.offerMessage ? (
-                        <button type="button" onClick={() => setView("message")} className="chat-chip chat-chip-accent">
-                          <MailIcon className="size-4" />
-                          {copy.leaveMessage}
-                        </button>
-                      ) : null}
-                    </div>
-                  ) : null}
-                  {copied === entry.id ? (
-                    <p className="mt-1 text-xs text-chat-muted" role="status">
-                      {copy.copied}
+                  {pending ? (
+                    <p className="chat-thinking" role="status">
+                      {copy.loading}
                     </p>
                   ) : null}
-                  {entry.role === "bot" && entry.rating !== null ? (
-                    <p className="mt-1 text-xs text-chat-muted" role="status">
-                      {copy.feedbackThanks}
-                    </p>
-                  ) : null}
-                </BotRow>
-              ),
-            )}
+                </div>
 
-            {pending ? (
-              <BotRow>
-                <p className="chat-thinking" role="status">
-                  {copy.loading}
-                </p>
-              </BotRow>
-            ) : null}
-
-            {chips.length > 0 ? (
-              <div className="pl-10">
-                <p className="sr-only">{copy.suggestions}</p>
-                <ul className="flex flex-col items-start gap-2">
-                  {chips.map((chip) => (
-                    <li key={chip.id}>
-                      <button type="button" onClick={() => answerFaq(chip.id)} className="chat-chip text-left">
-                        {chip.question[lang]}
-                      </button>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            ) : null}
-          </div>
-
-          <div className="border-t border-chat-border px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3">
-            <form
-              onSubmit={(event) => {
-                event.preventDefault();
-                submit();
-              }}
-              className="flex items-end gap-2 rounded-chat-field border border-chat-border bg-chat-input-bg p-1.5 pl-3 focus-within:border-chat-ink"
-            >
-              <label htmlFor={`${titleId}-input`} className="sr-only">
-                {copy.inputLabel}
-              </label>
-              <textarea
-                ref={field}
-                id={`${titleId}-input`}
-                value={input}
-                onChange={(event) => setInput(event.target.value.slice(0, CHAT_LIMITS.questionMax))}
-                onCompositionStart={() => (composing.current = true)}
-                onCompositionEnd={() => (composing.current = false)}
-                onKeyDown={(event) => {
-                  // Enter sends, Shift+Enter breaks the line; IME composition (e.g. Japanese input) never sends.
-                  if (event.key === "Enter" && !event.shiftKey && !event.nativeEvent.isComposing) {
-                    event.preventDefault();
-                    submit();
-                  }
-                }}
-                rows={1}
-                maxLength={CHAT_LIMITS.questionMax}
-                placeholder={copy.placeholder}
-                aria-describedby={left <= 100 ? `${titleId}-count` : undefined}
-                className="chat-input max-h-32 min-h-10 flex-1 resize-none bg-transparent py-2 text-chat-ink placeholder:text-chat-muted focus:outline-none"
-              />
-              {pending ? (
-                <button type="button" onClick={stop} aria-label={copy.stop} title={copy.stop} className="chat-send">
-                  <StopIcon className="size-5" />
-                </button>
-              ) : (
-                <button type="submit" disabled={input.trim().length < CHAT_LIMITS.questionMin} aria-label={copy.send} title={copy.send} className="chat-send">
-                  <SendIcon className="size-5" />
-                </button>
-              )}
-            </form>
-            <div className="mt-2 flex items-start justify-between gap-3">
-              <p className="text-xs leading-snug text-chat-muted">{copy.privacy}</p>
-              <div className="flex shrink-0 flex-col items-end gap-1">
-                <button type="button" onClick={() => setView("message")} className="chat-tap whitespace-nowrap rounded-chat-pill px-2 text-xs font-medium text-chat-ink underline underline-offset-2">
-                  {copy.leaveMessage}
-                </button>
-                {left <= 100 ? (
-                  <p id={`${titleId}-count`} className="text-[0.7rem] text-chat-muted" aria-live="polite">
-                    {copy.charsLeft(left)}
-                  </p>
+                {chips.length > 0 ? (
+                  <ul aria-label={copy.suggestions} className="mt-auto flex flex-wrap gap-1.5 pt-1">
+                    {chips.map((chip) => (
+                      <li key={chip.id}>
+                        <button type="button" onClick={() => answerFaq(chip.id)} className="chat-chip">
+                          {chip.question[lang]}
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
                 ) : null}
               </div>
-            </div>
-          </div>
-        </>
-      )}
-    </div>
+
+              <div className="flex flex-none gap-2">
+                <button type="button" onClick={() => setView("message")} className={cx("chat-leave", suggestMessage && "bg-ink text-paper")}>
+                  {copy.leaveMessage}
+                </button>
+                {state.entries.length > 0 ? (
+                  <button type="button" onClick={reset} aria-label={copy.newChat} title={copy.newChat} className="chat-icon-button size-11 bg-sand text-chat-ink hover:bg-oat">
+                    <NewChatIcon className="size-5" />
+                  </button>
+                ) : null}
+              </div>
+              <form
+                onSubmit={(event) => {
+                  event.preventDefault();
+                  submit();
+                }}
+                className="chat-field"
+              >
+                <label htmlFor={`${titleId}-input`} className="sr-only">
+                  {copy.inputLabel}
+                </label>
+                <textarea
+                  ref={field}
+                  id={`${titleId}-input`}
+                  value={input}
+                  onChange={(event) => setInput(event.target.value.slice(0, CHAT_LIMITS.questionMax))}
+                  onCompositionStart={() => (composing.current = true)}
+                  onCompositionEnd={() => (composing.current = false)}
+                  onKeyDown={(event) => {
+                    // Enter sends, Shift+Enter breaks the line; IME composition (e.g. Japanese input) never sends.
+                    if (event.key === "Enter" && !event.shiftKey && !event.nativeEvent.isComposing) {
+                      event.preventDefault();
+                      submit();
+                    }
+                  }}
+                  rows={1}
+                  maxLength={CHAT_LIMITS.questionMax}
+                  placeholder={copy.placeholder}
+                  aria-describedby={left <= 100 ? `${titleId}-count` : undefined}
+                  className="chat-input"
+                />
+                {pending ? (
+                  <button type="button" onClick={stop} aria-label={copy.stop} title={copy.stop} className="chat-send">
+                    <StopIcon className="size-5" />
+                  </button>
+                ) : (
+                  <button type="submit" disabled={input.trim().length < CHAT_LIMITS.questionMin} aria-label={copy.send} title={copy.send} className="chat-send">
+                    <ArrowRightIcon className="size-[1.125rem]" />
+                  </button>
+                )}
+              </form>
+              {left <= 100 ? (
+                <p id={`${titleId}-count`} className="px-2 text-xs text-chat-muted" aria-live="polite">
+                  {copy.charsLeft(left)}
+                </p>
+              ) : null}
+              <p className="px-2 text-xs leading-snug text-chat-muted">{copy.privacy}</p>
+            </>
+          )}
+        </div>
+      </div>
+    </>
   );
 }
 
-function BotRow({ children, tone = "default" }: { children: ReactNode; tone?: "default" | "error" }) {
-  return (
-    <div className="flex items-start gap-2">
-      <Image src={yuzuAvatar.src} width={32} height={32} alt="" unoptimized className="mt-0.5 size-8 shrink-0 rounded-full" />
-      <div
-        className={`min-w-0 max-w-[85%] break-words rounded-chat-bubble rounded-bl-chat-tail px-4 py-2.5 ${tone === "error" ? "border border-chat-border bg-transparent" : "bg-chat-bot-bg"}`}
-      >
-        {children}
-      </div>
-    </div>
-  );
+function Bubble({ children, tone = "default" }: { children: ReactNode; tone?: "default" | "error" }) {
+  return <div className={cx("chat-bubble", tone === "error" ? "chat-bubble-error" : "chat-bubble-bot")}>{children}</div>;
 }

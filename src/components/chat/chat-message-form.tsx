@@ -1,10 +1,10 @@
 "use client";
 
-import { useEffect, useId, useRef, useState, type FormEvent } from "react";
+import { useEffect, useId, useRef, useState, type FormEvent, type ReactNode } from "react";
 
 import { CHAT_LIMITS, type ChatCopy } from "@/content/chat-copy";
 import type { Lang } from "@/content/faq";
-import { BackIcon } from "./chat-icons";
+import { ArrowRightIcon } from "./chat-icons";
 
 type Field = "name" | "email" | "message" | "consent" | "form";
 type Status = "idle" | "sending" | "sent";
@@ -111,122 +111,124 @@ export function ChatMessageForm({
 
   if (status === "sent") {
     return (
-      <div className="flex flex-1 flex-col justify-center gap-3 px-5 py-8 text-center">
-        <h3 ref={doneHeading} tabIndex={-1} className="text-xl font-semibold text-chat-ink">
+      <div className="flex min-h-[260px] flex-1 flex-col items-center justify-center gap-3 px-5 py-8 text-center">
+        <h3 ref={doneHeading} tabIndex={-1} className="display text-[2.5rem] text-chat-ink">
           {copy.form.successTitle}
         </h3>
         <p className="text-chat-muted">{copy.form.successBody}</p>
-        <button type="button" onClick={onBack} className="chat-pill mx-auto mt-2 border border-chat-border px-5 text-chat-ink hover:bg-chat-bot-bg">
+        <button type="button" onClick={onBack} className="pill mt-2 bg-sand">
           {copy.form.back}
         </button>
       </div>
     );
   }
 
-  const fieldClass = "w-full rounded-chat-field border border-chat-border bg-chat-input-bg px-4 py-3 text-chat-ink placeholder:text-chat-muted focus:border-chat-ink focus:outline-none";
   const described = (field: Field) => (errors[field] ? `${id}-${field}-error` : undefined);
 
   return (
-    <form noValidate onSubmit={submit} className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 pb-5 pt-2" aria-labelledby={`${id}-title`}>
-      <button type="button" onClick={onBack} className="chat-tap -ml-2 flex w-fit items-center gap-1 rounded-chat-pill px-2 text-sm text-chat-muted hover:text-chat-ink">
-        <BackIcon className="size-4" />
-        {copy.form.back}
-      </button>
-      <h3 id={`${id}-title`} className="mt-3 text-xl font-semibold text-chat-ink">
-        {copy.form.title}
-      </h3>
-      <p className="mt-1 text-sm text-chat-muted">{copy.form.subtitle}</p>
+    <form noValidate onSubmit={submit} className="chat-form">
+      <Labelled id={`${id}-name`} label={copy.form.name} error={errors.name}>
+        <input
+          ref={firstField}
+          id={`${id}-name`}
+          value={name}
+          onChange={(event) => setName(event.target.value)}
+          maxLength={CHAT_LIMITS.nameMax}
+          autoComplete="name"
+          aria-invalid={Boolean(errors.name)}
+          aria-describedby={described("name")}
+          className="chat-text"
+        />
+      </Labelled>
+      <Labelled id={`${id}-email`} label={copy.form.email} error={errors.email}>
+        <input
+          id={`${id}-email`}
+          type="email"
+          inputMode="email"
+          value={email}
+          onChange={(event) => setEmail(event.target.value)}
+          maxLength={254}
+          autoComplete="email"
+          aria-invalid={Boolean(errors.email)}
+          aria-describedby={described("email")}
+          className="chat-text"
+        />
+      </Labelled>
+      <Labelled id={`${id}-message`} label={copy.form.message} error={errors.message}>
+        <textarea
+          id={`${id}-message`}
+          value={message}
+          onChange={(event) => setMessage(event.target.value)}
+          maxLength={CHAT_LIMITS.messageMax}
+          rows={3}
+          placeholder={copy.form.messagePlaceholder}
+          aria-invalid={Boolean(errors.message)}
+          aria-describedby={described("message")}
+          className="chat-text min-h-24 resize-none py-3"
+        />
+      </Labelled>
 
-      <div className="mt-5 space-y-4">
-        <div>
-          <label htmlFor={`${id}-name`} className="mb-1.5 block text-sm font-medium text-chat-ink">
-            {copy.form.name}
-          </label>
+      {/* Hidden from people and assistive tech; bots that fill every field reveal themselves here. */}
+      <div aria-hidden="true" className="absolute -left-[9999px] h-px w-px overflow-hidden">
+        <label htmlFor={`${id}-website`}>Website</label>
+        <input ref={honeypot} id={`${id}-website`} name="website" tabIndex={-1} autoComplete="off" defaultValue="" />
+      </div>
+
+      <div>
+        <label className="flex cursor-pointer items-start gap-2.5 text-[0.8125rem] leading-snug text-chat-ink">
           <input
-            ref={firstField}
-            id={`${id}-name`}
-            value={name}
-            onChange={(event) => setName(event.target.value)}
-            maxLength={CHAT_LIMITS.nameMax}
-            autoComplete="name"
-            aria-invalid={Boolean(errors.name)}
-            aria-describedby={described("name")}
-            className={fieldClass}
+            id={`${id}-consent`}
+            type="checkbox"
+            checked={consent}
+            onChange={(event) => setConsent(event.target.checked)}
+            aria-invalid={Boolean(errors.consent)}
+            aria-describedby={described("consent")}
+            className="size-6 shrink-0 accent-ink"
           />
-          {errors.name ? <p id={`${id}-name-error`} className="mt-1 text-sm text-chat-ink">{errors.name}</p> : null}
-        </div>
-        <div>
-          <label htmlFor={`${id}-email`} className="mb-1.5 block text-sm font-medium text-chat-ink">
-            {copy.form.email}
-          </label>
-          <input
-            id={`${id}-email`}
-            type="email"
-            inputMode="email"
-            value={email}
-            onChange={(event) => setEmail(event.target.value)}
-            maxLength={254}
-            autoComplete="email"
-            aria-invalid={Boolean(errors.email)}
-            aria-describedby={described("email")}
-            className={fieldClass}
-          />
-          {errors.email ? <p id={`${id}-email-error`} className="mt-1 text-sm text-chat-ink">{errors.email}</p> : null}
-        </div>
-        <div>
-          <label htmlFor={`${id}-message`} className="mb-1.5 block text-sm font-medium text-chat-ink">
-            {copy.form.message}
-          </label>
-          <textarea
-            id={`${id}-message`}
-            value={message}
-            onChange={(event) => setMessage(event.target.value)}
-            maxLength={CHAT_LIMITS.messageMax}
-            rows={4}
-            placeholder={copy.form.messagePlaceholder}
-            aria-invalid={Boolean(errors.message)}
-            aria-describedby={described("message")}
-            className={`${fieldClass} resize-none`}
-          />
-          {errors.message ? <p id={`${id}-message-error`} className="mt-1 text-sm text-chat-ink">{errors.message}</p> : null}
-        </div>
-
-        {/* Hidden from people and assistive tech; bots that fill every field reveal themselves here. */}
-        <div aria-hidden="true" className="absolute -left-[9999px] h-px w-px overflow-hidden">
-          <label htmlFor={`${id}-website`}>Website</label>
-          <input ref={honeypot} id={`${id}-website`} name="website" tabIndex={-1} autoComplete="off" defaultValue="" />
-        </div>
-
-        <div>
-          <label className="flex cursor-pointer items-start gap-3 text-sm leading-snug text-chat-ink">
-            <input
-              id={`${id}-consent`}
-              type="checkbox"
-              checked={consent}
-              onChange={(event) => setConsent(event.target.checked)}
-              aria-invalid={Boolean(errors.consent)}
-              aria-describedby={described("consent")}
-              className="mt-0.5 size-5 shrink-0 accent-chat-accent"
-            />
-            <span>{copy.form.consent}</span>
-          </label>
-          {errors.consent ? <p id={`${id}-consent-error`} className="mt-1 text-sm text-chat-ink">{errors.consent}</p> : null}
-        </div>
+          <span className="pt-0.5">{copy.form.consent}</span>
+        </label>
+        {errors.consent ? <FieldError id={`${id}-consent-error`}>{errors.consent}</FieldError> : null}
       </div>
 
       {errors.form ? (
-        <p ref={formError} role="alert" className="mt-4 rounded-chat-field border border-chat-border px-4 py-3 text-sm text-chat-ink">
+        <p ref={formError} role="alert" className="rounded-chat-field bg-yellow px-4 py-3 text-[0.9375rem] leading-snug text-chat-ink">
           {errors.form}
         </p>
       ) : null}
 
-      <button
-        type="submit"
-        disabled={status === "sending"}
-        className="chat-pill mt-5 w-full bg-chat-accent font-semibold text-chat-accent-fg disabled:opacity-60"
-      >
-        {status === "sending" ? copy.form.sending : copy.form.submit}
-      </button>
+      <div className="flex flex-wrap items-center gap-2">
+        {/* aria-disabled, not disabled: a disabled button drops focus out of the panel, and Escape with it. */}
+        <button type="submit" aria-disabled={status === "sending"} className="talk flex-1 justify-between aria-disabled:opacity-60">
+          {status === "sending" ? copy.form.sending : copy.form.submit}
+          <span className="arrow">
+            <ArrowRightIcon className="size-[1.125rem]" />
+          </span>
+        </button>
+        <button type="button" onClick={onBack} className="pill min-h-[3.25rem] bg-sand hover:bg-oat">
+          {copy.form.back}
+        </button>
+      </div>
     </form>
+  );
+}
+
+function Labelled({ id, label, error, children }: { id: string; label: string; error?: string; children: ReactNode }) {
+  return (
+    <div>
+      <label htmlFor={id} className="mb-1.5 block text-[0.8125rem] font-semibold text-chat-ink">
+        {label}
+      </label>
+      {children}
+      {error ? <FieldError id={`${id}-error`}>{error}</FieldError> : null}
+    </div>
+  );
+}
+
+// Errors are words on yellow rather than red text, so they stay readable at body contrast.
+function FieldError({ id, children }: { id: string; children: ReactNode }) {
+  return (
+    <p id={id} className="mt-1.5 inline-block rounded-lg bg-yellow px-2.5 py-1 text-[0.8125rem] leading-snug text-chat-ink">
+      {children}
+    </p>
   );
 }

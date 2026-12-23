@@ -11,6 +11,7 @@ const MENU = [
   { href: "#about", label: "About" },
   { href: "#experience", label: "Experience" },
   { href: "#questions", label: "Questions" },
+  { href: "#ask", label: "Ask Yuzu" },
 ];
 
 // Footer (FR-057), after the two26 footer: orange sheet, the contact path (prefilled draft, copy, profiles), the
@@ -36,7 +37,7 @@ export function Footer({ mailto, home = true }: { mailto: string | null; home?: 
         />
       </svg>
 
-      <div className="relative mx-auto flex max-w-[1384px] flex-wrap justify-between gap-12">
+      <div data-launcher-yields className="relative mx-auto flex max-w-[1384px] flex-wrap justify-between gap-12">
         <div className="flex flex-[1_1_520px] flex-col items-start gap-6 md:gap-7">
           <h2 id="contact-title" data-words className="display max-w-[640px] text-[3.25rem] leading-[0.88] text-paper normal-case md:text-[clamp(3.5rem,6.6vw,6.5rem)]">
             Scrolled this far?{" "}
@@ -99,7 +100,8 @@ export function Footer({ mailto, home = true }: { mailto: string | null; home?: 
         </div>
       </div>
 
-      <div className="relative mx-auto mt-14 flex max-w-[1384px] justify-between gap-4 text-sm font-medium md:mt-[72px]">
+      {/* The right end is the chat launcher's resting place: under this row on phones, inside it from 768 px. */}
+      <div className="relative mx-auto mt-14 flex max-w-[1384px] justify-between gap-4 pb-[4.25rem] text-sm font-medium md:mt-14 md:min-h-[3.25rem] md:items-center md:justify-start md:gap-8 md:pb-0">
         <span>
           © {sectionCopy.copyrightYear} {profile.name}
         </span>
@@ -109,7 +111,7 @@ export function Footer({ mailto, home = true }: { mailto: string | null; home?: 
       </div>
 
       {/* The cat's offsets are in em of the wordmark, so she stays on the E's top bar at every width (AC-144). */}
-      <div className="relative -mx-4 mt-6 h-[26vw] md:-mx-7 md:h-[24vw] lg:h-[360px]">
+      <div className="relative -mx-4 mt-6 h-(--wordmark-band) md:-mx-7">
         <span aria-hidden="true" className="wordmark absolute inset-x-0 -bottom-[4vw] text-center lg:-bottom-[40px] text-[23vw] leading-none tracking-[-0.02em] whitespace-nowrap text-cream">
           S
           <span className="relative inline-block">

@@ -916,6 +916,20 @@ features:
         evidence:
           - EV-070
           - EV-072
+      - id: T-080
+        title: Yuzu in the cat-studio design, Ask Yuzu section
+        status: review
+        requirements:
+          - FR-060
+          - FR-061
+          - FR-062
+          - FR-065
+          - FR-069
+        depends_on:
+          - T-077
+        evidence:
+          - EV-073
+          - EV-074
 active:
   feature_id: F-001
   task_id: T-005
@@ -927,5 +941,5 @@ assumptions_open:
     feature: F-012
     title: Name of the grey-black cat
 blockers: []
-generated_at: 2026-12-23T12:22:19.230Z
-source_hash: 196e8cc91fae6c1922f2d585bea91109a160e980aa3a8a612ddd90ca8cb15c31
+generated_at: 2026-12-23T13:25:54.431Z
+source_hash: e307a5918c4155ac71350cd739955c2a9a521434aa4463c7d61b65656ac03a7c

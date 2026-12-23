@@ -52,6 +52,11 @@ test("large-text-only pairs still reach 3:1 (AC-086, BR-020)", () => {
   }
 });
 
+test("chat form fields have an outline at 3:1 against the panel (F-013, NFR-011)", () => {
+  assert.ok(contrast(token("chat-field"), token("paper")) >= 3);
+  assert.ok(contrast(token("ink"), token("chat-border")) >= 4.5);
+});
+
 test("the contrast helper matches the WCAG reference values", () => {
   assert.equal(contrast("#000000", "#ffffff").toFixed(1), "21.0");
   assert.equal(contrast("#777777", "#ffffff").toFixed(2), "4.48");

@@ -6,8 +6,8 @@ status: implementing
 tier: full
 owner: "M Sechan Alfarisi"
 created: 2026-12-15
-last_updated: 2026-12-15
-last_verified: 2026-12-15
+last_updated: 2026-12-23
+last_verified: 2026-12-23
 supersedes: null
 ---
 
@@ -42,8 +42,8 @@ A visitor gets a correct, sourced answer in seconds and can leave a message with
 
 ### FR-060 — Launcher and panel
 
-- AC-100: Given the intro has finished, when the page is idle, then an "Ask Yuzu" launcher with the cat avatar sits at the bottom right and is reachable by Tab.
-- AC-101: Given the launcher, when it is activated by click, Enter, or Space, then the panel opens with focus in the input; Esc or Close shuts it and returns focus to the launcher.
+- AC-100: Given the intro has finished, when the page is idle, then an "Ask Yuzu" launcher with the cat avatar sits at the bottom right and is reachable by Tab. It never covers the floating Menu pill, the footer links or the wordmark: it steps aside over the Ask card and the footer content, returns on keyboard focus, and rests beside the copyright line in its ink colours.
+- AC-101: Given the launcher, when it is activated by click, Enter, or Space, then the panel opens with focus in the input; Esc or Close shuts it and returns focus to the control that opened it. Focus stays in the panel when a chip, Send or Retry disappears after use.
 - AC-102: Given a viewport under 768 px, when the panel opens, then it is a full-width bottom sheet, page scroll is locked, and Tab stays inside it.
 - AC-103: Given JavaScript is disabled, when the page loads, then no launcher shows and all site content stays readable.
 
@@ -54,7 +54,7 @@ A visitor gets a correct, sourced answer in seconds and can leave a message with
 
 ### FR-062 — Grounded free-text answers
 
-- AC-106: Given a question about Sechan's projects, skills, experience, or working with him, when it is sent, then Yuzu answers from retrieved site content in about 120 words or fewer and shows 1 to 3 source chips that link to on-page anchors.
+- AC-106: Given a question about Sechan's projects, skills, experience, or working with him, when it is sent, then Yuzu answers from retrieved site content in about 120 words or fewer and shows 1 to 3 source chips that link to a home page section or a case page, and work from both.
 - AC-107: Given a question whose best match does not pass the retrieval gate, when it is sent, then no LLM call is made and Yuzu says it does not know, offering "Leave a message" and the email.
 - AC-108: Given an off-topic request or a prompt-injection attempt, when it is sent, then Yuzu declines in one sentence and steers back to Sechan's work, without revealing its instructions.
 - AC-109: Given a model answer containing the canary, eight or more consecutive words of the system prompt, or a URL, email, phone number, or number absent from the retrieved content, when the guard runs, then the visitor sees the fallback reply with source chips instead.
@@ -91,6 +91,12 @@ A visitor gets a correct, sourced answer in seconds and can leave a message with
 
 - AC-123: Given any chat request, when it is logged, then server logs carry metadata only; Supabase stores question and answer with emails and phone numbers masked; client IPs appear only as keyed hashes in rate-limit rows.
 - AC-124: Given the daily cron with the right secret, when it runs, then chat logs older than 90 days, messages older than 12 months, and rate-limit rows older than 2 days are deleted; without the secret it returns 401.
+
+### FR-069 — Ask Yuzu section
+
+- AC-125: Given the home page, when the visitor reaches `#ask`, then an orange card explains how Yuzu works, with Yuzu seated on a sample chat of two approved FAQ answers, word for word. The section menu and footer link to it.
+- AC-126: Given a suggested question or the field in the card, when it is used, then the real panel opens with that question asked; closing returns focus to the control used.
+- AC-127: Given JavaScript is disabled, when the card renders, then the sample answers and the email link show, with no button or field that does nothing.
 
 ## Business and validation rules
 
