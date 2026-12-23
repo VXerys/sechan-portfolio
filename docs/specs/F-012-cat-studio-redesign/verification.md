@@ -6,7 +6,7 @@ status: verification
 tier: full
 owner: "M Sechan Alfarisi"
 created: 2026-12-16
-last_updated: 2026-12-16
+last_updated: 2026-12-23
 last_verified: 2026-12-16
 requirements: [FR-045, FR-046, FR-047, FR-048, FR-049, FR-050, FR-051, FR-052, FR-053, FR-054, FR-055, FR-056, FR-057, FR-058, FR-059]
 supersedes: null
@@ -151,6 +151,19 @@ Evidence that acceptance criteria hold at a named commit. `covers` lists accepta
 - date: 2026-12-16
 - commit: b6c8ab8
 - covers: [AC-085]
+
+### EV-057 — Review fixes, before and after
+- command: `npm run lint`; `npm run typecheck`; `npm test`; `npm run build`; `node scripts/browser/regress.mjs http://localhost:3014`
+- output:
+  ```text
+  lint and typecheck exit 0; tests 97, pass 97, fail 0; build exit 0
+  the same script before the fixes (staging f4a97f9): 4/14 passed; footer 4 blocks hidden after "Let's talk", case page at scrollY 2609, Back 2349 -> 0, page locked after leaving with the menu open, 51 blocks blank in print
+  after the fixes: 14/14 passed; Back 2349 -> 2349, case page at scrollY 0, footer cat opacity 1
+  not covered by the script: Strict Mode intro (development only), video pause, touch hover, strip drag; checked by reading the code
+  ```
+- date: 2026-12-23
+- commit: this change
+- covers: [AC-088, AC-092, AC-096, AC-141, AC-143, AC-144, AC-149]
 
 ## Coverage
 

@@ -4,10 +4,8 @@ import { MoreRow } from "@/components/work/more-row";
 import { ProjectCard } from "@/components/work/project-card";
 import { notes, sectionCopy, type Project } from "@/content/portfolio";
 import { cx } from "@/lib/cx";
-import type { TestimonialView } from "@/lib/testimonials";
 
-// quotes stay in the props the page shell passes; the case study pages show them, the cards do not.
-type Props = { projects: Project[]; quotes: TestimonialView[] };
+type Props = { projects: Project[] };
 
 // Selected work (FR-052): every project once, the featured ones as cards and the rest as More work rows (AC-095).
 // Each card and row opens the project's static case study at /work/<slug> (AC-096, A-021).
@@ -37,8 +35,11 @@ export function Work({ projects }: Props) {
       <ul className="grid gap-[22px] md:grid-cols-2 md:items-start md:gap-x-7 md:gap-y-8">
         {featured.map((project, index) => (
           // The right column sits 64 px lower on wide screens, as on the canvas; translate leaves the grid rows alone.
-          <li key={project.slug} data-rise className={cx(index % 2 === 1 && "md:translate-y-16")}>
-            <ProjectCard project={project} index={index} />
+          // The entrance moves the inner block, so the offset is not frozen into an inline transform on resize.
+          <li key={project.slug} className={cx(index % 2 === 1 && "md:translate-y-16")}>
+            <div data-rise>
+              <ProjectCard project={project} index={index} />
+            </div>
           </li>
         ))}
       </ul>

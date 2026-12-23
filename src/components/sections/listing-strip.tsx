@@ -22,6 +22,11 @@ export function ListingStrip({ title, slides, label, notice }: { title: string; 
     const state = drag.current;
     const el = track.current;
     if (!state || !el) return;
+    // The button was released outside the strip before the drag had captured the pointer.
+    if (event.buttons === 0) {
+      drag.current = null;
+      return;
+    }
     const dx = event.clientX - state.x;
     if (!state.moved && Math.abs(dx) < DRAG_THRESHOLD) return;
     if (!state.moved) {

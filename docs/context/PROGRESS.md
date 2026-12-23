@@ -1,6 +1,6 @@
 <!-- GENERATED FILE — DO NOT EDIT. Rendered by `npm run context:render`.
 Source: sdd.config.json, docs/steering/, docs/specs/F-*/, docs/context/ASSUMPTIONS.md, docs/handoff/current.md.
-source_hash: 75b3e5064ce40d0c5e4292b73c7e71075eb0de4bbd2f4a52750a16e403e3f58e -->
+source_hash: 534cd124d55728ac0231050e3367779fa83ec03fabfe62cd4d40ad14aa08883d -->
 
 # Project Progress
 
@@ -127,3 +127,4 @@ source_hash: 75b3e5064ce40d0c5e4292b73c7e71075eb0de4bbd2f4a52750a16e403e3f58e --
 | T-067 Retire old pieces | done | FR-059 | T-062, T-063, T-064, T-065 | EV-049 |
 | T-068 Phase verification and quality gate | review | FR-045, FR-046, FR-047, FR-048, FR-049, FR-050, FR-051, FR-052, FR-053, FR-054, FR-055, FR-056, FR-057, FR-058, FR-059 | T-066, T-067 | EV-047, EV-048, EV-049, EV-050, EV-051, EV-052, EV-053, EV-054, EV-055 |
 | T-069 Bring home-page LCP under 2.5 s (NFR-020) | planned | FR-045, FR-048 | T-068 |  |
+| T-090 Fix the review findings on staging | done | FR-047, FR-048, FR-049, FR-052, FR-056, FR-057, FR-058 | T-068 | EV-057 |

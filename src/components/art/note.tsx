@@ -2,11 +2,11 @@ import type { ReactNode } from "react";
 
 import { cx } from "@/lib/cx";
 
-// Hand-written aside in Caveat. Notes only repeat or joke about what a label already says, so they are decorative
-// for assistive technology unless the caller marks them otherwise.
-export function Note({ tilt = 0, className, decorative = true, children }: { tilt?: number; className?: string; decorative?: boolean; children: ReactNode }) {
+// Hand-written aside in Caveat. Notes only repeat or joke about what a label already says, so assistive
+// technology skips them.
+export function Note({ tilt = 0, className, children }: { tilt?: number; className?: string; children: ReactNode }) {
   return (
-    <span className={cx("note", className)} style={{ rotate: `${tilt}deg` }} aria-hidden={decorative || undefined}>
+    <span className={cx("note", className)} style={{ rotate: `${tilt}deg` }} aria-hidden="true">
       {children}
     </span>
   );

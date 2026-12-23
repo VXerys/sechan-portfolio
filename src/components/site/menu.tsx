@@ -3,7 +3,7 @@
 import { useEffect, useRef, type MouseEvent } from "react";
 
 import { ArrowUpRight, Close } from "@/components/art/icons";
-import { scrollToTarget, setScrollLocked } from "@/components/motion/smooth-scroll";
+import { goToSection, setScrollLocked } from "@/components/motion/smooth-scroll";
 import { gsap, MOTION_OK } from "@/lib/motion/gsap";
 
 export type MenuLink = { href: string; label: string };
@@ -16,15 +16,6 @@ type Props = {
   mailto: string | null;
   hours: string;
 };
-
-// Moves the reading position and keyboard focus to the section a link names, smoothly when Lenis runs.
-export function goToSection(href: string) {
-  const target = document.querySelector<HTMLElement>(href);
-  if (!target) return false;
-  if (!scrollToTarget(target)) target.scrollIntoView();
-  target.focus({ preventScroll: true });
-  return true;
-}
 
 // A native modal dialog: the browser keeps focus inside it and closes it on Escape; this component adds the slide,
 // the scroll lock, and returns focus to whichever button opened it (AC-149).
@@ -41,7 +32,8 @@ export function Menu({ open, onClose, sections, elsewhere, mailto, hours }: Prop
       setScrollLocked(true);
       if (window.matchMedia(MOTION_OK).matches) {
         gsap.fromTo(el.querySelector("[data-panel]"), { xPercent: 104 }, { xPercent: 0, duration: 0.7, ease: "expo.out" });
-        gsap.from(el.querySelectorAll("[data-item]"), { y: 36, opacity: 0, duration: 0.6, ease: "power3.out", stagger: 0.04, delay: 0.12 });
+        // fromTo, not from: reopening mid-animation must still end fully visible, never at the half-way value.
+        gsap.fromTo(el.querySelectorAll("[data-item]"), { y: 36, opacity: 0 }, { y: 0, opacity: 1, duration: 0.6, ease: "power3.out", stagger: 0.04, delay: 0.12, overwrite: true });
       }
     } else if (!open && el.open) {
       el.close();
@@ -57,7 +49,14 @@ export function Menu({ open, onClose, sections, elsewhere, mailto, hours }: Prop
       onClose();
     };
     el.addEventListener("close", onDialogClose);
-    return () => el.removeEventListener("close", onDialogClose);
+    return () => {
+      el.removeEventListener("close", onDialogClose);
+      // Leaving the page with the menu open (browser Back) must not leave the next page locked.
+      if (!el.open) return;
+      el.close();
+      setScrollLocked(false);
+      onClose();
+    };
   }, [onClose]);
 
   const go = (event: MouseEvent<HTMLAnchorElement>, href: string) => {
