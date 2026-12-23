@@ -1,10 +1,11 @@
 "use client";
 
-import { useCallback, useEffect, useState, type MouseEvent } from "react";
+import { useCallback, useEffect, useState } from "react";
 
 import { ArrowUpRight } from "@/components/art/icons";
-import { goToSection, Menu, type MenuLink } from "@/components/site/menu";
+import { Menu, type MenuLink } from "@/components/site/menu";
 import { cx } from "@/lib/cx";
+import { findShown } from "@/lib/dom";
 
 type Props = {
   nav: MenuLink[];
@@ -14,11 +15,6 @@ type Props = {
   hours: { days: string; time: string; zone: string };
 };
 
-function onAnchor(event: MouseEvent<HTMLAnchorElement>) {
-  const href = event.currentTarget.getAttribute("href");
-  if (href?.startsWith("#") && goToSection(href)) event.preventDefault();
-}
-
 // The hero's own header (canvas: section pills, wordmark, hours, Let's talk) plus a floating Menu pill that appears
 // once the hero has scrolled away, so the sections stay one tap away from anywhere on the page (AC-088, AC-005).
 export function Header({ nav, sections, elsewhere, mailto, hours }: Props) {
@@ -27,7 +23,7 @@ export function Header({ nav, sections, elsewhere, mailto, hours }: Props) {
   const close = useCallback(() => setOpen(false), []);
 
   useEffect(() => {
-    const hero = document.getElementById("top");
+    const hero = findShown("#top");
     if (!hero) return;
     const observer = new IntersectionObserver(([entry]) => setFloating(!entry.isIntersecting), { rootMargin: "-120px 0px 0px 0px" });
     observer.observe(hero);
@@ -41,12 +37,12 @@ export function Header({ nav, sections, elsewhere, mailto, hours }: Props) {
       <header className="relative z-20 grid grid-cols-[1fr_auto] items-center gap-4 lg:grid-cols-[1fr_auto_1fr]">
         <nav aria-label="Sections" className="hidden gap-2 lg:flex">
           {nav.map((link) => (
-            <a key={link.href} href={link.href} onClick={onAnchor} className="pill">
+            <a key={link.href} href={link.href} className="pill">
               {link.label}
             </a>
           ))}
         </nav>
-        <a href="#top" onClick={onAnchor} aria-label="Sechan Alfarisi, home" className="wordmark inline-flex min-h-11 items-center text-[1.75rem] leading-none text-orange-text md:text-[2.375rem]">
+        <a href="#top" aria-label="Sechan Alfarisi, home" className="wordmark inline-flex min-h-11 items-center text-[1.75rem] leading-none text-orange-text md:text-[2.375rem]">
           Sechan
         </a>
         <div className="flex items-center justify-end gap-2 md:gap-4">
@@ -58,13 +54,13 @@ export function Header({ nav, sections, elsewhere, mailto, hours }: Props) {
           <button type="button" onClick={() => setOpen(true)} className="pill min-h-11 px-4 lg:hidden" aria-haspopup="dialog">
             Menu
           </button>
-          <a href="#contact" onClick={onAnchor} className="talk hidden md:inline-flex">
+          <a href="#contact" className="talk hidden md:inline-flex">
             Let&apos;s talk
             <span className="arrow arrow-turn">
               <ArrowUpRight />
             </span>
           </a>
-          <a href="#contact" onClick={onAnchor} aria-label="Let's talk" className="arrow h-11 w-11 bg-ink text-paper md:hidden">
+          <a href="#contact" aria-label="Let's talk" className="arrow h-11 w-11 bg-ink text-paper md:hidden">
             <ArrowUpRight />
           </a>
         </div>
@@ -81,7 +77,7 @@ export function Header({ nav, sections, elsewhere, mailto, hours }: Props) {
         <button type="button" onClick={() => setOpen(true)} className="pill min-h-11 bg-sand px-5" aria-haspopup="dialog">
           Menu
         </button>
-        <a href="#contact" onClick={onAnchor} aria-label="Let's talk" className="arrow h-11 w-11 bg-ink text-paper">
+        <a href="#contact" aria-label="Let's talk" className="arrow h-11 w-11 bg-ink text-paper">
           <ArrowUpRight />
         </a>
       </div>

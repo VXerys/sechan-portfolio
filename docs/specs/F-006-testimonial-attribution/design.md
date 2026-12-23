@@ -6,13 +6,15 @@ status: implementing
 tier: lite
 owner: "M Sechan Alfarisi"
 created: 2026-10-16
-last_updated: 2026-10-16
-last_verified: 2026-10-16
+last_updated: 2026-12-23
+last_verified: 2026-12-23
 requirements: [FR-022, FR-023, FR-024, FR-025, FR-026]
 supersedes: null
 ---
 
 # Design: Testimonials with consent-aware attribution
+
+> Re-verified 2026-12-23 against the F-012 code. Superseded by F-012: hairline rows, section numbering, contact component and More work panel; quotes now render as cards and on /work/[slug] (AC-096, AC-147). The data model and filtering still hold.
 
 ## Summary
 

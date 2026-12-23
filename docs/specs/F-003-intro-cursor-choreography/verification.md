@@ -6,14 +6,14 @@ status: implementing
 tier: lite
 owner: "M Sechan Alfarisi"
 created: 2026-10-16
-last_updated: 2026-10-16
-last_verified: 2026-10-16
+last_updated: 2026-12-23
+last_verified: 2026-12-23
 requirements: [FR-010, FR-011, FR-012, FR-013]
 supersedes: null
 ---
 
 # Verification: Intro, cursor, and scroll choreography
-
+> Re-verified 2026-12-23 against the F-012 code. Evidence below was recorded on the pre-F-012 build and was not re-run. Current criteria: AC-088, AC-092, AC-145, AC-149.
 ## Evidence
 
 ### EV-008 — Lint, typecheck, tests, production build

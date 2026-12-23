@@ -6,12 +6,16 @@ status: verification
 tier: full
 owner: "M Sechan Alfarisi"
 created: 2026-10-17
-last_updated: 2026-10-17
-last_verified: 2026-10-17
+last_updated: 2026-12-23
+last_verified: 2026-12-23
 supersedes: null
 ---
 
 # Requirements: Project listing images
+
+> Re-verified 2026-12-23 against the F-012 code. Changes since this was written:  
+> F-012 removed the More work panel and posters: AC-068 applies to /work/[slug] only (AC-096), and the fallback is a "No screenshot" cover.  
+> Changed before F-012: Marketiv has a listing set and, like BookMate, plays a recording as its case cover; Cartify has a cover image; Ayah Hebat was dropped, so AC-067 covers Welling only.
 
 Observable behavior only. Architecture goes in `system-architecture.md`, repository mapping in `design.md`.
 

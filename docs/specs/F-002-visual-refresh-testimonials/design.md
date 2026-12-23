@@ -6,13 +6,15 @@ status: implementing
 tier: lite
 owner: "M Sechan Alfarisi"
 created: 2026-10-16
-last_updated: 2026-10-16
-last_verified: 2026-10-16
+last_updated: 2026-12-23
+last_verified: 2026-12-23
 requirements: [FR-006, FR-007, FR-008, FR-009]
 supersedes: null
 ---
 
 # Design: Visual refresh and testimonials
+
+> Re-verified 2026-12-23 against the F-012 code. Superseded by F-012: all four faces, scramble, rotating glyph, marquee and cursor labels (AC-085, AC-093, AC-094, AC-147). The empty-list behaviour of testimonials still holds.
 
 ## Summary
 

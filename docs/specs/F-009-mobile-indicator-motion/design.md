@@ -6,13 +6,15 @@ status: implementing
 tier: lite
 owner: "M Sechan Alfarisi"
 created: 2026-10-16
-last_updated: 2026-10-16
-last_verified: 2026-10-16
+last_updated: 2026-12-23
+last_verified: 2026-12-23
 requirements: [FR-027, FR-028, FR-029]
 supersedes: null
 ---
 
 # Design: Mobile polish, section indicator, motion set 2
+
+> Re-verified 2026-12-23 against the F-012 code. Superseded by F-012: section indicator, slice transition, pill component, More work panel, Proof track and contact parallax no longer exist (AC-096, AC-140, AC-147).
 
 ## Component changes
 

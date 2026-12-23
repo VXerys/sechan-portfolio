@@ -6,13 +6,15 @@ status: implementing
 tier: lite
 owner: "M Sechan Alfarisi"
 created: 2026-10-16
-last_updated: 2026-10-16
-last_verified: 2026-10-16
+last_updated: 2026-12-23
+last_verified: 2026-12-23
 requirements: [FR-001, FR-002, FR-003, FR-004, FR-005]
 supersedes: null
 ---
 
 # Design: Portfolio site
+
+> Re-verified 2026-12-23 against the F-012 code. Superseded by F-012: editorial dark, lime, Archivo, Instrument Serif, JetBrains Mono, cursor, portrait and the single-route design (FR-045, AC-096, AC-147). Typed content, Lenis on the GSAP ticker and reduced-motion guards still hold.
 
 ## Summary
 

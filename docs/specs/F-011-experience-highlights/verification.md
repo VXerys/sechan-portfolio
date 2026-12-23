@@ -6,13 +6,15 @@ status: verification
 tier: lite
 owner: "M Sechan Alfarisi"
 created: 2026-10-17
-last_updated: 2026-10-17
-last_verified: 2026-10-17
+last_updated: 2026-12-23
+last_verified: 2026-12-23
 requirements: [FR-033, FR-034, FR-035]
 supersedes: null
 ---
 
 # Verification: Experience highlights and clinic naming
+
+> Re-verified 2026-12-23 against the F-012 code. Evidence below was recorded on the pre-F-012 build and was not re-run. AC-055, AC-059 and AC-060 are still tested; current criterion: AC-098.
 
 Evidence that acceptance criteria hold at a named commit. A claim without a command and an output excerpt is not evidence. Unrun checks are listed, never omitted.
 

@@ -6,13 +6,13 @@ status: implementing
 tier: lite
 owner: "M Sechan Alfarisi"
 created: 2026-10-16
-last_updated: 2026-10-16
-last_verified: 2026-10-16
+last_updated: 2026-12-23
+last_verified: 2026-12-23
 supersedes: null
 ---
 
 # Requirements: Portfolio site
-
+> Re-verified 2026-12-23 against the F-012 code. Superseded by F-012 where noted; the text below is history. AC-001: AC-089. AC-002: AC-095, AC-096 (facts are on /work/[slug]). AC-003 holds. The per-project-pages non-goal: AC-096. AC-004: AC-098, AC-140 (skill groups and experience points are no longer rendered; five achievements show). AC-005: AC-143, AC-149. AC-006: AC-145. AC-007: EC-030.
 ## Problem
 
 Sehan applies for 3 to 6 month internships but has no single page that shows his positioning, shipped work, and contact links. Reviewers spend under two minutes per candidate, so a CV PDF and scattered repositories lose them.

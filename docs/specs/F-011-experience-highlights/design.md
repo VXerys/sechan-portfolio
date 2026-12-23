@@ -6,13 +6,15 @@ status: verification
 tier: lite
 owner: "M Sechan Alfarisi"
 created: 2026-10-17
-last_updated: 2026-10-17
-last_verified: 2026-10-17
+last_updated: 2026-12-23
+last_verified: 2026-12-23
 requirements: [FR-033, FR-034, FR-035]
 supersedes: null
 ---
 
 # Design: Experience highlights and clinic naming
+
+> Re-verified 2026-12-23 against the F-012 code. Superseded by F-012: highlight card, education row, project chips, rows and slice jumps (AC-096, AC-098, AC-147). The program and education content blocks remain.
 
 ## Summary
 

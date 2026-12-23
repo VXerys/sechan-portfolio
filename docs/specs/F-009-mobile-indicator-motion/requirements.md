@@ -6,12 +6,17 @@ status: implementing
 tier: lite
 owner: "M Sechan Alfarisi"
 created: 2026-10-16
-last_updated: 2026-10-16
-last_verified: 2026-10-16
+last_updated: 2026-12-23
+last_verified: 2026-12-23
 supersedes: null
 ---
 
 # Requirements: Mobile polish, section indicator, motion set 2
+
+> Re-verified 2026-12-23 against the F-012 code. Superseded by F-012.  
+> FR-027 / AC-041: removed (AC-147); the floating Menu pill (AC-088) keeps sections reachable. AC-042: rows open /work/[slug] (AC-096).  
+> AC-043: no press feedback exists in the current code and F-012 names no replacement. AC-050: AC-143 (footer no longer slides under a sheet).  
+> AC-044, AC-045: removed (AC-147). AC-047: AC-140 (cards in a grid). AC-048: FR-057 footer. AC-049: AC-145.
 
 ## Problem
 

@@ -6,12 +6,14 @@ status: implementing
 tier: lite
 owner: "M Sechan Alfarisi"
 created: 2026-10-16
-last_updated: 2026-10-16
-last_verified: 2026-10-16
+last_updated: 2026-12-23
+last_verified: 2026-12-23
 supersedes: null
 ---
 
 # Requirements: Content corrections
+
+> Re-verified 2026-12-23 against the F-012 code. AC-033 to AC-035 hold in content, with changes: the intro shows the wordmark instead of "I'm Sechan." (F-012 AC-092), and More work rows link to case studies, where the repository links now are (AC-096).
 
 ## Problem
 

@@ -6,12 +6,16 @@ status: implementing
 tier: lite
 owner: "M Sechan Alfarisi"
 created: 2026-10-16
-last_updated: 2026-10-16
-last_verified: 2026-10-16
+last_updated: 2026-12-23
+last_verified: 2026-12-23
 supersedes: null
 ---
 
 # Requirements: Freelance-first copy, greeting intro, contact CTA
+
+> Re-verified 2026-12-23 against the F-012 code. Superseded by F-012 where noted.  
+> FR-014: AC-089 (availability is stated in the hero and in the Questions answers; About and the footer no longer state it). AC-023 still tested.  
+> FR-015 / AC-024: removed; the intro has no greeting (AC-092). FR-016 / AC-025, AC-026 still hold, also as AC-143.
 
 ## Problem
 

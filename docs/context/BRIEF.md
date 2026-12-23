@@ -1,6 +1,6 @@
 <!-- GENERATED FILE — DO NOT EDIT. Rendered by `npm run context:render`.
 Source: sdd.config.json, docs/steering/, docs/specs/F-*/, docs/context/ASSUMPTIONS.md, docs/handoff/current.md.
-source_hash: e307a5918c4155ac71350cd739955c2a9a521434aa4463c7d61b65656ac03a7c -->
+source_hash: a01c0636434f4613293e92204e585bfa9831912d1237494d6e78530e5917822d -->
 
 # Brief
 
@@ -76,5 +76,5 @@ None.
 | F-009 Mobile polish, section indicator, motion set 2 | implementing | in_progress | 4/5 |
 | F-010 Project listing images | verification | complete | 10/11 |
 | F-011 Experience highlights and clinic naming | verification | complete | 3/3 |
-| F-012 Cat studio redesign | verification | in_progress | 12/14 |
+| F-012 Cat studio redesign | verification | in_progress | 13/15 |
 | F-013 Yuzu: AI chatbot with message inbox | implementing | in_progress | 0/11 |

@@ -6,13 +6,15 @@ status: implementing
 tier: lite
 owner: "M Sechan Alfarisi"
 created: 2026-10-16
-last_updated: 2026-10-16
-last_verified: 2026-10-16
+last_updated: 2026-12-23
+last_verified: 2026-12-23
 requirements: [FR-014, FR-015, FR-016]
 supersedes: null
 ---
 
 # Verification: Freelance-first copy, greeting intro, contact CTA
+
+> Re-verified 2026-12-23 against the F-012 code. Evidence below was recorded on the pre-F-012 build and was not re-run. AC-023 and AC-025 are still tested; current contact criterion: AC-143.
 
 ## Evidence
 

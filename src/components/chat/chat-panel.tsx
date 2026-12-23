@@ -7,7 +7,7 @@ import { useCallback, useEffect, useEffectEvent, useId, useReducer, useRef, useS
 import { Close } from "@/components/art/icons";
 import { Sprite } from "@/components/art/sprite";
 import { setScrollLocked } from "@/components/motion/smooth-scroll";
-import { goToSection } from "@/components/site/menu";
+import { goToSection } from "@/components/motion/smooth-scroll";
 import { art } from "@/content/art";
 import { CHAT_LIMITS, chatCopy, sectionLabels } from "@/content/chat-copy";
 import { faq, type Lang } from "@/content/faq";

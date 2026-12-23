@@ -30,7 +30,11 @@ function LoopVideo({ src, type, poster, label }: { src: string; type: string; po
       { threshold: 0.35 },
     );
     observer.observe(video);
-    return () => observer.disconnect();
+    return () => {
+      observer.disconnect();
+      // Next keeps the page we left in the DOM, and hiding it does not stop its media.
+      video.pause();
+    };
   }, []);
 
   return (

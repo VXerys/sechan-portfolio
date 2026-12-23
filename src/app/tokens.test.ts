@@ -25,7 +25,7 @@ test("components and routes use tokens, never raw hex colours (AC-084)", () => {
 });
 
 test("the retired lime and navy are gone from src (AC-084)", () => {
-  const offenders = files(src).filter((path) => /\.(tsx?|css|mjs)$/.test(path) && !path.endsWith(".test.ts") && /#d4ff3a|#0b1638/i.test(readFileSync(path, "utf8")));
+  const offenders = files(src).filter((path) => /\.(tsx?|css|mjs|svg)$/.test(path) && !path.endsWith(".test.ts") && /#d4ff3a|#0b1638/i.test(readFileSync(path, "utf8")));
   assert.deepEqual(offenders, []);
 });
 

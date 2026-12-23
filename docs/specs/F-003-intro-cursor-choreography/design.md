@@ -6,13 +6,15 @@ status: implementing
 tier: lite
 owner: "M Sechan Alfarisi"
 created: 2026-10-16
-last_updated: 2026-10-16
-last_verified: 2026-10-16
+last_updated: 2026-12-23
+last_verified: 2026-12-23
 requirements: [FR-010, FR-011, FR-012, FR-013]
 supersedes: null
 ---
 
 # Design: Intro, cursor, and scroll choreography
+
+> Re-verified 2026-12-23 against the F-012 code. Superseded by F-012: the morphing intro, counter, lime curtain, cursor, magnetic, roll text, posters and floating preview (AC-092, AC-096, AC-147). Only the intro-done signal in src/lib/motion/intro-state.ts carries over.
 
 ## Summary
 

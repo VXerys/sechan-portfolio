@@ -1,10 +1,10 @@
 <!-- GENERATED FILE — DO NOT EDIT. Rendered by `npm run context:render`.
 Source: sdd.config.json, docs/steering/, docs/specs/F-*/, docs/context/ASSUMPTIONS.md, docs/handoff/current.md.
-source_hash: e307a5918c4155ac71350cd739955c2a9a521434aa4463c7d61b65656ac03a7c -->
+source_hash: a01c0636434f4613293e92204e585bfa9831912d1237494d6e78530e5917822d -->
 
 # Project State
 
-- Generated at: 2026-12-23T13:25:54.431Z
+- Generated at: 2026-12-23T13:28:36.226Z
 - Project: Sechan Portfolio (tier `lite`)
 - Active: F-001 / T-005
 - Open assumptions: 2
@@ -25,21 +25,21 @@ source_hash: e307a5918c4155ac71350cd739955c2a9a521434aa4463c7d61b65656ac03a7c --
 | F-009 Mobile polish, section indicator, motion set 2 | implementing | in_progress | 0 | 0 | 0 | 1 | 4 | 0 |
 | F-010 Project listing images | verification | complete | 0 | 0 | 0 | 0 | 10 | 1 |
 | F-011 Experience highlights and clinic naming | verification | complete | 0 | 0 | 0 | 0 | 3 | 0 |
-| F-012 Cat studio redesign | verification | in_progress | 1 | 0 | 0 | 1 | 12 | 0 |
+| F-012 Cat studio redesign | verification | in_progress | 1 | 0 | 0 | 1 | 13 | 0 |
 | F-013 Yuzu: AI chatbot with message inbox | implementing | in_progress | 2 | 1 | 0 | 8 | 0 | 0 |
 
 <!-- GENERATED:GIT_FACTS:START -->
 ## Git
 
 - Branch: `feat/F-013-on-staging`
-- HEAD: `0c940e4`
+- HEAD: `98088cb`
 - Worktree: dirty
 
 Recent commits:
 
+- `98088cb feat(F-013): Yuzu in the cat-studio design, Ask Yuzu section`
 - `0c940e4 Merge branch 'feat/F-013-ai-chatbot' into feat/F-013-on-staging`
 - `f4a97f9 Merge pull request #22 from VXerys/feat/F-012-cat-studio`
 - `b154f77 docs(F-012): evidence, task status, LCP follow-up, handoff`
 - `b6c8ab8 perf(F-012): stop preloading the note font`
-- `e039c95 fix(F-012): keep a word break before every line break`
 <!-- GENERATED:GIT_FACTS:END -->

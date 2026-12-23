@@ -12,6 +12,9 @@ import { INTRO_SEEN_KEY, POP } from "@/lib/motion/timing";
 // If anything stalls (a slow image decode, a throttled tab), the curtain still lifts.
 const SAFETY_MS = 4500;
 
+// Set while an unfinished intro is torn down, so a remount can take over before anything waiting for it is released.
+let release: number | undefined;
+
 // First load in a tab only (AC-092): Sechan and both cats walk across cream, the wordmark pops in, an orange rounded
 // wave rises and lifts the curtain away, all within 3 s. The boot script hides the curtain before paint on a reload
 // in the same tab and under reduced motion, and this component then only releases whatever waits for it.
@@ -21,6 +24,7 @@ export function Intro() {
   useGSAP(() => {
     const el = root.current;
     const html = document.documentElement;
+    window.clearTimeout(release);
     html.dataset.intro = "started";
     // introPlayed() covers a client-side return to the home page, where the boot script does not run again.
     if (!el || introPlayed() || html.classList.contains("intro-skip") || !window.matchMedia(MOTION_OK).matches) {
@@ -28,24 +32,31 @@ export function Intro() {
       return;
     }
 
-    try {
-      sessionStorage.setItem(INTRO_SEEN_KEY, "1");
-    } catch {
-      // Private modes can refuse storage; the intro then plays again on reload, which is harmless.
-    }
-    markIntroPlayed();
     window.scrollTo(0, 0);
     setScrollLocked(true);
 
+    // The hero plays its entrance only when the curtain really lifted, so it is marked here and not at the start.
+    const reveal = () => {
+      markIntroPlayed();
+      finishIntro();
+    };
     let ended = false;
     const end = () => {
       if (ended) return;
       ended = true;
+      try {
+        sessionStorage.setItem(INTRO_SEEN_KEY, "1");
+      } catch {
+        // Private modes can refuse storage; the intro then plays again on reload, which is harmless.
+      }
       gsap.set(el, { display: "none" });
       // From here on the page behaves like a reload in this tab: the hero mounts settled on any later visit.
       html.classList.add("intro-skip");
       setScrollLocked(false);
-      finishIntro();
+      reveal();
+      // The boot script took over scroll restoration for the intro only; from here Back returns to where the visitor
+      // was. GSAP keeps its own copy of the setting and re-applies it on refresh, so it has to be told as well.
+      ScrollTrigger.clearScrollMemory("auto");
       // Fonts and images settle while the curtain is up, so trigger positions are measured again once it is gone.
       ScrollTrigger.refresh();
     };
@@ -59,7 +70,7 @@ export function Intro() {
       .to(el, { yPercent: -100, duration: 0.6, ease: "power3.inOut" }, 2.1)
       // The hero starts rising as the curtain lifts, not after it: the reveal overlaps, and the headline paints
       // 0.6 s sooner, which is what Largest Contentful Paint measures (NFR-020). Scroll stays locked until the end.
-      .call(finishIntro, undefined, 2.1);
+      .call(reveal, undefined, 2.1);
 
     // Any key or tap jumps to the end, so nobody waits for a greeting they have already seen.
     const skip = () => tl.progress(1);
@@ -70,7 +81,11 @@ export function Intro() {
       window.clearTimeout(safety);
       window.removeEventListener("keydown", skip);
       el.removeEventListener("pointerdown", skip);
-      if (!ended) end();
+      if (ended) return;
+      // Strict Mode mounts twice in development, and the second mount must play the intro from the start. When nothing
+      // remounts (the visitor left mid-intro), whatever waits for the intro is released a moment later.
+      setScrollLocked(false);
+      release = window.setTimeout(finishIntro, 100);
     };
   });
 

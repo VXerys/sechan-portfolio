@@ -6,13 +6,15 @@ status: verification
 tier: full
 owner: "M Sechan Alfarisi"
 created: 2026-10-17
-last_updated: 2026-10-17
-last_verified: 2026-10-17
+last_updated: 2026-12-23
+last_verified: 2026-12-23
 requirements: [FR-036, FR-037, FR-038, FR-039]
 supersedes: null
 ---
 
 # Tasks: Project listing images
+
+> Re-verified 2026-12-23 against the F-012 code. T-047 now yields Welling only, T-048's More work panel is gone (F-012 AC-096), and T-050's Marketiv set exists although still marked deferred. Statuses are unchanged.
 
 This file is the master for task status. `state.yaml`, `BRIEF.md`, and the progress views are rendered from it and never edited by hand.
 

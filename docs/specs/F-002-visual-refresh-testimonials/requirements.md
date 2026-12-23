@@ -6,12 +6,16 @@ status: implementing
 tier: lite
 owner: "M Sechan Alfarisi"
 created: 2026-10-16
-last_updated: 2026-10-16
-last_verified: 2026-10-16
+last_updated: 2026-12-23
+last_verified: 2026-12-23
 supersedes: null
 ---
 
 # Requirements: Visual refresh and testimonials
+
+> Re-verified 2026-12-23 against the F-012 code. Superseded by F-012 where noted.  
+> FR-006 / AC-008: FR-045 / AC-085. FR-007 / AC-009, AC-010: removed (AC-147); the marquee became AC-093, the manifesto fill AC-094, reduced motion AC-145.  
+> FR-008 / AC-011, AC-012 still hold (AC-147), with entries now in src/content/testimonials.ts (F-006).
 
 ## Problem
 
