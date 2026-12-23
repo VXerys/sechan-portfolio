@@ -6,13 +6,15 @@ status: implementing
 tier: lite
 owner: "M Sechan Alfarisi"
 created: 2026-10-16
-last_updated: 2026-10-16
-last_verified: 2026-10-16
+last_updated: 2026-12-23
+last_verified: 2026-12-23
 requirements: [FR-020, FR-021]
 supersedes: null
 ---
 
 # Tasks: Stack marquee redesign
+
+> Re-verified 2026-12-23 against the F-012 code. The code of T-025 was replaced by the ribbon (AC-093), so T-026 has nothing to check. Statuses are unchanged.
 
 This file is the master for task status. `state.yaml`, `BRIEF.md`, and the progress views are rendered from it and never edited by hand.
 

@@ -6,13 +6,15 @@ status: implementing
 tier: lite
 owner: "M Sechan Alfarisi"
 created: 2026-10-16
-last_updated: 2026-10-16
-last_verified: 2026-10-16
+last_updated: 2026-12-23
+last_verified: 2026-12-23
 requirements: [FR-006, FR-007, FR-008, FR-009]
 supersedes: null
 ---
 
 # Verification: Visual refresh and testimonials
+
+> Re-verified 2026-12-23 against the F-012 code. Evidence below was recorded on the pre-F-012 build and was not re-run. AC-012 is still tested; AC-013 was replaced by F-011 AC-060.
 
 ## Evidence
 

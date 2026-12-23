@@ -6,13 +6,15 @@ status: implementing
 tier: lite
 owner: "M Sechan Alfarisi"
 created: 2026-10-16
-last_updated: 2026-10-16
-last_verified: 2026-10-16
+last_updated: 2026-12-23
+last_verified: 2026-12-23
 requirements: [FR-014, FR-015, FR-016]
 supersedes: null
 ---
 
 # Design: Freelance-first copy, greeting intro, contact CTA
+
+> Re-verified 2026-12-23 against the F-012 code. Superseded by F-012: greeting intro, hero badge, contact section, ring text and cursor handling (AC-092, AC-143, AC-147). The prefilled mailto and copy button still hold.
 
 ## Component changes
 

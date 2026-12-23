@@ -6,12 +6,16 @@ status: verification
 tier: lite
 owner: "M Sechan Alfarisi"
 created: 2026-10-17
-last_updated: 2026-10-17
-last_verified: 2026-10-17
+last_updated: 2026-12-23
+last_verified: 2026-12-23
 supersedes: null
 ---
 
 # Requirements: Experience highlights and clinic naming
+
+> Re-verified 2026-12-23 against the F-012 code. Superseded by F-012 where noted.  
+> FR-033 / AC-054: AC-098 (an Also pill with name, path and period; no "Fellow" or "In progress"). AC-055 holds.  
+> AC-056: AC-098 (pill without the "Education" label). AC-057, AC-058: the project chips are removed and F-012 names no replacement. AC-059, AC-060 hold.
 
 ## Problem
 

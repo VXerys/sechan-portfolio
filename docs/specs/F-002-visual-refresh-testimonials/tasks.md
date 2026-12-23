@@ -6,13 +6,15 @@ status: implementing
 tier: lite
 owner: "M Sechan Alfarisi"
 created: 2026-10-16
-last_updated: 2026-10-16
-last_verified: 2026-10-16
+last_updated: 2026-12-23
+last_verified: 2026-12-23
 requirements: [FR-006, FR-007, FR-008, FR-009]
 supersedes: null
 ---
 
 # Tasks: Visual refresh and testimonials
+
+> Re-verified 2026-12-23 against the F-012 code. T-007 and T-008 describe code that F-012 removed (AC-085, AC-147). Statuses are unchanged.
 
 This file is the master for task status. `state.yaml`, `BRIEF.md`, and the progress views are rendered from it and never edited by hand.
 

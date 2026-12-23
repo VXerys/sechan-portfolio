@@ -6,13 +6,15 @@ status: verification
 tier: lite
 owner: "M Sechan Alfarisi"
 created: 2026-10-17
-last_updated: 2026-10-17
-last_verified: 2026-10-17
+last_updated: 2026-12-23
+last_verified: 2026-12-23
 requirements: [FR-033, FR-034, FR-035]
 supersedes: null
 ---
 
 # Tasks: Experience highlights and clinic naming
+
+> Re-verified 2026-12-23 against the F-012 code. The UI of T-038 was replaced by F-012 (AC-098, AC-147). Statuses are unchanged.
 
 This file is the master for task status. `state.yaml`, `BRIEF.md`, and the progress views are rendered from it and never edited by hand.
 
