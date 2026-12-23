@@ -3,13 +3,16 @@
 import Image from "next/image";
 import { useEffect, useRef } from "react";
 
+import { ArrowUpRight } from "@/components/art/icons";
 import { ListingStrip } from "@/components/sections/listing-strip";
-import { ProjectPoster } from "@/components/sections/project-poster";
+import { ProjectPlaceholder } from "@/components/work/project-placeholder";
 import { listingNotice } from "@/content/listing-copy";
 import { listings } from "@/content/listings";
 import type { Project } from "@/content/portfolio";
 import { projectMedia } from "@/content/media";
-import { DESKTOP_MOTION, gsap, MOTION_OK, useGSAP } from "@/lib/motion/gsap";
+import { cx } from "@/lib/cx";
+import { gsap, MOTION_OK, useGSAP } from "@/lib/motion/gsap";
+import { POP, SCRUB } from "@/lib/motion/timing";
 
 // Plays only while at least a third of the frame is on screen, so an off-screen loop never costs CPU or battery.
 // preload="none" keeps the file off the network until the frame first comes into view. Reduced motion keeps the poster.
@@ -49,73 +52,56 @@ export function ProjectMedia({ project }: { project: Project }) {
       if (!el) return;
       const mm = gsap.matchMedia();
       mm.add(MOTION_OK, () => {
-        // The frame opens from a rounded window to full bleed while it travels up the viewport.
-        gsap.fromTo(
-          el,
-          { clipPath: "inset(22% 14% 22% 14% round 28px)" },
-          { clipPath: "inset(0% 0% 0% 0% round 0px)", ease: "none", scrollTrigger: { trigger: el, start: "top 98%", end: "top 30%", scrub: true } },
-        );
-        gsap.from(el.querySelector("[data-year]"), {
-          yPercent: -100,
-          duration: 0.8,
-          ease: "expo.out",
-          scrollTrigger: { trigger: el, start: "top 60%", once: true },
-        });
-      });
-      mm.add(DESKTOP_MOTION, () => {
-        const layer = el.querySelector("[data-parallax='image']");
-        // Composed covers run edge to edge (title, tags), so they skip the scaled parallax that would crop them.
-        if (!layer || media?.composed) return;
-        gsap.fromTo(
-          layer,
-          { yPercent: -7, scale: 1.14 },
-          { yPercent: 7, scale: 1.14, ease: "none", scrollTrigger: { trigger: el, start: "top bottom", end: "bottom top", scrub: true } },
-        );
+        // The frame grows to full size while it travels up the viewport. Scale only, so composed covers stay whole
+        // and the scrub never touches layout.
+        gsap.fromTo(el, { scale: 0.92 }, { scale: 1, ease: "none", scrollTrigger: { trigger: el, start: "top bottom", end: "top 35%", scrub: SCRUB } });
+        gsap.from(el.querySelector("[data-year]"), { scale: 0.4, autoAlpha: 0, ...POP, scrollTrigger: { trigger: el, start: "top 80%", once: true } });
       });
       return () => mm.revert();
     },
-    { scope: frame, dependencies: [media?.composed] },
+    { scope: frame },
   );
 
   const visual = (
     <div
       ref={frame}
-      data-cursor-label={link ? "Open ↗" : undefined}
-      className="group relative aspect-[16/10] w-full overflow-hidden"
-      style={{ background: media?.background ?? "var(--color-ink-2)" }}
+      className="relative aspect-[16/10] w-full overflow-hidden rounded-lg bg-oat md:rounded-3xl"
+      style={media ? { background: media.background } : undefined}
     >
-      <span className="absolute right-0 top-0 z-10 overflow-hidden">
-        <span data-year className="label block bg-paper px-2.5 py-1.5 text-ink">
-          {project.year}
-        </span>
-      </span>
       {media ? (
-        <div data-parallax="image" className="absolute inset-0">
-          <div className={`absolute inset-0 ${media?.composed ? "" : "transition-transform duration-1000 ease-[var(--ease-expo)] group-hover:scale-[1.05]"}`}>
-            {media.video ? (
-              <LoopVideo src={media.video.src} type={media.video.type} poster={media.src.src} label={media.alt} />
-            ) : (
-              <Image
-                src={media.src}
-                alt={media.alt}
-                fill
-                sizes="(min-width: 768px) 58vw, 100vw"
-                placeholder="blur"
-                className={media.fit === "cover" ? "object-cover object-left-top" : "object-contain p-[6%]"}
-              />
-            )}
-          </div>
+        <div className={cx("absolute inset-0", !media.composed && "transition-transform duration-1000 ease-[var(--ease-settle)] group-hover:scale-[1.04]")}>
+          {media.video ? (
+            <LoopVideo src={media.video.src} type={media.video.type} poster={media.src.src} label={media.alt} />
+          ) : (
+            <Image
+              src={media.src}
+              alt={media.alt}
+              fill
+              // The frame sits right under each case study's opening, so it should not wait for lazy loading.
+              loading="eager"
+              sizes="(min-width: 1440px) 1330px, 96vw"
+              placeholder="blur"
+              className={media.fit === "cover" ? "object-cover object-left-top" : "object-contain p-[6%]"}
+            />
+          )}
         </div>
       ) : (
-        <div className="absolute inset-0 transition-transform duration-1000 ease-[var(--ease-expo)] group-hover:scale-[1.03]" aria-hidden="true">
-          <ProjectPoster project={project} />
-        </div>
+        <ProjectPlaceholder project={project} />
+      )}
+      <span data-year className="chip absolute top-3 right-3 z-10 bg-paper md:top-4 md:right-4">
+        {project.year}
+      </span>
+      {link && (
+        <span aria-hidden="true" className="chip absolute bottom-3 left-3 z-10 gap-1.5 bg-paper md:bottom-4 md:left-4">
+          {link.label}
+          <ArrowUpRight size={14} />
+        </span>
       )}
     </div>
   );
 
   const linked = link ? (
-    <a href={link.href} target="_blank" rel="noopener noreferrer" className="block" aria-label={`${project.title}: ${link.label} (opens in a new tab)`}>
+    <a href={link.href} target="_blank" rel="noopener noreferrer" className="group block rounded-lg md:rounded-3xl" aria-label={`${project.title}: ${link.label} (opens in a new tab)`}>
       {visual}
     </a>
   ) : (

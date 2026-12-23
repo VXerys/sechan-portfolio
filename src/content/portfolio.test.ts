@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 
-import { achievements, contact, education, experience, profile, program, projects, siteUrl, skills } from "./portfolio.ts";
+import { achievements, contact, education, experience, hours, profile, program, projects, services, siteUrl, skills } from "./portfolio.ts";
 
 const allText = JSON.stringify({ profile, projects, experience, program, education, achievements, skills, contact });
 
@@ -85,7 +85,59 @@ test("Mangcoding is named by brand, with its legal entity alongside (AC-034)", (
   assert.equal(mangcoding?.legalName, "PT Nugraha Kreasi Digital");
 });
 
+test("the Mangcoding internship reads as finished in October 2026", () => {
+  const mangcoding = experience.find((entry) => entry.company === "Mangcoding");
+  assert.equal(mangcoding?.period, "Feb 2026 - Oct 2026");
+  assert.doesNotMatch(profile.about.join(" "), /I'm (also )?an? [^.]*Mangcoding/);
+});
+
 test("on-hold projects are not presented as work (AC-035)", () => {
   assert.doesNotMatch(allText, /mangkasir/i);
   for (const project of projects) for (const link of project.links) assert.match(link.href, /^https:\/\//);
+});
+
+test("four featured projects have a card with three chips and a sticker (AC-095)", () => {
+  const featured = projects.filter((project) => project.featured);
+  assert.deepEqual(
+    featured.map((project) => project.slug),
+    ["bookmate", "marketiv", "cartify", "clinic-information-system"],
+  );
+  for (const project of featured) {
+    assert.equal(project.card?.chips.length, 3, project.slug);
+    assert.ok(project.card?.sticker.text);
+  }
+});
+
+test("job cards carry the verified stats (AC-098)", () => {
+  const stats = Object.fromEntries(experience.map((job) => [job.company, job.stat.value]));
+  assert.deepEqual(stats, { Marketiv: "231", Mangcoding: "286", Freelance: "7,493" });
+  for (const job of experience) {
+    // The stat must restate a number that a point of the same job already gives.
+    assert.ok(job.points.some((point) => point.includes(job.stat.value)), `${job.company} stat`);
+  }
+  assert.match(program.name, /Asah 2026/);
+  assert.equal(education.institution, "Universitas Nusa Putra");
+});
+
+test("Proof shows exactly five achievements and leaves Database Foundations out (AC-140)", () => {
+  const shown = achievements.filter((achievement) => achievement.shown);
+  assert.deepEqual(
+    shown.map((achievement) => achievement.headline),
+    ["Juara Harapan 2", "P2MW 2026", "SENTIMETER 2026", "Asah 2026", "MTCNA"],
+  );
+  for (const achievement of shown) {
+    assert.ok(achievement.title.includes(achievement.headline), achievement.headline);
+    assert.ok(achievement.issuer && achievement.year && achievement.kind);
+  }
+  assert.ok(!shown.some((achievement) => /Database Foundations/.test(achievement.title)));
+});
+
+test("services cite only projects that exist (AC-097)", () => {
+  assert.equal(services.length, 4);
+  const slugs = new Set(projects.map((project) => project.slug));
+  for (const service of services) for (const slug of service.projects) assert.ok(slugs.has(slug), slug);
+});
+
+test("working hours match the owner decision (AC-144)", () => {
+  assert.deepEqual(hours, { days: "Monday–Friday", time: "09:00 – 17:00", zone: "GMT+7", place: "Sukabumi, ID" });
 });

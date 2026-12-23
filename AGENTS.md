@@ -1,6 +1,6 @@
 <!-- GENERATED FILE — DO NOT EDIT. Rendered by `npm run adapters:sync`.
 Source: docs/steering/, sdd.config.json.
-source_hash: 57c9392c6e3987c4f6da79a4386b651dd320b8f35c200d99cd59174b1b015262 -->
+source_hash: 13ca948de04cbaaf5f96cad00e1453a3a9dc952d4d94d43d03906870d4653398 -->
 
 # Repository contract: Sechan Portfolio
 
@@ -140,6 +140,7 @@ Run these before claiming any task done. Report a command that cannot run; never
 - Every GSAP animation lives in a client component inside `useGSAP` (scoped, auto-reverted). Register plugins once in `src/lib/motion/`.
 - Every animation has a `prefers-reduced-motion` path built with `gsap.matchMedia()`; content is readable with JavaScript disabled.
 - Animate `transform` and `opacity` only; no layout properties in scroll-linked tweens.
+- One exception (ADR-0012): illustrations may cycle a stepped SVG displacement filter (line boil) on fine pointers from 768 px; never on text, never scroll-linked, off under reduced motion.
 
 ### Environment and secrets
 
@@ -171,6 +172,8 @@ Where things live and which direction dependencies point. Document only what an 
 | `src/app/` | routes, layouts, route handlers | Server Components by default; `'use client'` only where state or browser APIs are needed |
 | `src/components/` | shared UI components | no data fetching; props in, markup out |
 | `src/lib/` | domain logic, data access, service facades | framework-free; the only place that talks to the data store |
+| `src/components/art/` | illustration primitives: sprites, stickers, notes, the line-boil filters | no copy of their own; art paths and alt text come from `src/content/art.ts` |
+| `src/assets/art/` | illustration files (webp sprite strips and stills) | imported statically; budget in F-012 NFR-021 |
 | `public/` | static assets | no generated files committed |
 | `src/**/*.test.ts` | tests next to the code they cover | mirrors the source layout |
 

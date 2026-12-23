@@ -1,163 +1,92 @@
 "use client";
 
-import { useEffect, useRef, useState, type MouseEvent } from "react";
+import { useCallback, useEffect, useState, type MouseEvent } from "react";
 
-import { Magnetic } from "@/components/motion/magnetic";
-import { RollText } from "@/components/motion/roll-text";
-import { jumpTo } from "@/components/motion/slice-transition";
-import { gsap, MOTION_OK, ScrollTrigger, useGSAP } from "@/lib/motion/gsap";
-import { LocalTime } from "@/components/site/local-time";
-import { Scramble } from "@/components/motion/scramble";
-import { SectionIndicator, useCurrentSection } from "@/components/site/section-indicator";
+import { ArrowUpRight } from "@/components/art/icons";
+import { goToSection, Menu, type MenuLink } from "@/components/site/menu";
+import { cx } from "@/lib/cx";
 
-// Page order, so the menu numbers match the section labels.
-const NAV = [
-  { href: "#about", label: "About" },
-  { href: "#work", label: "Work" },
-  { href: "#experience", label: "Experience" },
-  { href: "#contact", label: "Contact" },
-];
+type Props = {
+  nav: MenuLink[];
+  sections: MenuLink[];
+  elsewhere: MenuLink[];
+  mailto: string | null;
+  hours: { days: string; time: string; zone: string };
+};
 
-export function Header({ name }: { name: string }) {
+function onAnchor(event: MouseEvent<HTMLAnchorElement>) {
+  const href = event.currentTarget.getAttribute("href");
+  if (href?.startsWith("#") && goToSection(href)) event.preventDefault();
+}
+
+// The hero's own header (canvas: section pills, wordmark, hours, Let's talk) plus a floating Menu pill that appears
+// once the hero has scrolled away, so the sections stay one tap away from anywhere on the page (AC-088, AC-005).
+export function Header({ nav, sections, elsewhere, mailto, hours }: Props) {
   const [open, setOpen] = useState(false);
-  const panel = useRef<HTMLDivElement>(null);
-  const toggle = useRef<HTMLButtonElement>(null);
-  const bar = useRef<HTMLElement>(null);
-  const openRef = useRef(open);
-  const current = useCurrentSection();
+  const [floating, setFloating] = useState(false);
+  const close = useCallback(() => setOpen(false), []);
 
   useEffect(() => {
-    openRef.current = open;
-    if (open && bar.current) gsap.to(bar.current, { yPercent: 0, duration: 0.4, ease: "expo.out" });
-  }, [open]);
+    const hero = document.getElementById("top");
+    if (!hero) return;
+    const observer = new IntersectionObserver(([entry]) => setFloating(!entry.isIntersecting), { rootMargin: "-120px 0px 0px 0px" });
+    observer.observe(hero);
+    return () => observer.disconnect();
+  }, []);
 
-  // Hides on scroll down and returns on scroll up, so the blended header never sits on top of body copy while reading.
-  useGSAP(() => {
-    const el = bar.current;
-    if (!el) return;
-    const mm = gsap.matchMedia();
-    mm.add(MOTION_OK, () => {
-      const trigger = ScrollTrigger.create({
-        start: 0,
-        end: "max",
-        onUpdate: (self) => {
-          const hide = !openRef.current && self.scroll() > 160 && self.direction === 1;
-          gsap.to(el, { yPercent: hide ? -110 : 0, duration: 0.6, ease: "expo.out", overwrite: true });
-        },
-      });
-      return () => trigger.kill();
-    });
-    return () => mm.revert();
-  });
-
-  const go = (event: MouseEvent<HTMLAnchorElement>, href: string) => {
-    if (jumpTo(href)) event.preventDefault();
-    setOpen(false);
-  };
-
-  useEffect(() => {
-    if (!open) return;
-    const onKey = (event: KeyboardEvent) => {
-      if (event.key === "Escape") {
-        setOpen(false);
-        toggle.current?.focus();
-      }
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [open]);
-
-  useGSAP(
-    () => {
-      const el = panel.current;
-      if (!el) return;
-      const mm = gsap.matchMedia();
-      mm.add(MOTION_OK, () => {
-        if (open) {
-          gsap.fromTo(el, { clipPath: "inset(0 0 100% 0)" }, { clipPath: "inset(0 0 0% 0)", duration: 0.8, ease: "expo.out" });
-          gsap.from(el.querySelectorAll("[data-menu-item]"), { yPercent: 110, duration: 0.9, ease: "expo.out", stagger: 0.06, delay: 0.1 });
-        }
-      });
-      return () => mm.revert();
-    },
-    { dependencies: [open] },
-  );
+  const hoursLine = `${hours.days}, ${hours.time} ${hours.zone}`;
 
   return (
     <>
-      {/* Blend mode sits on the fixed element itself; on a child it would only blend inside the header's own stacking context. */}
-      <header
-        ref={bar}
-        className={`fixed inset-x-0 top-0 z-50 flex items-center justify-between px-4 py-4 md:px-8 md:py-5 ${open ? "text-ink" : "text-paper mix-blend-difference"}`}
-      >
-        <div className="flex items-center gap-4 md:w-72">
-          <a href="#top" onClick={(event) => go(event, "#top")} className="label text-[0.8rem] tracking-[0.12em]" aria-label={`${name}, back to top`}>
-            Sechan<span className={open ? "text-ink/50" : "text-muted"}>/</span>Alfarisi
-          </a>
-          <SectionIndicator current={open ? null : current} className="label hidden text-muted sm:block" />
-        </div>
-        <nav aria-label="Primary" className="hidden items-center gap-8 md:flex">
-          {NAV.map((item) => (
-            <Magnetic key={item.href} strength={0.45}>
-              <a
-                href={item.href}
-                onClick={(event) => go(event, item.href)}
-                aria-current={current && item.href === `#${current.id}` ? "location" : undefined}
-                className="label link-underline flex items-center gap-2 py-2 opacity-60 transition-opacity duration-300 hover:opacity-100 aria-[current=location]:opacity-100"
-              >
-                <span
-                  aria-hidden="true"
-                  className={`size-1.5 rounded-full bg-current transition-transform duration-500 ease-[var(--ease-expo)] ${
-                    current && item.href === `#${current.id}` ? "scale-100" : "scale-0"
-                  }`}
-                />
-                <Scramble on="hover" text={item.label} />
-              </a>
-            </Magnetic>
+      <header className="relative z-20 grid grid-cols-[1fr_auto] items-center gap-4 lg:grid-cols-[1fr_auto_1fr]">
+        <nav aria-label="Sections" className="hidden gap-2 lg:flex">
+          {nav.map((link) => (
+            <a key={link.href} href={link.href} onClick={onAnchor} className="pill">
+              {link.label}
+            </a>
           ))}
         </nav>
-        <div className="hidden md:block md:w-72 md:text-right">
-          <LocalTime className="label text-muted" />
+        <a href="#top" onClick={onAnchor} aria-label="Sechan Alfarisi, home" className="wordmark inline-flex min-h-11 items-center text-[1.75rem] leading-none text-orange-text md:text-[2.375rem]">
+          Sechan
+        </a>
+        <div className="flex items-center justify-end gap-2 md:gap-4">
+          <p className="hidden text-[1.0625rem] leading-tight font-medium lg:block">
+            {hours.days}{" "}
+            <br />
+            {hours.time} <span className="text-[0.8125rem] text-muted">{hours.zone}</span>
+          </p>
+          <button type="button" onClick={() => setOpen(true)} className="pill min-h-11 px-4 lg:hidden" aria-haspopup="dialog">
+            Menu
+          </button>
+          <a href="#contact" onClick={onAnchor} className="talk hidden md:inline-flex">
+            Let&apos;s talk
+            <span className="arrow arrow-turn">
+              <ArrowUpRight />
+            </span>
+          </a>
+          <a href="#contact" onClick={onAnchor} aria-label="Let's talk" className="arrow h-11 w-11 bg-ink text-paper md:hidden">
+            <ArrowUpRight />
+          </a>
         </div>
-        <button
-          ref={toggle}
-          type="button"
-          className="label md:hidden"
-          aria-expanded={open}
-          aria-controls="mobile-menu"
-          onClick={() => setOpen((value) => !value)}
-        >
-          <RollText text={open ? "Close" : "Menu"} />
-        </button>
       </header>
 
+      {/* Hidden from the tab order while the hero header is on screen, so keyboard users never meet two menus. */}
       <div
-        id="mobile-menu"
-        ref={panel}
-        hidden={!open}
-        className="fixed inset-0 z-40 flex flex-col justify-end bg-accent px-4 pb-10 text-ink md:hidden"
+        className={cx(
+          "fixed top-3 right-3 z-40 flex items-center gap-1.5 rounded-full bg-paper p-1.5 shadow-[var(--shadow-sticker)] transition-[translate,opacity] duration-500 ease-[var(--ease-settle)] md:top-5 md:right-5",
+          floating ? "translate-y-0 opacity-100" : "pointer-events-none -translate-y-24 opacity-0",
+        )}
+        inert={!floating}
       >
-        <nav aria-label="Mobile">
-          <ul className="space-y-1">
-            {NAV.map((item, index) => (
-              <li key={item.href} className="overflow-hidden">
-                {/* Only `scale` transitions here: GSAP owns this link's transform for the reveal, and a CSS transform
-                    transition makes GSAP read a mid-transition position as the end and stop the line half-masked. */}
-                <a
-                  data-menu-item
-                  href={item.href}
-                  onClick={(event) => go(event, item.href)}
-                  className="flex origin-left items-start gap-3 transition-[scale] duration-200 active:scale-[0.97]"
-                >
-                  <span className="label mt-[2vw] text-ink/60">0{index + 1}</span>
-                  <span className="display text-[16.5vw]">{item.label}</span>
-                </a>
-              </li>
-            ))}
-          </ul>
-        </nav>
-        <LocalTime className="label mt-8 block" />
+        <button type="button" onClick={() => setOpen(true)} className="pill min-h-11 bg-sand px-5" aria-haspopup="dialog">
+          Menu
+        </button>
+        <a href="#contact" onClick={onAnchor} aria-label="Let's talk" className="arrow h-11 w-11 bg-ink text-paper">
+          <ArrowUpRight />
+        </a>
       </div>
+
+      <Menu open={open} onClose={close} sections={sections} elsewhere={elsewhere} mailto={mailto} hours={hoursLine} />
     </>
   );
 }

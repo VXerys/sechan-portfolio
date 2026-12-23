@@ -600,6 +600,191 @@ features:
           - EV-029
           - EV-030
           - EV-031
+  - id: F-012
+    title: Cat studio redesign
+    status: verification
+    phase: in_progress
+    spec_path: docs/specs/F-012-cat-studio-redesign
+    tasks:
+      - id: T-056
+        title: Tokens, fonts, and ADR-0012
+        status: done
+        requirements:
+          - FR-045
+          - FR-046
+        depends_on: []
+        evidence:
+          - EV-047
+          - EV-048
+          - EV-049
+          - EV-050
+      - id: T-057
+        title: Art set
+        status: done
+        requirements:
+          - FR-048
+          - FR-054
+          - FR-055
+          - FR-056
+          - FR-057
+        depends_on:
+          - T-056
+        evidence:
+          - EV-049
+      - id: T-058
+        title: Art primitives and loops
+        status: done
+        requirements:
+          - FR-048
+          - FR-058
+        depends_on:
+          - T-057
+        evidence:
+          - EV-051
+          - EV-052
+      - id: T-059
+        title: Content additions
+        status: done
+        requirements:
+          - FR-053
+          - FR-054
+          - FR-055
+          - FR-056
+          - FR-057
+        depends_on:
+          - T-056
+        evidence:
+          - EV-048
+      - id: T-060
+        title: Header and menu
+        status: done
+        requirements:
+          - FR-047
+        depends_on:
+          - T-058
+        evidence:
+          - EV-050
+      - id: T-061
+        title: Hero, intro, and ribbon
+        status: done
+        requirements:
+          - FR-048
+          - FR-049
+          - FR-050
+        depends_on:
+          - T-058
+          - T-059
+          - T-060
+        evidence:
+          - EV-051
+          - EV-052
+          - EV-053
+      - id: T-062
+        title: Selected work and case studies
+        status: done
+        requirements:
+          - FR-052
+        depends_on:
+          - T-061
+        evidence:
+          - EV-053
+          - EV-054
+      - id: T-063
+        title: About and What I can build
+        status: done
+        requirements:
+          - FR-051
+          - FR-053
+        depends_on:
+          - T-061
+        evidence:
+          - EV-052
+          - EV-053
+      - id: T-064
+        title: Experience and Proof
+        status: done
+        requirements:
+          - FR-054
+          - FR-055
+        depends_on:
+          - T-061
+        evidence:
+          - EV-048
+          - EV-053
+      - id: T-065
+        title: Questions, testimonials, and footer
+        status: done
+        requirements:
+          - FR-056
+          - FR-057
+        depends_on:
+          - T-061
+        evidence:
+          - EV-050
+          - EV-052
+          - EV-053
+      - id: T-066
+        title: Line boil
+        status: done
+        requirements:
+          - FR-058
+        depends_on:
+          - T-058
+        evidence:
+          - EV-052
+      - id: T-067
+        title: Retire old pieces
+        status: done
+        requirements:
+          - FR-059
+        depends_on:
+          - T-062
+          - T-063
+          - T-064
+          - T-065
+        evidence:
+          - EV-049
+      - id: T-068
+        title: Phase verification and quality gate
+        status: review
+        requirements:
+          - FR-045
+          - FR-046
+          - FR-047
+          - FR-048
+          - FR-049
+          - FR-050
+          - FR-051
+          - FR-052
+          - FR-053
+          - FR-054
+          - FR-055
+          - FR-056
+          - FR-057
+          - FR-058
+          - FR-059
+        depends_on:
+          - T-066
+          - T-067
+        evidence:
+          - EV-047
+          - EV-048
+          - EV-049
+          - EV-050
+          - EV-051
+          - EV-052
+          - EV-053
+          - EV-054
+          - EV-055
+      - id: T-069
+        title: Bring home-page LCP under 2.5 s (NFR-020)
+        status: planned
+        requirements:
+          - FR-045
+          - FR-048
+        depends_on:
+          - T-068
+        evidence: []
 active:
   feature_id: F-001
   task_id: T-005
@@ -607,6 +792,9 @@ assumptions_open:
   - id: A-003
     feature: F-002
     title: Testimonials are real, attributed, and approved
+  - id: A-020
+    feature: F-012
+    title: Name of the grey-black cat
 blockers: []
-generated_at: 2026-10-19T12:52:04.890Z
-source_hash: 0168c0fd58a47fb5d3741568db19df02d281e29945d874b6b07d412eb29417dc
+generated_at: 2026-12-16T13:59:06.401Z
+source_hash: cf6ff9091a00d7048dadf1808a54b34778c913735cd2af41f9da680d05395a1e

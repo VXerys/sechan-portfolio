@@ -57,3 +57,27 @@ The testimonials section renders only entries with a recorded consent date. No q
 - resolution: 2026-10-18, owner in chat: Mangcoding has given permission. Real end-user names and photos in the Welling screens are still covered with sample values (BR-013).
 
 The owner asked (2026-10-17) for a "UI slicing" listing set for Welling and Ayah Hebat, built from existing screenshots. A-002 kept those screenshots off the site because Welling's show real end users' names and photos. The plan covers every real name and photo with sample values; what is not recorded is whether Mangcoding, which owns the client relationship, allows the set. T-047 stays blocked until the owner confirms. If Mangcoding declines, the project keeps its poster.
+
+### A-020 — Name of the grey-black cat
+- status: open
+- feature: F-012
+- raised: 2026-12-16
+- resolution:
+
+The owner has two cats: Yuzu (orange, also the chat avatar) and a grey-black one whose name is not recorded. The redesign shows her in the hero, Experience, Questions, and the footer. Until the owner gives her name, copy and alt text call her "the grey cat"; if the name arrives later, only alt text and notes change.
+
+### A-021 — How a work card opens its case study
+- status: confirmed
+- feature: F-012
+- raised: 2026-12-16
+- resolution: 2026-12-16, owner in chat delegated the open decisions with the spec approval ("commit saja, dan langsung eksekusi ... saya mau terima beres aja"); the recommended option is taken: a static page per project at `/work/[slug]`.
+
+The canvas shows work cards with an arrow that turns on hover but does not design the case-study view. Today every featured project is a long inline section. Options: a static page per project at `/work/[slug]` (shareable, matches the arrow, adds routes) or a rounded sheet that opens over the page with `#slug` in the URL (no new routes). Recommended: the static page, reusing the current case-study content. T-062 waits for this.
+
+### A-022 — Line boil animates `filter`
+- status: confirmed
+- feature: F-012
+- raised: 2026-12-16
+- resolution: 2026-12-16, owner in chat delegated the open decisions with the spec approval ("commit saja, dan langsung eksekusi ... saya mau terima beres aja"); the recommended option is taken: the stepped filter is a narrow exception recorded in ADR-0012 and `tech.md`.
+
+The approved canvas gives the art a hand-drawn line boil by cycling three SVG displacement filters every 0.14 s. `docs/steering/tech.md` says "animate transform and opacity only". The filter is not scroll-linked and runs only on fine pointers from 768 px, but it repaints the art on every step. Recommended: accept it as a narrow exception recorded in ADR-0012 and `tech.md`, measured in the T-068 Lighthouse run. If rejected, T-066 uses a stepped transform jitter instead. T-066 waits for this.

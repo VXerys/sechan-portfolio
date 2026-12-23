@@ -41,7 +41,8 @@ export function SmoothScroll() {
     // Under reduced motion the browser's native scroll is the final state; Lenis never starts.
     if (!window.matchMedia(MOTION_OK).matches) return;
 
-    const lenis = new Lenis({ lerp: 0.09, smoothWheel: true });
+    // anchors: in-page links glide to their section instead of jumping.
+    const lenis = new Lenis({ lerp: 0.09, smoothWheel: true, anchors: true });
     instance = lenis;
     if (lockedBeforeStart) lenis.stop();
     lenis.on("scroll", ScrollTrigger.update);

@@ -39,28 +39,27 @@ export function ListingStrip({ title, slides, label, notice }: { title: string; 
   };
 
   return (
-    <div className="mt-6">
-      <div className="mb-3 flex items-center justify-between gap-4">
+    <div className="mt-5 md:mt-6">
+      <div className="mb-3 flex items-center justify-between gap-4 px-2">
         <p className="label text-muted">
           Screens <span aria-hidden="true">·</span> {String(slides.length).padStart(2, "0")}
         </p>
-        {label && <span className="label rounded-full bg-accent px-2.5 py-1 text-ink">{label}</span>}
+        {label && <span className="chip bg-yellow">{label}</span>}
       </div>
       <div
         ref={track}
         role="region"
         aria-label={`${title} screens`}
         tabIndex={0}
-        data-cursor="hide"
         data-lenis-prevent-horizontal
         onPointerDown={down}
         onPointerMove={move}
         onPointerUp={up}
         onPointerCancel={up}
-        className="flex snap-x snap-mandatory gap-4 overflow-x-auto overscroll-x-contain pb-3 [scrollbar-width:thin] data-[dragging]:cursor-grabbing data-[dragging]:snap-none md:cursor-grab focus-visible:outline-offset-[-2px]"
+        className="flex snap-x snap-mandatory scroll-px-2 gap-3 overflow-x-auto overscroll-x-contain rounded-lg px-2 pb-3 [scrollbar-width:thin] data-[dragging]:cursor-grabbing data-[dragging]:snap-none md:cursor-grab md:gap-4"
       >
         {slides.map((slide) => (
-          <figure key={slide.alt} className="h-[22rem] shrink-0 snap-start overflow-hidden rounded-sm bg-ink-2 md:h-[26rem]">
+          <figure key={slide.alt} className="h-[22rem] shrink-0 snap-start overflow-hidden rounded-lg bg-sand md:h-[26rem]">
             <Image
               src={slide.src}
               alt={slide.alt}
@@ -71,7 +70,7 @@ export function ListingStrip({ title, slides, label, notice }: { title: string; 
           </figure>
         ))}
       </div>
-      {notice && <p className="label mt-3 text-muted">{notice}</p>}
+      {notice && <p className="mt-2 px-2 pb-1 text-sm text-muted">{notice}</p>}
     </div>
   );
 }

@@ -2,145 +2,90 @@
 
 import { useRef } from "react";
 
+import { Sprite } from "@/components/art/sprite";
 import { setScrollLocked } from "@/components/motion/smooth-scroll";
-import { finishIntro } from "@/lib/motion/intro-state";
+import { art } from "@/content/art";
+import { finishIntro, introPlayed, markIntroPlayed } from "@/lib/motion/intro-state";
 import { gsap, MOTION_OK, ScrollTrigger, useGSAP } from "@/lib/motion/gsap";
+import { INTRO_SEEN_KEY, POP } from "@/lib/motion/timing";
 
-// Greets whoever opened the link, cycling through who that might be, then introduces Sechan by name.
-const GREETING = "HELLO";
-const LOADING_WORDS = ["client", "recruiter", "founder", "friend"];
-const FINAL_WORD = "I'm Sechan.";
-const CHARS = "abcdefghijklmnopqrstuvwxyz";
-// The loading phase always lasts at least this long so the morph reads as intentional, and never longer than the cap.
-const MIN_LOADING_MS = 2600;
-const MAX_LOADING_MS = 4500;
-const SAFETY_MS = 10000;
+// If anything stalls (a slow image decode, a throttled tab), the curtain still lifts.
+const SAFETY_MS = 4500;
 
-const delay = (ms: number) => new Promise<void>((resolve) => window.setTimeout(resolve, ms));
-
-// Resolves once fonts, images, and the hydration burst have settled, so the curtain moves on a quiet main thread.
-function pageSettled() {
-  const fonts = document.fonts?.ready.then(() => undefined) ?? Promise.resolve();
-  const loaded =
-    document.readyState === "complete"
-      ? Promise.resolve()
-      : new Promise<void>((resolve) => window.addEventListener("load", () => resolve(), { once: true }));
-  const idle = new Promise<void>((resolve) => {
-    if (typeof window.requestIdleCallback === "function") window.requestIdleCallback(() => resolve(), { timeout: 1200 });
-    else setTimeout(resolve, 300);
-  });
-  return Promise.race([Promise.all([fonts, loaded, idle, delay(MIN_LOADING_MS)]), delay(MAX_LOADING_MS)]);
-}
-
+// First load in a tab only (AC-092): Sechan and both cats walk across cream, the wordmark pops in, an orange rounded
+// wave rises and lifts the curtain away, all within 3 s. The boot script hides the curtain before paint on a reload
+// in the same tab and under reduced motion, and this component then only releases whatever waits for it.
 export function Intro() {
   const root = useRef<HTMLDivElement>(null);
-  const counter = useRef<HTMLSpanElement>(null);
 
   useGSAP(() => {
     const el = root.current;
-    document.documentElement.dataset.intro = "started";
-    if (!el || !window.matchMedia(MOTION_OK).matches) {
+    const html = document.documentElement;
+    html.dataset.intro = "started";
+    // introPlayed() covers a client-side return to the home page, where the boot script does not run again.
+    if (!el || introPlayed() || html.classList.contains("intro-skip") || !window.matchMedia(MOTION_OK).matches) {
       finishIntro();
       return;
     }
 
+    try {
+      sessionStorage.setItem(INTRO_SEEN_KEY, "1");
+    } catch {
+      // Private modes can refuse storage; the intro then plays again on reload, which is harmless.
+    }
+    markIntroPlayed();
     window.scrollTo(0, 0);
     setScrollLocked(true);
-    // Lag smoothing slows the timeline through long frames instead of skipping ahead; Lenis turns it off after the intro.
-    gsap.ticker.lagSmoothing(500, 33);
 
     let ended = false;
-    let cancelled = false;
     const end = () => {
       if (ended) return;
       ended = true;
       gsap.set(el, { display: "none" });
+      // From here on the page behaves like a reload in this tab: the hero mounts settled on any later visit.
+      html.classList.add("intro-skip");
       setScrollLocked(false);
-      // Layout settles while the overlay is up (fonts, images), so trigger positions are measured again once it is gone.
+      finishIntro();
+      // Fonts and images settle while the curtain is up, so trigger positions are measured again once it is gone.
       ScrollTrigger.refresh();
     };
-    const safety = window.setTimeout(() => {
-      finishIntro();
-      end();
-    }, SAFETY_MS);
+    const safety = window.setTimeout(end, SAFETY_MS);
 
     const q = gsap.utils.selector(el);
-    const word = q("[data-intro-word]");
-    const progress = { value: 0 };
-    const renderCount = () => {
-      if (counter.current) counter.current.textContent = String(Math.round(progress.value)).padStart(3, "0");
-    };
+    const tl = gsap.timeline({ onComplete: end });
+    tl.fromTo(q("[data-walkers]"), { xPercent: -70 }, { xPercent: 70, duration: 2.1, ease: "none" }, 0)
+      .fromTo(q("[data-word]"), { scale: 0.3, autoAlpha: 0 }, { scale: 1, autoAlpha: 1, ...POP }, 0.45)
+      .fromTo(q("[data-wave]"), { yPercent: 100 }, { yPercent: 0, duration: 0.5, ease: "power3.in" }, 1.6)
+      .to(el, { yPercent: -100, duration: 0.6, ease: "power3.inOut" }, 2.1)
+      // The hero starts rising as the curtain lifts, not after it: the reveal overlaps, and the headline paints
+      // 0.6 s sooner, which is what Largest Contentful Paint measures (NFR-020). Scroll stays locked until the end.
+      .call(finishIntro, undefined, 2.1);
 
-    // Loading phase: the greeting already rose in CSS before hydration; here the word cycles and the counter creeps
-    // toward 90 for as long as the page needs.
-    const counting = gsap.to(progress, { value: 90, duration: MAX_LOADING_MS / 1000, ease: "power2.out", onUpdate: renderCount });
-    const morph = gsap.timeline({ repeat: -1, delay: 0.5 });
-    // Starts from the word already on screen, so the first change is visible right away.
-    [...LOADING_WORDS.slice(1), LOADING_WORDS[0]].forEach((text) => {
-      morph.to(word, { duration: 0.5, ease: "none", scrambleText: { text, chars: CHARS, speed: 0.7 } }).to({}, { duration: 0.25 });
-    });
+    // Any key or tap jumps to the end, so nobody waits for a greeting they have already seen.
+    const skip = () => tl.progress(1);
+    window.addEventListener("keydown", skip, { once: true });
+    el.addEventListener("pointerdown", skip, { once: true });
 
-    const finish = () => {
-      if (cancelled) return;
-      counting.kill();
-      morph.kill();
-      const tl = gsap.timeline({
-        defaults: { ease: "expo.inOut" },
-        onComplete: () => {
-          window.clearTimeout(safety);
-          end();
-        },
-      });
-      tl.to(progress, { value: 100, duration: 0.5, ease: "power2.out", onUpdate: renderCount }, 0)
-        .to(word, { duration: 0.7, ease: "none", scrambleText: { text: FINAL_WORD, chars: CHARS, speed: 0.7 } }, 0)
-        .addLabel("wipe", 0.8)
-        .fromTo(q("[data-curtain]"), { y: 0, yPercent: 130 }, { yPercent: 0, duration: 1.1 }, "wipe")
-        .fromTo(q("[data-curtain-lip]"), { scaleY: 1 }, { scaleY: 0, duration: 1.1 }, "wipe")
-        .addLabel("lift", "wipe+=0.85")
-        .to(q("[data-intro-text]"), { yPercent: -40, autoAlpha: 0, duration: 0.8, ease: "power3.in" }, "lift")
-        .to(el, { yPercent: -100, duration: 1.1 }, "lift")
-        .fromTo(q("[data-exit-lip]"), { scaleY: 1 }, { scaleY: 0, duration: 1.1 }, "lift")
-        .call(finishIntro, [], "lift+=0.35");
-    };
-    pageSettled().then(finish);
-
-    // Cleanup only releases what this run holds, so a remount (React Strict Mode runs effects twice in development)
-    // replays the intro cleanly.
     return () => {
-      cancelled = true;
       window.clearTimeout(safety);
-      setScrollLocked(false);
+      window.removeEventListener("keydown", skip);
+      el.removeEventListener("pointerdown", skip);
+      if (!ended) end();
     };
   });
 
   return (
-    <div ref={root} className="intro-overlay fixed inset-y-0 left-0 z-[90] w-screen" aria-hidden="true">
-      <div className="absolute inset-0 bg-paper" />
-      <div data-curtain className="absolute inset-0 bg-accent will-change-transform" style={{ transform: "translateY(130%)" }}>
-        <div data-curtain-lip className="absolute -top-[14vh] left-[-15%] h-[28vh] w-[130%] origin-bottom rounded-[50%] bg-accent" />
+    <div ref={root} aria-hidden="true" className="intro-overlay fixed inset-0 z-[90] flex-col items-center justify-center overflow-hidden bg-cream">
+      {/* Start states are inline, so the first paint before hydration already matches the timeline's first frame. */}
+      <span data-word style={{ opacity: 0 }} className="wordmark relative z-10 text-[24vw] leading-none text-orange-text md:text-[16vw]">
+        Sechan
+      </span>
+      <div data-walkers style={{ transform: "translateX(-70%)" }} className="absolute bottom-[8vh] left-0 flex w-full items-end justify-center gap-[2vw]">
+        <Sprite src={art.greyWalk.src} frames={12} alt="" late eager className="w-[22vw] max-w-[220px]" />
+        <Sprite src={art.sechanWalk.src} frames={12} alt="" eager className="w-[30vw] max-w-[300px]" />
+        <Sprite src={art.yuzuWalk.src} frames={12} alt="" late eager className="w-[22vw] max-w-[220px]" />
       </div>
-      {/* Hangs fully below the overlay as a half ellipse, so it is off screen until the overlay lifts and it trails as a curve. */}
-      <div data-exit-lip className="absolute left-[-15%] top-full h-[14vh] w-[130%] origin-top rounded-b-[50%_100%] bg-accent" />
-
-      <div data-intro-text className="relative z-10 flex h-full flex-col items-center justify-center text-ink">
-        {/* The greeting and labels animate in pure CSS, so text is on screen from the first paint, before JavaScript runs. */}
-        {/* Bottom padding keeps the comma's descender inside the mask that the letters rise through. */}
-        <p className="display flex overflow-hidden pb-[0.14em] text-[19vw] md:text-[10vw]">
-          {GREETING.split("").map((char, index) => (
-            <span key={`${char}-${index}`} className="intro-char inline-block" style={{ animationDelay: `${0.1 + index * 0.05}s` }}>
-              {char}
-            </span>
-          ))}
-        </p>
-        <p className="statement intro-fade mt-[1vw] h-[1.1em] text-[11vw] italic md:text-[4.6vw]" style={{ animationDelay: "0.45s" }}>
-          <span data-intro-word>{LOADING_WORDS[0]}</span>
-        </p>
-        <div className="label intro-fade absolute inset-x-4 bottom-6 flex justify-between md:inset-x-8 md:bottom-8" style={{ animationDelay: "0.6s" }}>
-          <span>Portfolio 2026</span>
-          <span ref={counter}>000</span>
-          <span>Sukabumi, ID</span>
-        </div>
-      </div>
+      <div data-wave style={{ transform: "translateY(100%)" }} className="absolute inset-x-[-10%] top-0 bottom-[-20vh] z-20 rounded-t-[50%_18vh] bg-orange-deep" />
     </div>
   );
 }

@@ -2,12 +2,12 @@
 
 import { useEffect, useState } from "react";
 
-import { PillButton } from "@/components/motion/pill";
+import { cx } from "@/lib/cx";
 
 type Status = "idle" | "copied" | "failed";
 
-// For visitors without a mail app, where a mailto link silently does nothing.
-export function CopyEmail({ email }: { email: string }) {
+// For visitors without a mail app, where a mailto link silently does nothing (AC-143).
+export function CopyEmail({ email, className }: { email: string; className?: string }) {
   const [status, setStatus] = useState<Status>("idle");
 
   useEffect(() => {
@@ -25,15 +25,12 @@ export function CopyEmail({ email }: { email: string }) {
     }
   };
 
-  const label = status === "copied" ? "Copied" : status === "failed" ? email : "Copy email";
-
   return (
-    <PillButton onClick={copy}>
-      {label}
-      <span aria-hidden="true">{status === "copied" ? "✓" : "⧉"}</span>
+    <button type="button" onClick={copy} className={cx("pill", className)}>
+      {status === "copied" ? "Copied" : status === "failed" ? email : "Copy email"}
       <span className="sr-only" aria-live="polite">
         {status === "copied" ? "Email address copied" : status === "failed" ? `Copy failed, the address is ${email}` : ""}
       </span>
-    </PillButton>
+    </button>
   );
 }

@@ -1,143 +1,125 @@
-"use client";
+import { ArrowUpRight } from "@/components/art/icons";
+import { Note, Scribble } from "@/components/art/note";
+import { Sprite } from "@/components/art/sprite";
+import { Sticker } from "@/components/art/sticker";
+import { Scene } from "@/components/motion/scene";
+import { Header } from "@/components/site/header";
+import type { MenuLink } from "@/components/site/menu";
+import { art } from "@/content/art";
+import { availabilityList, heroStickers, hours, notes, profile } from "@/content/portfolio";
 
-import Image from "next/image";
-import { useRef, type MouseEvent } from "react";
+type Props = { mailto: string | null; nav: MenuLink[]; sections: MenuLink[]; elsewhere: MenuLink[] };
 
-import { Magnetic } from "@/components/motion/magnetic";
-import { PillLink } from "@/components/motion/pill";
-import { jumpTo } from "@/components/motion/slice-transition";
-import { contact, type Profile } from "@/content/portfolio";
-import { mailtoHref } from "@/lib/mailto";
-import { portraitImage } from "@/content/media";
-import { whenIntroDone } from "@/lib/motion/intro-state";
-import { DESKTOP_MOTION, EASE_OUT, gsap, MOTION_OK, ScrollTrigger, SplitText, useGSAP } from "@/lib/motion/gsap";
-
-export function Hero({ profile }: { profile: Profile }) {
-  const root = useRef<HTMLElement>(null);
-  const [first, ...rest] = profile.name.replace(/^M\s/, "").split(" ");
-
-  useGSAP(
-    () => {
-      document.documentElement.dataset.intro = "started";
-      const mm = gsap.matchMedia();
-
-      mm.add(MOTION_OK, () => {
-        const q = gsap.utils.selector(root);
-        gsap.set(q("[data-intro]"), { autoAlpha: 1 });
-
-        const split = SplitText.create(q("[data-name-line]"), { type: "chars", mask: "lines", aria: "none" });
-        // Built paused under the intro overlay, then played the moment the curtain starts lifting.
-        const tl = gsap.timeline({ paused: true, defaults: { ease: EASE_OUT } });
-        tl.from(split.chars, { yPercent: 110, duration: 1.4, stagger: 0.035 }, 0.15)
-          .fromTo(q("[data-portrait]"), { clipPath: "inset(100% 0% 0% 0%)" }, { clipPath: "inset(0% 0% 0% 0%)", duration: 1.5 }, 0.35)
-          .from(q("[data-portrait] img"), { scale: 1.35, duration: 1.8 }, 0.35)
-          .from(q("[data-rise]"), { y: 24, autoAlpha: 0, duration: 1, stagger: 0.08 }, 0.8);
-        const stopWaiting = whenIntroDone(() => tl.play());
-
-        // The hero stays pinned once its bottom reaches the viewport, and the next sheet slides over it.
-        const pinRange = { trigger: root.current, start: "bottom bottom", end: () => `+=${window.innerHeight}` };
-        const pin = ScrollTrigger.create({ ...pinRange, pin: true, pinSpacing: false });
-        gsap.fromTo(q("[data-hero-shade]"), { opacity: 0 }, { opacity: 0.75, ease: "none", scrollTrigger: { ...pinRange, scrub: true } });
-        gsap.to(q("[data-hero-inner]"), { scale: 0.92, yPercent: -4, ease: "none", scrollTrigger: { ...pinRange, scrub: true } });
-
-        return () => {
-          stopWaiting();
-          pin.kill();
-          split.revert();
-        };
-      });
-
-      mm.add(DESKTOP_MOTION, () => {
-        const q = gsap.utils.selector(root);
-        const scroll = { trigger: root.current, start: "top top", end: "bottom top", scrub: true };
-        gsap.to(q("[data-drift='left']"), { xPercent: -8, ease: "none", scrollTrigger: scroll });
-        gsap.to(q("[data-drift='right']"), { xPercent: 6, ease: "none", scrollTrigger: scroll });
-        gsap.to(q("[data-portrait] img"), { yPercent: 12, ease: "none", scrollTrigger: scroll });
-      });
-
-      return () => mm.revert();
-    },
-    { scope: root },
-  );
-
-  const toWork = (event: MouseEvent<HTMLAnchorElement>) => {
-    if (jumpTo("#work")) event.preventDefault();
-  };
-
+// Two hand-drawn orange loops framing the hero on wide screens; decorative only.
+function Squiggles() {
   return (
-    <section id="top" ref={root} className="relative z-0 overflow-hidden">
-      <div data-hero-inner className="flex min-h-svh origin-bottom flex-col px-4 pb-8 pt-20 md:px-8 md:pt-24">
-      <div className="label flex flex-wrap items-center justify-between gap-x-6 gap-y-2 text-muted" data-intro>
-        <span data-rise>Portfolio 2026</span>
-        <span data-rise className="hidden sm:inline">{profile.role}</span>
-        <span data-rise className="flex items-center gap-2 text-paper">
-          <span className="relative flex size-2">
-            <span className="absolute inline-flex size-full animate-ping rounded-full bg-accent opacity-60" />
-            <span className="relative inline-flex size-2 rounded-full bg-accent" />
-          </span>
-          Available for freelance
-        </span>
+    <>
+      <svg viewBox="0 0 260 620" aria-hidden="true" className="pointer-events-none absolute top-[130px] -left-20 hidden h-[420px] w-[176px] stroke-orange xl:block">
+        <path d="M-20 40 C 120 10, 210 120, 160 220 C 120 300, 30 280, 50 210 C 70 140, 200 170, 210 300 C 220 430, 60 470, 20 600" fill="none" strokeWidth={22} strokeLinecap="round" />
+      </svg>
+      <svg viewBox="0 0 260 620" aria-hidden="true" className="pointer-events-none absolute top-[80px] -right-16 hidden h-[440px] w-[184px] stroke-orange xl:block">
+        <path d="M280 60 C 150 40, 60 150, 110 250 C 150 330, 240 300, 220 230 C 200 160, 70 200, 60 330 C 50 450, 200 500, 250 610" fill="none" strokeWidth={22} strokeLinecap="round" />
+      </svg>
+    </>
+  );
+}
+
+// Hero (FR-048): who, what, availability and both actions above the fold (AC-089); Sechan and both cats walk in
+// place on the hero's bottom edge, which is where the stack ribbon begins (BR-021).
+export function Hero({ mailto, nav, sections, elsewhere }: Props) {
+  return (
+    <Scene id="top" entrance="intro" aria-labelledby="hero-title" tabIndex={-1} className="relative overflow-x-clip bg-blush px-3.5 pt-3.5 md:px-7 md:pt-6">
+      <Squiggles />
+      <Header nav={nav} sections={sections} elsewhere={elsewhere} mailto={mailto} hours={hours} />
+
+      <div className="relative mx-auto mt-10 flex max-w-[1240px] flex-col items-center gap-5 md:mt-14">
+        <p data-rise className="label max-w-[19rem] text-center md:max-w-none">
+          {profile.name} · {profile.role}
+        </p>
+        <div className="relative">
+          <h1 id="hero-title" data-lift className="display text-center text-[3.125rem] text-orange-text md:text-[clamp(3.5rem,7vw,7.75rem)] xl:text-[clamp(3.5rem,7.6vw,7.75rem)]">
+            {profile.headline}
+          </h1>
+          <Sticker tone="ink" tilt={-6} className="right-2 -bottom-12 lg:-top-12 lg:right-[-2%] lg:bottom-auto">
+            {heroStickers.primary}
+          </Sticker>
+          <Sticker tone="yellow" tilt={4} className="-bottom-7 left-[3%] hidden md:inline-flex">
+            {heroStickers.stack}
+          </Sticker>
+        </div>
       </div>
 
-      <h1 className="sr-only">
-        {profile.name}, {profile.role}
-      </h1>
+      {/* Below 1024 px the copy and actions sit in the flow above the walkers; from 1024 px they flank them. */}
+      <div className="relative mx-auto mt-[4.5rem] flex max-w-[34rem] flex-col items-center gap-5 text-center lg:hidden">
+        <p data-rise className="text-base leading-normal md:text-lg">
+          {profile.intro.split(". ")[0]}.
+        </p>
+        <div data-rise className="flex flex-wrap justify-center gap-2">
+          {mailto && (
+            <a href={mailto} className="talk">
+              Start a project
+              <span className="arrow arrow-turn">
+                <ArrowUpRight size={16} />
+              </span>
+            </a>
+          )}
+          <a href="#work" className="pill">
+            See work
+          </a>
+        </div>
+      </div>
 
-      <div className="relative mt-6 flex flex-1 flex-col justify-center md:mt-4" aria-hidden="true">
-        <div className="flex items-end justify-between gap-4">
-          <span data-intro data-name-line data-drift="left" className="display block text-[25vw] md:text-[20vw]">
-            {first}
-          </span>
-          <div
-            data-intro
-            data-portrait
-            data-cursor-label="Hello"
-            className="relative mb-[2vw] hidden aspect-[4/5] w-[15vw] shrink-0 overflow-hidden bg-ink-2 md:block"
-          >
-            <Image
-              src={portraitImage.src}
-              alt=""
-              fill
-              priority
-              sizes="15vw"
-              placeholder="blur"
-              className="object-cover grayscale transition-[filter] duration-700 hover:grayscale-0"
-            />
+      <div className="relative mx-auto mt-6 h-[340px] max-w-[1384px] md:h-[480px] lg:mt-6 lg:h-[clamp(520px,47vw,680px)]">
+        <div data-rise className="absolute top-[110px] left-0 hidden w-[340px] flex-col items-start gap-5 lg:flex">
+          <p className="text-lg leading-normal">{profile.intro.split(". ")[0]}.</p>
+          <div className="flex flex-col items-start gap-2.5">
+            {mailto && (
+              <a href={mailto} className="talk">
+                Start a project
+                <span className="arrow arrow-turn">
+                  <ArrowUpRight />
+                </span>
+              </a>
+            )}
+            <a href="#work" className="pill min-h-[3.25rem]">
+              See selected work
+            </a>
           </div>
         </div>
-        <span data-intro data-name-line data-drift="right" className="display block text-right text-[25vw] text-accent md:text-[20vw]">
-          {rest.join(" ")}
-        </span>
-      </div>
 
-      <div className="relative mt-4 aspect-[4/5] w-2/3 max-w-xs self-end overflow-hidden bg-ink-2 md:hidden" data-intro data-portrait>
-        <Image src={portraitImage.src} alt={portraitImage.alt} fill priority sizes="66vw" placeholder="blur" className="object-cover grayscale" />
-      </div>
-
-      <div className="mt-8 grid gap-6 border-t border-line pt-6 md:grid-cols-12 md:gap-8" data-intro>
-        <p data-rise className="font-serif text-3xl italic leading-[1.05] md:col-span-5 md:text-[2.6rem]">
-          {profile.headline}
-        </p>
-        <p data-rise className="max-w-md text-[1.0625rem] leading-relaxed text-paper/75 md:col-span-4 md:col-start-7">
-          {profile.intro}
-        </p>
-        <div data-rise className="flex flex-wrap items-end gap-3 md:col-span-2 md:col-start-11 md:flex-col md:items-end md:justify-between">
-          <Magnetic>
-            <PillLink href="#work" onClick={toWork}>
-              Selected work <span aria-hidden="true">↓</span>
-            </PillLink>
-          </Magnetic>
-          {profile.email && (
-            <Magnetic>
-              <PillLink href={mailtoHref(profile.email, contact.subject, contact.body)} tone="accent">
-                Email me <span aria-hidden="true">↗</span>
-              </PillLink>
-            </Magnetic>
-          )}
+        <div data-rise className="absolute top-[110px] right-0 hidden w-[320px] lg:block">
+          <div className="flex rotate-2 flex-col gap-3 rounded-xl bg-paper px-6 pt-5.5 pb-6 shadow-[var(--shadow-card)]">
+            <span className="label text-muted">Open to</span>
+            {availabilityList.map((item) => (
+              <span key={item.label} className="flex items-center justify-between gap-3 text-lg font-semibold">
+                {item.label}
+                {item.first && <span className="chip bg-orange text-ink">First</span>}
+              </span>
+            ))}
+            <span className="text-[0.9375rem] text-muted">Based in {hours.place.split(",")[0]} · remote or hybrid</span>
+          </div>
         </div>
+
+        <div className="drift absolute bottom-0 -left-4.5 w-32 md:left-0 md:w-[200px] lg:left-[1%] lg:w-[clamp(200px,20vw,290px)]" style={{ animationDelay: "-1.2s" }}>
+          <Sprite src={art.greyWalk.src} frames={12} alt={art.greyWalk.alt} late boil eager />
+        </div>
+        <div className="absolute bottom-0 left-1/2 w-[200px] -translate-x-1/2 md:w-[280px] lg:w-[clamp(300px,27vw,390px)]">
+          <Sprite src={art.sechanWalk.src} frames={12} alt={art.sechanWalk.alt} boil eager />
+        </div>
+        <div className="drift absolute -right-4.5 bottom-0.5 w-32 md:right-0 md:w-[200px] lg:right-[1%] lg:w-[clamp(200px,20vw,290px)]" style={{ animationDelay: "-3.4s" }}>
+          <Sprite src={art.yuzuWalk.src} frames={12} alt={art.yuzuWalk.alt} late boil eager />
+        </div>
+
+        <Note tilt={-6} className="absolute top-11 left-2.5 text-[1.375rem] md:left-[calc(50%-17rem)] md:text-[1.875rem] lg:top-[34px] lg:left-[calc(50%-330px)]">
+          {notes.me}
+        </Note>
+        <Scribble shape="right" className="absolute top-[72px] left-11 w-14 text-ink md:left-[calc(50%-11rem)] lg:top-[52px] lg:left-[calc(50%-222px)] lg:w-[90px]" />
+        {/* Only where the gap between the Open to card and the cats fits a note and its arrow. */}
+        <Note tilt={-5} className="absolute right-[60px] bottom-[300px] hidden min-[1400px]:block">
+          {notes.cats}
+        </Note>
+        <Scribble shape="down" className="absolute right-[150px] bottom-[240px] hidden w-[70px] text-ink min-[1400px]:block" />
       </div>
-      </div>
-      <div data-hero-shade aria-hidden="true" className="pointer-events-none absolute inset-0 bg-ink opacity-0" />
-    </section>
+    </Scene>
   );
 }

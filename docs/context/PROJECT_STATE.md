@@ -1,13 +1,13 @@
 <!-- GENERATED FILE — DO NOT EDIT. Rendered by `npm run context:render`.
 Source: sdd.config.json, docs/steering/, docs/specs/F-*/, docs/context/ASSUMPTIONS.md, docs/handoff/current.md.
-source_hash: 0168c0fd58a47fb5d3741568db19df02d281e29945d874b6b07d412eb29417dc -->
+source_hash: cf6ff9091a00d7048dadf1808a54b34778c913735cd2af41f9da680d05395a1e -->
 
 # Project State
 
-- Generated at: 2026-10-19T12:52:04.890Z
+- Generated at: 2026-12-16T13:59:06.401Z
 - Project: Sechan Portfolio (tier `lite`)
 - Active: F-001 / T-005
-- Open assumptions: 1
+- Open assumptions: 2
 - Blocked tasks: none
 
 ## Features
@@ -25,19 +25,20 @@ source_hash: 0168c0fd58a47fb5d3741568db19df02d281e29945d874b6b07d412eb29417dc --
 | F-009 Mobile polish, section indicator, motion set 2 | implementing | in_progress | 0 | 0 | 0 | 1 | 4 | 0 |
 | F-010 Project listing images | verification | complete | 0 | 0 | 0 | 0 | 10 | 1 |
 | F-011 Experience highlights and clinic naming | verification | complete | 0 | 0 | 0 | 0 | 3 | 0 |
+| F-012 Cat studio redesign | verification | in_progress | 1 | 0 | 0 | 1 | 12 | 0 |
 
 <!-- GENERATED:GIT_FACTS:START -->
 ## Git
 
-- Branch: `fix/intro-greeting`
-- HEAD: `b3ac4bc`
+- Branch: `feat/F-012-cat-studio`
+- HEAD: `b6c8ab8`
 - Worktree: dirty
 
 Recent commits:
 
-- `b3ac4bc Merge pull request #14 from VXerys/fix/more-work-gallery-copy`
-- `f0d2257 feat(F-010): story-led listing covers instead of a repeated title`
-- `6aef67f Merge pull request #13 from VXerys/fix/more-work-gallery-copy`
-- `f66e72c docs(F-010): point the handoff at an F-010 task`
-- `25d08a5 fix(F-010): show panel covers on desktop, hold tapped row, Cartify cover, manifesto copy`
+- `b6c8ab8 perf(F-012): stop preloading the note font`
+- `e039c95 fix(F-012): keep a word break before every line break`
+- `0ff1cab fix(F-012): keep spaces around the service icons in their headings`
+- `cef1ec0 feat(F-012): rebuild the home page as the cat studio design`
+- `0ce1316 docs(F-012): cat studio redesign spec, ADR-0012, assumptions A-020 to A-022`
 <!-- GENERATED:GIT_FACTS:END -->
