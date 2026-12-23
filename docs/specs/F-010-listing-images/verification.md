@@ -6,13 +6,15 @@ status: verification
 tier: full
 owner: "M Sechan Alfarisi"
 created: 2026-10-17
-last_updated: 2026-10-19
-last_verified: 2026-10-19
+last_updated: 2026-12-23
+last_verified: 2026-12-23
 requirements: [FR-036, FR-037, FR-038, FR-039]
 supersedes: null
 ---
 
 # Verification: Project listing images
+
+> Re-verified 2026-12-23 against the F-012 code. Kit and listing tests pass today. Captures, image review and browser checks below were not re-run; the panel checks no longer apply (F-012 AC-096).
 
 Evidence that acceptance criteria hold at a named commit. A claim without a command and an output excerpt is not evidence. Unrun checks are listed, never omitted.
 

@@ -6,7 +6,7 @@ status: verification
 tier: full
 owner: "M Sechan Alfarisi"
 created: 2026-12-16
-last_updated: 2026-12-16
+last_updated: 2026-12-23
 last_verified: 2026-12-16
 requirements: [FR-045, FR-046, FR-047, FR-048, FR-049, FR-050, FR-051, FR-052, FR-053, FR-054, FR-055, FR-056, FR-057, FR-058, FR-059]
 supersedes: null
@@ -128,3 +128,11 @@ Status `review`: every check except Lighthouse ran (EV-047 to EV-055). Lighthous
 - evidence: []
 
 Found in T-068 (EV-055): on a throttled phone profile the first paint waits for the preloaded fonts, then one 1.3 s task lays out the whole page (text shaping about 0.6 s), so LCP lands near 3 s while CLS is 0. Dropping the font preloads gives LCP about 1.2 s but CLS 0.11, because the condensed headline reflows when its face swaps. Run Lighthouse on the preview first; if LCP misses, try in this order: `content-visibility: auto` with intrinsic sizes on sections below Work (refresh ScrollTrigger once they render), a self-hosted Latin subset of Bricolage with only the weights in use, then a reserved headline height so the swap cannot shift the page.
+
+### T-090 — Fix the review findings on staging
+- status: done
+- requirements: [FR-047, FR-048, FR-049, FR-052, FR-056, FR-057, FR-058]
+- depends_on: [T-068]
+- evidence: [EV-057]
+
+An independent review of `origin/main..staging` (2026-12-23) found fifteen defects, most of them around focus, Back, and the menu. Fixed: entrances that stayed hidden after a menu jump; hash links that broke the first Back; pages that opened part-way down after a wheel glide; the intro under Strict Mode; scroll restoration after the intro; a scroll lock left behind by an open menu; "Back to top" on case studies; entrances that played off-screen after a navigation; the menu reopening half-faded; cards overlapping after a resize; the footer cat missing after an answer closes; video playing on in a hidden page; blank print; sticky hover on touch; the listing strip dragging without a button. Retired helpers without a caller were removed.

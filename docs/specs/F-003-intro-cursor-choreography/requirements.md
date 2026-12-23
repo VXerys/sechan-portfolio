@@ -6,12 +6,17 @@ status: implementing
 tier: lite
 owner: "M Sechan Alfarisi"
 created: 2026-10-16
-last_updated: 2026-10-16
-last_verified: 2026-10-16
+last_updated: 2026-12-23
+last_verified: 2026-12-23
 supersedes: null
 ---
 
 # Requirements: Intro, cursor, and scroll choreography
+
+> Re-verified 2026-12-23 against the F-012 code. Superseded by F-012.  
+> FR-010 / AC-014, AC-015: AC-092 (intro once per tab, within 3 s, no greeting or counter). AC-016: AC-092, EC-030.  
+> FR-011 / AC-017: removed (AC-147). FR-012 / AC-018: FR-048 to FR-058. AC-019: AC-096 (new case study grid; the work list takes its own column on desktop).  
+> AC-020: AC-088 (floating Menu pill, no hide on scroll). AC-021: AC-149. AC-022: removed, no replacement.
 
 ## Problem
 

@@ -785,6 +785,21 @@ features:
         depends_on:
           - T-068
         evidence: []
+      - id: T-090
+        title: Fix the review findings on staging
+        status: done
+        requirements:
+          - FR-047
+          - FR-048
+          - FR-049
+          - FR-052
+          - FR-056
+          - FR-057
+          - FR-058
+        depends_on:
+          - T-068
+        evidence:
+          - EV-057
 active:
   feature_id: F-001
   task_id: T-005
@@ -796,5 +811,5 @@ assumptions_open:
     feature: F-012
     title: Name of the grey-black cat
 blockers: []
-generated_at: 2026-12-16T13:59:06.401Z
-source_hash: cf6ff9091a00d7048dadf1808a54b34778c913735cd2af41f9da680d05395a1e
+generated_at: 2026-12-23T12:38:30.085Z
+source_hash: 534cd124d55728ac0231050e3367779fa83ec03fabfe62cd4d40ad14aa08883d

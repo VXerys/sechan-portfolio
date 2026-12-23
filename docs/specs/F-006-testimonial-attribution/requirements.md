@@ -6,12 +6,16 @@ status: implementing
 tier: lite
 owner: "M Sechan Alfarisi"
 created: 2026-10-16
-last_updated: 2026-10-16
-last_verified: 2026-10-16
+last_updated: 2026-12-23
+last_verified: 2026-12-23
 supersedes: null
 ---
 
 # Requirements: Testimonials with consent-aware attribution
+
+> Re-verified 2026-12-23 against the F-012 code. Superseded by F-012 where noted.  
+> FR-022 / AC-033, AC-034: section still consent-gated (AC-147) but has no numbers and sits between Proof and Questions. AC-036: the original text is now inside a collapsed disclosure.  
+> AC-038: the quote shows on the case study page only; the More work panel is gone (AC-096). AC-035, AC-037, AC-039, AC-040 hold.
 
 ## Problem
 

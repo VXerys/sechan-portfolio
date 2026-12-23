@@ -26,23 +26,45 @@ export function scrollToTarget(target: string | HTMLElement | number) {
   return false;
 }
 
-// Instant jump, used behind the slice transition so the visitor never watches a long scroll.
-export function jumpToTarget(target: string | HTMLElement | number) {
-  if (instance) {
-    instance.scrollTo(target, { immediate: true, force: true });
-    return;
-  }
-  if (typeof target === "number") window.scrollTo(0, target);
-  else (typeof target === "string" ? document.querySelector(target) : target)?.scrollIntoView();
+// Moves the reading position and keyboard focus to the section a link names, smoothly when Lenis runs.
+export function goToSection(href: string) {
+  const target = document.querySelector<HTMLElement>(href);
+  if (!target) return false;
+  if (!scrollToTarget(target)) target.scrollIntoView();
+  target.focus({ preventScroll: true });
+  return true;
+}
+
+// Same-page hash links are handled here for the whole site. Left to the browser they add a history entry that Next
+// does not own, and the first Back press after one of them then changes the address but not the page.
+function onHashLink(event: MouseEvent) {
+  if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+  const link = (event.target as Element | null)?.closest?.("a[href*='#']");
+  if (!(link instanceof HTMLAnchorElement) || link.target === "_blank" || !link.hash) return;
+  if (link.origin !== location.origin || link.pathname !== location.pathname || link.search !== location.search) return;
+  if (goToSection(link.hash)) event.preventDefault();
 }
 
 export function SmoothScroll() {
   useEffect(() => {
+    document.addEventListener("click", onHashLink);
+    // An opened or closed answer changes the page height, so everything below it is measured again. toggle does not
+    // bubble; capture hears it from here.
+    const remeasure = () => ScrollTrigger.refresh();
+    document.addEventListener("toggle", remeasure, true);
+    return () => {
+      document.removeEventListener("click", onHashLink);
+      document.removeEventListener("toggle", remeasure, true);
+    };
+  }, []);
+
+  useEffect(() => {
     // Under reduced motion the browser's native scroll is the final state; Lenis never starts.
     if (!window.matchMedia(MOTION_OK).matches) return;
 
-    // anchors: in-page links glide to their section instead of jumping.
-    const lenis = new Lenis({ lerp: 0.09, smoothWheel: true, anchors: true });
+    // Without stopInertiaOnNavigate a click during a wheel glide opens the next page part-way down: Next resets the
+    // scroll to the top and Lenis, still gliding, writes the old position back a frame later.
+    const lenis = new Lenis({ lerp: 0.09, smoothWheel: true, stopInertiaOnNavigate: true });
     instance = lenis;
     if (lockedBeforeStart) lenis.stop();
     lenis.on("scroll", ScrollTrigger.update);

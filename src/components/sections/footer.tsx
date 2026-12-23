@@ -1,4 +1,5 @@
 import Image from "next/image";
+import Link from "next/link";
 
 import { ArrowUpRight } from "@/components/art/icons";
 import { Scene } from "@/components/motion/scene";
@@ -68,9 +69,9 @@ export function Footer({ mailto, home = true }: { mailto: string | null; home?: 
           <nav aria-label="Footer" className="flex flex-col gap-3.5">
             <span className="text-base font-semibold">Menu</span>
             {MENU.map((link) => (
-              <a key={link.href} href={`${prefix}${link.href}`} className="text-lg font-medium hover:underline md:text-[1.375rem]">
+              <Link key={link.href} href={`${prefix}${link.href}`} className="text-lg font-medium hover:underline md:text-[1.375rem]">
                 {link.label}
-              </a>
+              </Link>
             ))}
           </nav>
           <div className="flex flex-col gap-3.5">
@@ -103,7 +104,7 @@ export function Footer({ mailto, home = true }: { mailto: string | null; home?: 
         <span>
           © {sectionCopy.copyrightYear} {profile.name}
         </span>
-        <a href={`${prefix}#top`} className="hover:underline">
+        <a href="#top" className="hover:underline">
           Back to top ↑
         </a>
       </div>

@@ -44,7 +44,7 @@ export default function Home() {
         <Hero mailto={mailto} nav={NAV} sections={sections} elsewhere={profile.links} />
         <Ribbon items={stack} />
         <About />
-        <Work projects={projects} quotes={quotes} />
+        <Work projects={projects} />
         <Build />
         <Experience />
         <Proof />

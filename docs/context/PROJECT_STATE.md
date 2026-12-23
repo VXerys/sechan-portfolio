@@ -1,10 +1,10 @@
 <!-- GENERATED FILE — DO NOT EDIT. Rendered by `npm run context:render`.
 Source: sdd.config.json, docs/steering/, docs/specs/F-*/, docs/context/ASSUMPTIONS.md, docs/handoff/current.md.
-source_hash: cf6ff9091a00d7048dadf1808a54b34778c913735cd2af41f9da680d05395a1e -->
+source_hash: 534cd124d55728ac0231050e3367779fa83ec03fabfe62cd4d40ad14aa08883d -->
 
 # Project State
 
-- Generated at: 2026-12-16T13:59:06.401Z
+- Generated at: 2026-12-23T12:38:30.085Z
 - Project: Sechan Portfolio (tier `lite`)
 - Active: F-001 / T-005
 - Open assumptions: 2
@@ -25,20 +25,20 @@ source_hash: cf6ff9091a00d7048dadf1808a54b34778c913735cd2af41f9da680d05395a1e --
 | F-009 Mobile polish, section indicator, motion set 2 | implementing | in_progress | 0 | 0 | 0 | 1 | 4 | 0 |
 | F-010 Project listing images | verification | complete | 0 | 0 | 0 | 0 | 10 | 1 |
 | F-011 Experience highlights and clinic naming | verification | complete | 0 | 0 | 0 | 0 | 3 | 0 |
-| F-012 Cat studio redesign | verification | in_progress | 1 | 0 | 0 | 1 | 12 | 0 |
+| F-012 Cat studio redesign | verification | in_progress | 1 | 0 | 0 | 1 | 13 | 0 |
 
 <!-- GENERATED:GIT_FACTS:START -->
 ## Git
 
-- Branch: `feat/F-012-cat-studio`
-- HEAD: `b6c8ab8`
+- Branch: `feat/F-014-motion`
+- HEAD: `93c6bbf`
 - Worktree: dirty
 
 Recent commits:
 
-- `b6c8ab8 perf(F-012): stop preloading the note font`
-- `e039c95 fix(F-012): keep a word break before every line break`
-- `0ff1cab fix(F-012): keep spaces around the service icons in their headings`
-- `cef1ec0 feat(F-012): rebuild the home page as the cat studio design`
-- `0ce1316 docs(F-012): cat studio redesign spec, ADR-0012, assumptions A-020 to A-022`
+- `93c6bbf feat(site): Yuzu site icons replace the retired lime mark`
+- `89328a8 Merge branch 'chore/spec-reverify' into feat/F-014-motion`
+- `ec83568 docs(sdd): re-verify F-001 to F-011 against the F-012 code`
+- `f4a97f9 Merge pull request #22 from VXerys/feat/F-012-cat-studio`
+- `b154f77 docs(F-012): evidence, task status, LCP follow-up, handoff`
 <!-- GENERATED:GIT_FACTS:END -->

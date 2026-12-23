@@ -159,9 +159,12 @@
     white-space: nowrap;
     transition: background-color 0.25s;
   }
-  a.pill:hover,
-  button.pill:hover {
-    background: var(--color-sand);
+  /* Hover only where a pointer can hover: on touch the state would stick after the tap. */
+  @media (hover: hover) {
+    a.pill:hover,
+    button.pill:hover {
+      background: var(--color-sand);
+    }
   }
 
   /* Main action: ink pill with an orange arrow disc, 52 px tall (Foundations, touch targets). */
@@ -191,8 +194,13 @@
     color: var(--color-ink);
     transition: transform 0.35s var(--ease-settle);
   }
-  :is(a, button):is(:hover, :focus-visible) .arrow-turn {
+  :is(a, button):focus-visible .arrow-turn {
     transform: rotate(45deg);
+  }
+  @media (hover: hover) {
+    :is(a, button):hover .arrow-turn {
+      transform: rotate(45deg);
+    }
   }
 
   .sticker {
@@ -390,18 +398,6 @@
   }
 }
 
-.float {
-  animation: float 2.6s ease-in-out infinite alternate;
-}
-@keyframes float {
-  from {
-    translate: 0 0;
-  }
-  to {
-    translate: 0 -10px;
-  }
-}
-
 /* Line boil (ADR-0012 exception): art only, fine pointers from 768 px, never under reduced motion (AC-146). */
 @media (prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine) and (min-width: 768px) {
   .boil {
@@ -426,7 +422,6 @@
   .zzz,
   .drift,
   .sway,
-  .float,
   .boil {
     animation: none !important;
   }
@@ -437,7 +432,6 @@ html:not(.js) .sprite > img,
 html:not(.js) .zzz,
 html:not(.js) .drift,
 html:not(.js) .sway,
-html:not(.js) .float,
 html:not(.js) .boil {
   animation: none !important;
 }
@@ -483,5 +477,18 @@ html.lenis body {
   from {
     opacity: 0;
     transform: translateY(-8px);
+  }
+}
+
+/* Printing before scrolling: entrances have not run, so their hidden start states are cleared on paper. */
+@media print {
+  [data-words] *,
+  [data-lift],
+  [data-rise],
+  [data-pop],
+  [data-sticker],
+  [data-land] {
+    opacity: 1 !important;
+    transform: none !important;
   }
 }

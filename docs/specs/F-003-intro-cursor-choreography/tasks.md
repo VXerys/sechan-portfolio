@@ -6,13 +6,15 @@ status: implementing
 tier: lite
 owner: "M Sechan Alfarisi"
 created: 2026-10-16
-last_updated: 2026-10-16
-last_verified: 2026-10-16
+last_updated: 2026-12-23
+last_verified: 2026-12-23
 requirements: [FR-010, FR-011, FR-012, FR-013]
 supersedes: null
 ---
 
 # Tasks: Intro, cursor, and scroll choreography
+
+> Re-verified 2026-12-23 against the F-012 code. Every task here describes code that F-012 replaced or removed (AC-092, AC-147). Statuses are unchanged.
 
 This file is the master for task status. `state.yaml`, `BRIEF.md`, and the progress views are rendered from it and never edited by hand.
 

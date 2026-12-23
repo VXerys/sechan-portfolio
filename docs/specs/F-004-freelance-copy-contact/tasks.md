@@ -6,13 +6,15 @@ status: implementing
 tier: lite
 owner: "M Sechan Alfarisi"
 created: 2026-10-16
-last_updated: 2026-10-16
-last_verified: 2026-10-16
+last_updated: 2026-12-23
+last_verified: 2026-12-23
 requirements: [FR-014, FR-015, FR-016]
 supersedes: null
 ---
 
 # Tasks: Freelance-first copy, greeting intro, contact CTA
+
+> Re-verified 2026-12-23 against the F-012 code. T-018 and the ring and cursor work in T-019 were removed by F-012 (AC-092, AC-147). Statuses are unchanged.
 
 This file is the master for task status. `state.yaml`, `BRIEF.md`, and the progress views are rendered from it and never edited by hand.
 

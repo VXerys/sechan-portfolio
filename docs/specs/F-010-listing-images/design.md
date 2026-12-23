@@ -6,13 +6,15 @@ status: verification
 tier: full
 owner: "M Sechan Alfarisi"
 created: 2026-10-17
-last_updated: 2026-10-19
-last_verified: 2026-10-17
+last_updated: 2026-12-23
+last_verified: 2026-12-23
 requirements: [FR-036, FR-037, FR-038, FR-039]
 supersedes: null
 ---
 
 # Design: Project listing images
+
+> Re-verified 2026-12-23 against the F-012 code. Superseded by F-012: the More work panel and the shared site look (AC-096, AC-147). The kit templates still use the old fonts and lime (images keep their own colours, ADR-0012). The Welling slug is now welling.
 
 ## Summary
 

@@ -6,13 +6,15 @@ status: implementing
 tier: lite
 owner: "M Sechan Alfarisi"
 created: 2026-10-16
-last_updated: 2026-10-16
-last_verified: 2026-10-16
+last_updated: 2026-12-23
+last_verified: 2026-12-23
 requirements: [FR-017, FR-018, FR-019]
 supersedes: null
 ---
 
 # Tasks: Site identity and production deploy
+
+> Re-verified 2026-12-23 against the F-012 code. Icon and metadata tasks match the code. T-024 (production check) has no evidence yet.
 
 This file is the master for task status. `state.yaml`, `BRIEF.md`, and the progress views are rendered from it and never edited by hand.
 
