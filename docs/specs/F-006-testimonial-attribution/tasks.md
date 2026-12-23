@@ -6,13 +6,15 @@ status: implementing
 tier: lite
 owner: "M Sechan Alfarisi"
 created: 2026-10-16
-last_updated: 2026-10-16
-last_verified: 2026-10-16
+last_updated: 2026-12-23
+last_verified: 2026-12-23
 requirements: [FR-022, FR-023, FR-024, FR-025, FR-026]
 supersedes: null
 ---
 
 # Tasks: Testimonials with consent-aware attribution
+
+> Re-verified 2026-12-23 against the F-012 code. The rows layout, numbering and panel quote in T-028 were replaced by F-012 (AC-096, AC-147). Statuses are unchanged.
 
 This file is the master for task status. `state.yaml`, `BRIEF.md`, and the progress views are rendered from it and never edited by hand.
 

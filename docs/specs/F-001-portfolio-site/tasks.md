@@ -6,13 +6,15 @@ status: implementing
 tier: lite
 owner: "M Sechan Alfarisi"
 created: 2026-10-16
-last_updated: 2026-10-16
-last_verified: 2026-10-16
+last_updated: 2026-12-23
+last_verified: 2026-12-23
 requirements: [FR-001, FR-002, FR-003, FR-004, FR-005]
 supersedes: null
 ---
 
 # Tasks: Portfolio site
+
+> Re-verified 2026-12-23 against the F-012 code. Task text describes the first build; cursor, portrait and old sections were removed by F-012 (AC-147). Statuses are unchanged.
 
 This file is the master for task status. `state.yaml`, `BRIEF.md`, and the progress views are rendered from it and never edited by hand.
 

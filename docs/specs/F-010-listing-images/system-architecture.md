@@ -6,13 +6,15 @@ status: verification
 tier: full
 owner: "M Sechan Alfarisi"
 created: 2026-10-17
-last_updated: 2026-10-17
-last_verified: 2026-10-17
+last_updated: 2026-12-23
+last_verified: 2026-12-23
 requirements: [FR-036, FR-037, FR-038, FR-039]
 supersedes: null
 ---
 
 # System architecture: Project listing images
+
+> Re-verified 2026-12-23 against the F-012 code. The capture and compose boundaries match scripts/listing. The site now shows strips on /work/[slug] only (F-012 AC-096); tests were run, captures were not.
 
 ## Architecture drivers
 

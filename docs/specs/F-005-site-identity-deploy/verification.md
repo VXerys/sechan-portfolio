@@ -6,13 +6,15 @@ status: implementing
 tier: lite
 owner: "M Sechan Alfarisi"
 created: 2026-10-16
-last_updated: 2026-10-16
-last_verified: 2026-10-16
+last_updated: 2026-12-23
+last_verified: 2026-12-23
 requirements: [FR-017, FR-018, FR-019]
 supersedes: null
 ---
 
 # Verification: Site identity and production deploy
+
+> Re-verified 2026-12-23 against the F-012 code. Code still matches AC-028 and AC-029 (files present, AC-029 tested). The built head and live site (AC-027) were not re-run.
 
 ## Evidence
 

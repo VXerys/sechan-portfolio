@@ -6,13 +6,15 @@ status: implementing
 tier: lite
 owner: "M Sechan Alfarisi"
 created: 2026-10-16
-last_updated: 2026-10-16
-last_verified: 2026-10-16
+last_updated: 2026-12-23
+last_verified: 2026-12-23
 requirements: [FR-022, FR-023, FR-024]
 supersedes: null
 ---
 
 # Design: Content corrections
+
+> Re-verified 2026-12-23 against the F-012 code. Content changes hold. Intro word, poster tones and the legal-name label were replaced by F-012 (AC-092, AC-098, AC-147). Welling is now client work of its own without Ayah Hebat.
 
 ## Component changes
 

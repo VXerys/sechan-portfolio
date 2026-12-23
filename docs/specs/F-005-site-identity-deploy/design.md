@@ -6,13 +6,15 @@ status: implementing
 tier: lite
 owner: "M Sechan Alfarisi"
 created: 2026-10-16
-last_updated: 2026-10-16
-last_verified: 2026-10-16
+last_updated: 2026-12-23
+last_verified: 2026-12-23
 requirements: [FR-017, FR-018, FR-019]
 supersedes: null
 ---
 
 # Design: Site identity and production deploy
+
+> Re-verified 2026-12-23 against the F-012 code. The icon, metadata and dev-badge settings match the code. The icon keeps the pre-F-012 lime and ink. The deploy table was not re-checked against Vercel or DNS.
 
 ## Deploy (done 2026-10-16, through the owner's Vercel and name.com accounts)
 

@@ -1,10 +1,10 @@
 <!-- GENERATED FILE — DO NOT EDIT. Rendered by `npm run context:render`.
 Source: sdd.config.json, docs/steering/, docs/specs/F-*/, docs/context/ASSUMPTIONS.md, docs/handoff/current.md.
-source_hash: cf6ff9091a00d7048dadf1808a54b34778c913735cd2af41f9da680d05395a1e -->
+source_hash: 75b3e5064ce40d0c5e4292b73c7e71075eb0de4bbd2f4a52750a16e403e3f58e -->
 
 # Project State
 
-- Generated at: 2026-12-16T13:59:06.401Z
+- Generated at: 2026-12-23T12:18:00.984Z
 - Project: Sechan Portfolio (tier `lite`)
 - Active: F-001 / T-005
 - Open assumptions: 2
@@ -30,15 +30,15 @@ source_hash: cf6ff9091a00d7048dadf1808a54b34778c913735cd2af41f9da680d05395a1e --
 <!-- GENERATED:GIT_FACTS:START -->
 ## Git
 
-- Branch: `feat/F-012-cat-studio`
-- HEAD: `b6c8ab8`
+- Branch: `chore/spec-reverify`
+- HEAD: `f4a97f9`
 - Worktree: dirty
 
 Recent commits:
 
+- `f4a97f9 Merge pull request #22 from VXerys/feat/F-012-cat-studio`
+- `b154f77 docs(F-012): evidence, task status, LCP follow-up, handoff`
 - `b6c8ab8 perf(F-012): stop preloading the note font`
 - `e039c95 fix(F-012): keep a word break before every line break`
 - `0ff1cab fix(F-012): keep spaces around the service icons in their headings`
-- `cef1ec0 feat(F-012): rebuild the home page as the cat studio design`
-- `0ce1316 docs(F-012): cat studio redesign spec, ADR-0012, assumptions A-020 to A-022`
 <!-- GENERATED:GIT_FACTS:END -->

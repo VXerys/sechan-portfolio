@@ -6,14 +6,14 @@ status: implementing
 tier: lite
 owner: "M Sechan Alfarisi"
 created: 2026-10-16
-last_updated: 2026-10-16
-last_verified: 2026-10-16
+last_updated: 2026-12-23
+last_verified: 2026-12-23
 requirements: [FR-022, FR-023, FR-024, FR-025, FR-026]
 supersedes: null
 ---
 
 # Verification: Testimonials with consent-aware attribution
-
+> Re-verified 2026-12-23 against the F-012 code. Evidence below was recorded on the pre-F-012 build and was not re-run. Content and view tests still pass; layout checks do not apply.
 ## Evidence
 
 ### EV-019 — Unit tests for view logic and content invariants
