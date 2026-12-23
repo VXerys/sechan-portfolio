@@ -26,6 +26,7 @@ Task status belongs in each feature's `tasks.md`; `docs/context/state.yaml` and 
 | `F-010` | project listing images | `docs/specs/F-010-listing-images/` | P1 | approved | M1 |
 | `F-011` | experience highlights and clinic naming | `docs/specs/F-011-experience-highlights/` | P1 | approved | M1 |
 | `F-012` | cat studio redesign | `docs/specs/F-012-cat-studio-redesign/` | P1 | review | M1 |
+| `F-013` | Yuzu AI chatbot with message inbox | `docs/specs/F-013-ai-chatbot/` | P1 | approved | M1 |
 
 ## Lifecycle gate meaning
 

@@ -1,6 +1,6 @@
 <!-- GENERATED FILE — DO NOT EDIT. Rendered by `npm run adapters:sync`.
 Source: docs/steering/, sdd.config.json.
-source_hash: 13ca948de04cbaaf5f96cad00e1453a3a9dc952d4d94d43d03906870d4653398 -->
+source_hash: 42818b881552346e8fc696f6f09152818566bcd1b6d7cadbcca5f17ed8a1ed77 -->
 
 # Repository contract: Sechan Portfolio
 
@@ -104,13 +104,14 @@ Stack and commands. `npm run init` fills every `PRESET_` placeholder from the ch
 | Concern | Technology | Reason or constraint |
 |---|---|---|
 | Language and runtime | TypeScript 5 on Node 22+ (developed on Node 24) | |
-| Application framework | Next.js 16.4 (App Router, Turbopack), React 19.3 | static content site; no route handlers |
+| Application framework | Next.js 16.4 (App Router, Turbopack), React 19.3 | static content pages plus route handlers under `src/app/api/` (chat, feedback, messages, daily cron) for the F-013 chatbot (ADR-0010) |
+| LLM provider | Groq chat completions over `fetch`, `openai/gpt-oss-20b` with fallback `openai/gpt-oss-120b` | no SDK; key `GROQ_API_KEY` is server-only; buffered responses so the output guard runs first (ADR-0010) |
 | Styling | Tailwind CSS v4 (`@tailwindcss/turbopack`) | design tokens in `src/app/globals.css` |
 | Motion | GSAP 3 + `@gsap/react` (`useGSAP`), ScrollTrigger, SplitText | one animation engine; no Framer Motion alongside it |
 | Smooth scroll | Lenis, driven by the GSAP ticker | one scroll engine; disabled under `prefers-reduced-motion` |
-| Data store | none | portfolio content is typed data in `src/content/` |
+| Data store | Supabase Postgres, schema `portfolio` in the owner's shared personal project (`ap-southeast-1`) | chatbot messages, masked chat logs, rate limits only; reached through token-gated RPC over `fetch`, never the secret key (ADR-0011); portfolio content stays typed data in `src/content/` |
 | Test framework | Node test runner with type stripping (`node --test`) | content invariants; no browser test runner yet |
-| Deployment target | Vercel Hobby, project `sechan-portfolio`, production branch `main` | canonical https://www.sechanalfarisi.dev; apex 308-redirects to www; DNS at name.com (A `@`, CNAME `www`) |
+| Deployment target | Vercel Hobby, project `sechan-portfolio`, production branch `main` | canonical https://www.sechanalfarisi.dev; apex 308-redirects to www; DNS at name.com (A `@`, CNAME `www`); functions in `sin1` and one daily cron (`vercel.json`) |
 | Source and test paths | `src/**`, `public/**` | globs used by `fileMatch` steering rules |
 
 ### Commands
@@ -126,7 +127,7 @@ Run these before claiming any task done. Report a command that cannot run; never
 | Test | `npm test` |
 | Build | `npm run build` |
 | Run locally | `npm run dev` |
-| Data store change check | `none` |
+| Data store change check | `none` (SQL in `supabase/migrations/` is reviewed by hand and applied with the SQL editor or `execute_sql`; see `database.md`) |
 | Context validation | `npm run context:validate` |
 
 ### Stack rules
@@ -146,6 +147,7 @@ Run these before claiming any task done. Report a command that cannot run; never
 
 - Secrets come from the environment or a secret manager; `.env*`, key files, and store credentials are never read, printed, or committed by an agent.
 - Example-config files (`.env.example` or equivalent) document required variables without values.
+- Server-only variables (F-013): `GROQ_API_KEY`, `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`, `PORTFOLIO_DB_TOKEN`, `CRON_SECRET`; optional `GROQ_MODEL`, `GROQ_FALLBACK_MODEL`, `CHAT_MODEL_CALLS_PER_DAY` (default 150). None uses the `NEXT_PUBLIC_` prefix. The owner fills `.env.local` and the Vercel environment.
 
 ### Dependency policy
 
@@ -175,6 +177,7 @@ Where things live and which direction dependencies point. Document only what an 
 | `src/components/art/` | illustration primitives: sprites, stickers, notes, the line-boil filters | no copy of their own; art paths and alt text come from `src/content/art.ts` |
 | `src/assets/art/` | illustration files (webp sprite strips and stills) | imported statically; budget in F-012 NFR-021 |
 | `public/` | static assets | no generated files committed |
+| `supabase/migrations/` | SQL for the `portfolio` schema in the shared Supabase project | applied by hand after owner approval; rules in `database.md` |
 | `src/**/*.test.ts` | tests next to the code they cover | mirrors the source layout |
 
 ### Generated paths
@@ -269,7 +272,7 @@ Short, always-loaded product context. The full product requirements live in `doc
 
 Sechan Portfolio is a motion-led personal website that shows recruiters and clients M Sechan Alfarisi's mobile and applied-AI work, with verified project evidence and a direct contact path.
 
-Sehan shares it with clients, recruiters, and anyone else he meets. Availability is freelance first, then full-time roles, then 3 to 6 month internships (owner decision, 2026-10-16), under the positioning "Full-Stack Mobile Software Engineer & Applied AI Engineer". "Working" means a visitor understands what he builds within the hero, opens at least one project, and can start a conversation without hunting. Project content (specs, product docs, UI copy) is written in English; the framework text stays English.
+Sehan shares it with clients, recruiters, and anyone else he meets. Availability is freelance first, then full-time roles, then 3 to 6 month internships (owner decision, 2026-10-16), under the positioning "Full-Stack Mobile Software Engineer & Applied AI Engineer". "Working" means a visitor understands what he builds within the hero, opens at least one project, and can start a conversation without hunting. Project content (specs, product docs, UI copy) is written in English; the framework text stays English. The Yuzu chatbot (F-013) also carries Indonesian copy and follows the site language in `<html lang>`.
 
 ### Personas
 
@@ -282,11 +285,12 @@ Sehan shares it with clients, recruiters, and anyone else he meets. Availability
 - UC-001: A recruiter lands on the home page and reads the positioning, role, and availability in the hero.
 - UC-002: A reviewer scrolls the selected work and reads a project's problem, contribution, stack, and verified outcomes.
 - UC-003: A visitor reaches the contact section and opens a prefilled email draft, copies the address, or opens LinkedIn or GitHub.
+- UC-004: A visitor asks Yuzu, the site's AI assistant, about Sechan's work, stack, availability, or price, gets a sourced answer from the site's content, and can leave him a message (F-013).
 
 ### Non-goals
 
-- No CMS, blog, admin panel, or database in the first milestone.
-- No contact form or message backend; email (prefilled draft plus copy) is the contact path. See F-004 design for when a form is worth it.
+- No CMS, blog, or admin panel. Supabase stores the chatbot's messages, masked chat logs, and rate limits only; portfolio content stays typed data in `src/content/` (owner decision, 2026-12-15).
+- No standalone contact form. Visitors can leave a message inside the chatbot; it is stored in Supabase and read by the owner. Email (prefilled draft plus copy) stays the main contact path.
 - No metrics or claims that are not labelled VERIFIED in the `about-me` knowledge base.
 
 ### Success signals
@@ -300,7 +304,31 @@ Sehan shares it with clients, recruiters, and anyone else he meets. Availability
 
 - Content source of truth is `D:\Projects\about-me` (VERIFIED facts only); `src/content/` mirrors it and is updated from there, not invented.
 - No private data: phone, student ID, private emails, client data, or client screenshots without permission.
+- The chatbot answers only from site content and owner-approved FAQ copy (`src/content/faq.ts`); it never reads the about-me knowledge base directly.
 - Every animation has a reduced-motion path; the site works at 360, 768, and 1280 px widths.
+
+## Conditional rules
+
+Apply the section when the edited path matches its pattern.
+
+### Database: Supabase (PostgreSQL), shared project (`docs/steering/database.md`) applies to `supabase/**`, `src/lib/chat/supabase.ts`
+
+Rules for every change under `supabase/**` and the portfolio's Supabase client. Adapted from the template's `supabase` preset for a schema that lives inside the owner's shared personal project (ADR-0011).
+
+- Project: the owner's personal Supabase project, which also hosts the Fluxa app. The portfolio owns only the `portfolio` schema; every other schema belongs to Fluxa and is never read, altered, or dropped from this repository.
+- Migration files: `supabase/migrations/<timestamp>_<name>.sql`, versioned and reviewed like code.
+- Apply: paste into the Supabase SQL editor, or run through the Supabase connector's `execute_sql`, only after the owner's explicit go for that change. Never `supabase db push`, `supabase db reset`, or `apply_migration` against the shared project: they would write into Fluxa's migration history.
+
+#### Rules
+
+- An applied migration file is never edited; a change is a new file.
+- Every table has RLS enabled in the same file that creates it.
+- Deny-all exception to the preset's "policies in the same migration" rule: portfolio tables have RLS on, no policies, and no grants to `anon` or `authenticated`. They are reached only through `security definer` functions with `set search_path = ''`, which check the SHA-256 of `PORTFOLIO_DB_TOKEN` against `portfolio.settings` before doing anything. Execute on those functions is revoked from `public` and granted to `anon` only.
+- The project's secret (service role) key is never used by the portfolio and never appears in the repository or its environment.
+- The token itself never enters the database or the repository; only its hash is stored, set by the owner.
+- Destructive changes (drop, type narrowing, removing a token check) need owner approval. Removing everything is one statement: `drop schema portfolio cascade`.
+- After applying, record a grants check in the feature's `verification.md`: `anon` may execute only the portfolio functions and has no table privileges.
+- Retention is enforced in SQL by `portfolio.daily_maintenance`: chat logs 90 days, messages 12 months, rate-limit rows 2 days.
 
 ## Commands
 

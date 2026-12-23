@@ -588,40 +588,6 @@ export const services: Service[] = [
   },
 ];
 
-export type Faq = { question: string; answer: string };
-// Every name and number in an answer also appears in the content above (faq.test.ts, AC-142).
-export const faq: Faq[] = [
-  {
-    question: "Do you take freelance projects?",
-    answer:
-      "Yes, freelance comes first. I build mobile and web projects from first spec to launch, and I work remote or hybrid from Sukabumi, Bandung or Jakarta.",
-  },
-  {
-    question: "What do you usually build with?",
-    answer:
-      "Flutter and React Native for mobile, Next.js for the web, Supabase or Appwrite for the backend, and applied AI on top where it earns its place.",
-  },
-  {
-    question: "Are you open to full-time roles or internships?",
-    answer: "Yes. After freelance, I am open to full-time roles and 3 to 6 month internships.",
-  },
-  {
-    question: "Can you add AI features to an app I already have?",
-    answer:
-      "That is the applied AI part of my work: speech and LLM features that turn messy input into typed data the app can trust, as in Cartify and Fluxa.",
-  },
-  {
-    question: "Have you shipped anything people actually use?",
-    answer:
-      "BookMate is live on Google Play, and the clinic system was delivered to Klinik Cikidang Medika, including a migration of 7,493 legacy rows.",
-  },
-  {
-    question: "How do we start?",
-    answer:
-      "Email me with what you want to build. The Start a project button opens an email draft that asks for the project, the timeline and an optional budget range.",
-  },
-];
-
 // Section lines and hand-written notes from the canvas. Notes are jokes about what a label already says.
 export const sectionCopy = {
   work: "Four case studies, each with the problem, what I built myself, the stack, and outcomes I can prove.",
