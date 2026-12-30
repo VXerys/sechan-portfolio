@@ -1,6 +1,6 @@
 <!-- GENERATED FILE — DO NOT EDIT. Rendered by `npm run context:render`.
 Source: sdd.config.json, docs/steering/, docs/specs/F-*/, docs/context/ASSUMPTIONS.md, docs/handoff/current.md.
-source_hash: 534cd124d55728ac0231050e3367779fa83ec03fabfe62cd4d40ad14aa08883d -->
+source_hash: 969e211b00bbaecae53627639f25f97ba53f86c52b1a5d8716a827e131d9e9c8 -->
 
 # Brief
 
@@ -50,11 +50,11 @@ None.
 ## Handoff
 Next step:
 
-With the owner's go: push `feat/F-012-cat-studio`, open the PR, run Lighthouse mobile on the preview, and record it as EV-056 in `verification.md`. If LCP is above 2.5 s, start T-069.
+Merge F-014 (`feat/F-014-motion`) into `staging` on top of this, then run its quality gate (T-096).
 
 Owner follow-ups carried over:
 - Name the grey cat (A-020); copy says "the grey cat" until then.
-- Decide on the Next.js upgrade from 16.4.2.
+- Review how Yuzu looks and moves (T-080), and decide how to be told about new messages.
 - Rotate the clinic's old staging keys (commit e703484 in the clinic repo).
 - Update about-me 07:534 and 07:132.
 - Push or close `chore/F-008-renumber-ids`.
@@ -77,3 +77,4 @@ None.
 | F-010 Project listing images | verification | complete | 10/11 |
 | F-011 Experience highlights and clinic naming | verification | complete | 3/3 |
 | F-012 Cat studio redesign | verification | in_progress | 13/15 |
+| F-013 Yuzu: AI chatbot with message inbox | implementing | in_progress | 0/12 |

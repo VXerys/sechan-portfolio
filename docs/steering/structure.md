@@ -22,6 +22,7 @@ Where things live and which direction dependencies point. Document only what an 
 | `src/components/art/` | illustration primitives: sprites, stickers, notes, the line-boil filters | no copy of their own; art paths and alt text come from `src/content/art.ts` |
 | `src/assets/art/` | illustration files (webp sprite strips and stills) | imported statically; budget in F-012 NFR-021 |
 | `public/` | static assets | no generated files committed |
+| `supabase/migrations/` | SQL for the `portfolio` schema in the shared Supabase project | applied by hand after owner approval; rules in `database.md` |
 | `src/**/*.test.ts` | tests next to the code they cover | mirrors the source layout |
 
 ## Generated paths

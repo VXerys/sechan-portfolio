@@ -1,5 +1,6 @@
 import { Intro } from "@/components/motion/intro";
 import { About } from "@/components/sections/about";
+import { Ask } from "@/components/sections/ask";
 import { Build } from "@/components/sections/build";
 import { Experience } from "@/components/sections/experience";
 import { Footer } from "@/components/sections/footer";
@@ -31,6 +32,7 @@ export default function Home() {
     { href: "#experience", label: "Experience" },
     { href: "#proof", label: "Proof" },
     { href: "#questions", label: "Questions" },
+    { href: "#ask", label: "Ask Yuzu" },
     { href: "#contact", label: "Contact" },
   ];
 
@@ -50,8 +52,7 @@ export default function Home() {
         <Proof />
         <Testimonials testimonials={quotes} projects={projects} />
         <Questions />
-        {/* F-013 mounts the Ask Yuzu card here. */}
-        <div id="ask" />
+        <Ask />
       </main>
       <Footer mailto={mailto} />
     </>

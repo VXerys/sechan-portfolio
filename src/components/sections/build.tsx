@@ -22,7 +22,7 @@ export function Build() {
   };
 
   return (
-    <Scene aria-labelledby="build-title" className="relative overflow-x-clip px-3.5 pt-2 pb-28 md:px-7 md:pt-10 md:pb-[220px]">
+    <Scene id="build" aria-labelledby="build-title" tabIndex={-1} className="relative scroll-mt-6 overflow-x-clip px-3.5 pt-2 pb-28 md:px-7 md:pt-10 md:pb-[220px]">
       <h2 id="build-title" data-words className="display mb-6 text-center text-[3rem] md:mb-10 md:text-[clamp(3.5rem,8vw,8.25rem)]">
         What I can{" "}
         <br />

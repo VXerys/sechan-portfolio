@@ -3,7 +3,8 @@ import { Note } from "@/components/art/note";
 import { Sprite } from "@/components/art/sprite";
 import { Scene } from "@/components/motion/scene";
 import { art } from "@/content/art";
-import { faq, notes } from "@/content/portfolio";
+import { pageQuestions } from "@/content/faq";
+import { notes } from "@/content/portfolio";
 
 // Before you ask (FR-056): six questions as native disclosure widgets. details/summary needs no JavaScript, exposes the
 // expanded state to assistive technology, and the shared name keeps one answer open at a time (AC-141). The grey cat
@@ -34,7 +35,7 @@ export function Questions() {
         </div>
 
         <div className="flex min-w-0 flex-col gap-2.5 md:gap-3 lg:flex-[999_1_620px]">
-          {faq.map((item, index) => (
+          {pageQuestions.map((item, index) => (
             <details key={item.question} name="faq" open={index === 0} data-rise className="faq group rounded-[28px] bg-oat open:bg-paper md:rounded-2xl">
               <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 py-3 pr-3.5 pl-[22px] text-[1.0625rem] font-medium md:py-[22px] md:pr-[22px] md:pl-[34px] md:text-[1.3125rem] [&::-webkit-details-marker]:hidden">
                 {item.question}

@@ -6,7 +6,7 @@
   },
   "stack": {
     "app": "nextjs",
-    "database": "none"
+    "database": "supabase"
   },
   "tools": [
     "claude",

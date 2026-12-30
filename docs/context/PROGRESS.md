@@ -1,6 +1,6 @@
 <!-- GENERATED FILE — DO NOT EDIT. Rendered by `npm run context:render`.
 Source: sdd.config.json, docs/steering/, docs/specs/F-*/, docs/context/ASSUMPTIONS.md, docs/handoff/current.md.
-source_hash: 534cd124d55728ac0231050e3367779fa83ec03fabfe62cd4d40ad14aa08883d -->
+source_hash: 969e211b00bbaecae53627639f25f97ba53f86c52b1a5d8716a827e131d9e9c8 -->
 
 # Project Progress
 
@@ -128,3 +128,20 @@ source_hash: 534cd124d55728ac0231050e3367779fa83ec03fabfe62cd4d40ad14aa08883d --
 | T-068 Phase verification and quality gate | review | FR-045, FR-046, FR-047, FR-048, FR-049, FR-050, FR-051, FR-052, FR-053, FR-054, FR-055, FR-056, FR-057, FR-058, FR-059 | T-066, T-067 | EV-047, EV-048, EV-049, EV-050, EV-051, EV-052, EV-053, EV-054, EV-055 |
 | T-069 Bring home-page LCP under 2.5 s (NFR-020) | planned | FR-045, FR-048 | T-068 |  |
 | T-090 Fix the review findings on staging | done | FR-047, FR-048, FR-049, FR-052, FR-056, FR-057, FR-058 | T-068 | EV-057 |
+
+## F-013 — Yuzu: AI chatbot with message inbox (`implementing`, in_progress)
+
+| Task | Status | Requirements | Depends on | Evidence |
+|---|---|---|---|---|
+| T-070 Steering, ADRs, and spec | review | FR-060, FR-067, FR-068 |  | EV-070 |
+| T-071 Supabase schema `portfolio` | planned | FR-065, FR-066, FR-067, FR-068 | T-070 |  |
+| T-072 FAQ and widget copy | review | FR-061, FR-064 | T-070 | EV-070, EV-071 |
+| T-073 Retrieval and eval set | review | FR-062 | T-072 | EV-070, EV-071 |
+| T-074 Prompt, guard, Groq client, orchestration | review | FR-062, FR-063, FR-064 | T-073 | EV-070 |
+| T-075 Limits, validation, Supabase client | review | FR-065, FR-067, FR-068 | T-070 | EV-070 |
+| T-076 Route handlers and platform config | review | FR-062, FR-065, FR-066, FR-067, FR-068 | T-074, T-075 | EV-070 |
+| T-077 Yuzu widget | review | FR-060, FR-061, FR-064, FR-065, FR-066 | T-072, T-076 | EV-070, EV-072 |
+| T-078 Local end-to-end with the owner's environment | planned | FR-062, FR-065, FR-066, FR-067, FR-068 | T-071, T-076, T-077 |  |
+| T-079 Verification and handoff | in_progress | FR-060, FR-061, FR-062, FR-063, FR-064, FR-065, FR-066, FR-067, FR-068 | T-078 | EV-070, EV-072 |
+| T-080 Yuzu in the cat-studio design, Ask Yuzu section | review | FR-060, FR-061, FR-062, FR-065, FR-069 | T-077 | EV-073, EV-074 |
+| T-081 Review fixes and motion for every control | review | FR-060, FR-062, FR-065, FR-067, FR-068, FR-069 | T-080 | EV-075, EV-076 |

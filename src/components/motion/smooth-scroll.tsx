@@ -3,6 +3,7 @@
 import { useEffect } from "react";
 import Lenis from "lenis";
 
+import { findShown } from "@/lib/dom";
 import { whenIntroDone } from "@/lib/motion/intro-state";
 import { gsap, MOTION_OK, ScrollTrigger } from "@/lib/motion/gsap";
 
@@ -28,7 +29,7 @@ export function scrollToTarget(target: string | HTMLElement | number) {
 
 // Moves the reading position and keyboard focus to the section a link names, smoothly when Lenis runs.
 export function goToSection(href: string) {
-  const target = document.querySelector<HTMLElement>(href);
+  const target = findShown(href);
   if (!target) return false;
   if (!scrollToTarget(target)) target.scrollIntoView();
   target.focus({ preventScroll: true });

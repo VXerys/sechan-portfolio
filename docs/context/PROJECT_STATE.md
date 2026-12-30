@@ -1,10 +1,10 @@
 <!-- GENERATED FILE — DO NOT EDIT. Rendered by `npm run context:render`.
 Source: sdd.config.json, docs/steering/, docs/specs/F-*/, docs/context/ASSUMPTIONS.md, docs/handoff/current.md.
-source_hash: 534cd124d55728ac0231050e3367779fa83ec03fabfe62cd4d40ad14aa08883d -->
+source_hash: 969e211b00bbaecae53627639f25f97ba53f86c52b1a5d8716a827e131d9e9c8 -->
 
 # Project State
 
-- Generated at: 2026-12-23T12:38:30.085Z
+- Generated at: 2026-12-30T03:40:23.600Z
 - Project: Sechan Portfolio (tier `lite`)
 - Active: F-001 / T-005
 - Open assumptions: 2
@@ -26,19 +26,20 @@ source_hash: 534cd124d55728ac0231050e3367779fa83ec03fabfe62cd4d40ad14aa08883d --
 | F-010 Project listing images | verification | complete | 0 | 0 | 0 | 0 | 10 | 1 |
 | F-011 Experience highlights and clinic naming | verification | complete | 0 | 0 | 0 | 0 | 3 | 0 |
 | F-012 Cat studio redesign | verification | in_progress | 1 | 0 | 0 | 1 | 13 | 0 |
+| F-013 Yuzu: AI chatbot with message inbox | implementing | in_progress | 2 | 1 | 0 | 9 | 0 | 0 |
 
 <!-- GENERATED:GIT_FACTS:START -->
 ## Git
 
-- Branch: `feat/F-014-motion`
-- HEAD: `93c6bbf`
+- Branch: `feat/F-013-on-staging`
+- HEAD: `a57498d`
 - Worktree: dirty
 
 Recent commits:
 
-- `93c6bbf feat(site): Yuzu site icons replace the retired lime mark`
-- `89328a8 Merge branch 'chore/spec-reverify' into feat/F-014-motion`
-- `ec83568 docs(sdd): re-verify F-001 to F-011 against the F-012 code`
-- `f4a97f9 Merge pull request #22 from VXerys/feat/F-012-cat-studio`
-- `b154f77 docs(F-012): evidence, task status, LCP follow-up, handoff`
+- `a57498d fix(F-013): review findings and motion for every chat control`
+- `1814986 wip(F-013): review fixes in progress, saved after an interrupted session`
+- `db81eec Merge branch 'staging' into feat/F-013-on-staging`
+- `98088cb feat(F-013): Yuzu in the cat-studio design, Ask Yuzu section`
+- `92fcc60 Merge pull request #23 from VXerys/fix/F-012-review`
 <!-- GENERATED:GIT_FACTS:END -->

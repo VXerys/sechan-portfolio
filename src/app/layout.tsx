@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Bricolage_Grotesque, Caveat, Inter_Tight, Jost } from "next/font/google";
 
 import { BoilFilters } from "@/components/art/boil-filters";
+import { ChatWidget } from "@/components/chat/chat-widget";
 import { SmoothScroll } from "@/components/motion/smooth-scroll";
 import { profile, siteUrl } from "@/content/portfolio";
 import { INTRO_SEEN_KEY } from "@/lib/motion/timing";
@@ -76,10 +77,12 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <head>
         <script dangerouslySetInnerHTML={{ __html: bootScript }} />
       </head>
-      <body>
+      {/* Positioned, so the chat launcher's dock can span the whole page. */}
+      <body className="relative">
         <BoilFilters />
         <SmoothScroll />
         {children}
+        <ChatWidget />
       </body>
     </html>
   );

@@ -5,6 +5,7 @@ import { useCallback, useEffect, useState } from "react";
 import { ArrowUpRight } from "@/components/art/icons";
 import { Menu, type MenuLink } from "@/components/site/menu";
 import { cx } from "@/lib/cx";
+import { findShown } from "@/lib/dom";
 
 type Props = {
   nav: MenuLink[];
@@ -22,7 +23,7 @@ export function Header({ nav, sections, elsewhere, mailto, hours }: Props) {
   const close = useCallback(() => setOpen(false), []);
 
   useEffect(() => {
-    const hero = document.getElementById("top");
+    const hero = findShown("#top");
     if (!hero) return;
     const observer = new IntersectionObserver(([entry]) => setFloating(!entry.isIntersecting), { rootMargin: "-120px 0px 0px 0px" });
     observer.observe(hero);
