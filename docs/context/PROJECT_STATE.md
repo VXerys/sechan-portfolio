@@ -1,10 +1,10 @@
 <!-- GENERATED FILE — DO NOT EDIT. Rendered by `npm run context:render`.
 Source: sdd.config.json, docs/steering/, docs/specs/F-*/, docs/context/ASSUMPTIONS.md, docs/handoff/current.md.
-source_hash: 8be976429190ab2b50dff1f7472f3e4ae7e187e8ba03b4dfdddf1734aaf10cab -->
+source_hash: 969e211b00bbaecae53627639f25f97ba53f86c52b1a5d8716a827e131d9e9c8 -->
 
 # Project State
 
-- Generated at: 2026-12-30T03:37:38.236Z
+- Generated at: 2026-12-30T03:40:23.600Z
 - Project: Sechan Portfolio (tier `lite`)
 - Active: F-001 / T-005
 - Open assumptions: 2
@@ -32,14 +32,14 @@ source_hash: 8be976429190ab2b50dff1f7472f3e4ae7e187e8ba03b4dfdddf1734aaf10cab --
 ## Git
 
 - Branch: `feat/F-013-on-staging`
-- HEAD: `1814986`
+- HEAD: `a57498d`
 - Worktree: dirty
 
 Recent commits:
 
+- `a57498d fix(F-013): review findings and motion for every chat control`
 - `1814986 wip(F-013): review fixes in progress, saved after an interrupted session`
 - `db81eec Merge branch 'staging' into feat/F-013-on-staging`
 - `98088cb feat(F-013): Yuzu in the cat-studio design, Ask Yuzu section`
 - `92fcc60 Merge pull request #23 from VXerys/fix/F-012-review`
-- `60f1b50 fix(site): fifteen review findings on the cat studio redesign`
 <!-- GENERATED:GIT_FACTS:END -->
