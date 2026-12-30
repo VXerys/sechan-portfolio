@@ -97,5 +97,11 @@ test("widget copy and reply templates exist for both languages with the same key
   assert.deepEqual(Object.keys(replyTemplates.en).sort(), Object.keys(replyTemplates.id).sort());
   assert.match(chatCopy.en.greeting, /^Hi, I'm Yuzu, Sechan's AI assistant\./);
   assert.match(chatCopy.en.form.consent, /deleted after 12 months/);
-  assert.match(chatCopy.en.privacy, /90 days/);
+  for (const copy of [chatCopy.en, chatCopy.id]) {
+    // What the visitor is told has to match what the route does: Groq gets the question, the log keeps both sides.
+    assert.match(copy.privacy, /Groq/);
+    assert.match(copy.privacy, /90 (days|hari)/);
+    assert.match(copy.privacy, /Questions and answers are stored|Pertanyaan dan jawaban disimpan/);
+  }
+  assert.deepEqual(Object.keys(chatCopy.en.errors).sort(), Object.keys(chatCopy.id.errors).sort());
 });

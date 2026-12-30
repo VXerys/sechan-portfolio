@@ -12,7 +12,7 @@ import { openChat } from "./open-chat";
 // the card says how to reach Sechan instead, so nothing on the page is a dead button.
 export function AskButton({ label }: { label: string }) {
   return (
-    <button type="button" onClick={() => openChat()} aria-haspopup="dialog" className="js-only talk gap-3 pr-[1.375rem] pl-1.5">
+    <button type="button" onClick={() => openChat()} aria-haspopup="dialog" className="chat-button js-only talk gap-3 pr-[1.375rem] pl-1.5">
       <span className="w-[42px] overflow-hidden rounded-full bg-paper">
         <Sprite src={art.yuzuFace.src} frames={art.yuzuFace.frames} mode="blink" alt="" />
       </span>

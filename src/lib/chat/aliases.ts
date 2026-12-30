@@ -25,3 +25,18 @@ export const projectAliases: Record<string, string[]> = {
   "inztamoto-erp": ["inztamoto", "inzta", "motorcycle", "motor", "erp", "shopee", "tokopedia", "riding gear", "tas motor"],
   "webgis-gunung-puyuh": ["webgis", "gis", "gunung puyuh", "map", "peta", "leaflet", "isochrone", "spatial"],
 };
+
+// Names that identify one project on their own. Unlike the aliases above, a word such as "budget" or "map" is not
+// enough: a question holding one of these has its own subject and needs nothing from the turn before it.
+export const projectNames: Record<string, string[]> = {
+  bookmate: ["bookmate", "book mate"],
+  marketiv: ["marketiv"],
+  cartify: ["cartify", "voicecart"],
+  "clinic-information-system": ["clinic", "klinik", "cikidang"],
+  fluxa: ["fluxa"],
+  artconnect: ["artconnect", "art connect"],
+  welling: ["welling"],
+  "visualkain-finance": ["visualkain", "visual kain"],
+  "inztamoto-erp": ["inztamoto", "inzta"],
+  "webgis-gunung-puyuh": ["webgis", "gunung puyuh"],
+};

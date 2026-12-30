@@ -40,6 +40,8 @@ create table portfolio.chat_logs (
 );
 create index chat_logs_created_at_idx on portfolio.chat_logs (created_at);
 
+-- Holds a visitor's name and email, so no column points back to chat_logs: that link would put a name on a chat the
+-- visitor was told is stored with personal details masked.
 create table portfolio.messages (
   id uuid primary key default gen_random_uuid(),
   created_at timestamptz not null default now(),
@@ -47,7 +49,6 @@ create table portfolio.messages (
   email text not null check (char_length(email) between 3 and 254 and email ~ '^[^@\s]+@[^@\s]+\.[^@\s]+$'),
   message text not null check (char_length(message) between 10 and 2000),
   locale text not null check (locale in ('en', 'id')),
-  conversation_id uuid,
   consent boolean not null check (consent),
   status text not null default 'new' check (status in ('new', 'read', 'replied', 'spam'))
 );
@@ -154,7 +155,6 @@ create function portfolio.submit_message(
   p_email text,
   p_message text,
   p_locale text,
-  p_conversation_id uuid,
   p_consent boolean
 )
 returns uuid
@@ -166,16 +166,18 @@ declare
   v_id uuid;
 begin
   perform portfolio.assert_token(p_token);
-  insert into portfolio.messages (name, email, message, locale, conversation_id, consent)
-  values (p_name, lower(p_email), p_message, p_locale, p_conversation_id, p_consent)
+  insert into portfolio.messages (name, email, message, locale, consent)
+  values (p_name, lower(p_email), p_message, p_locale, p_consent)
   returning id into v_id;
   return v_id;
 end;
 $$;
 
 -- Fixed-window counters for several rules in one round trip. p_rules is a JSON array of
--- {"key": text, "window_seconds": int, "limit": int}. Every rule is incremented; the result lists each
--- rule's count and whether it is over its limit, so the caller can pick the longest Retry-After.
+-- {"key": text, "window_seconds": int, "limit": int}, and its order matters: rules are counted one by one and the
+-- first one over its limit ends the call, so later rules are not touched. The caller puts the client's own rules
+-- before the ones all visitors share; a client that is already blocked can then never use up the shared quota.
+-- The result lists the rules that were counted, the blocking one last.
 create function portfolio.hit_rate_limits(p_token text, p_rules jsonb)
 returns table (key text, hits integer, limit_value integer, retry_after_seconds integer, blocked boolean)
 language plpgsql
@@ -213,6 +215,9 @@ begin
     retry_after_seconds := greatest(1, ceil(extract(epoch from (v_start + make_interval(secs => v_window) - now())))::integer);
     blocked := v_hits > v_limit;
     return next;
+    if v_hits > v_limit then
+      return;
+    end if;
   end loop;
 end;
 $$;
@@ -239,20 +244,20 @@ begin
 end;
 $$;
 
+-- Postgres lets PUBLIC execute every new function. A default-privileges revoke limited to this schema cannot take
+-- that away (it only undoes grants made per schema), and a global one would change the host project. So each
+-- function is revoked by name, and any function added to this schema later needs its own line here.
 revoke all on function portfolio.assert_token(text) from public, anon, authenticated;
-revoke all on function portfolio.log_chat(text, jsonb) from public, authenticated;
-revoke all on function portfolio.record_feedback(text, uuid, smallint) from public, authenticated;
-revoke all on function portfolio.submit_message(text, text, text, text, text, uuid, boolean) from public, authenticated;
-revoke all on function portfolio.hit_rate_limits(text, jsonb) from public, authenticated;
-revoke all on function portfolio.daily_maintenance(text) from public, authenticated;
+revoke all on function portfolio.log_chat(text, jsonb) from public, anon, authenticated;
+revoke all on function portfolio.record_feedback(text, uuid, smallint) from public, anon, authenticated;
+revoke all on function portfolio.submit_message(text, text, text, text, text, boolean) from public, anon, authenticated;
+revoke all on function portfolio.hit_rate_limits(text, jsonb) from public, anon, authenticated;
+revoke all on function portfolio.daily_maintenance(text) from public, anon, authenticated;
 
 grant execute on function portfolio.log_chat(text, jsonb) to anon;
 grant execute on function portfolio.record_feedback(text, uuid, smallint) to anon;
-grant execute on function portfolio.submit_message(text, text, text, text, text, uuid, boolean) to anon;
+grant execute on function portfolio.submit_message(text, text, text, text, text, boolean) to anon;
 grant execute on function portfolio.hit_rate_limits(text, jsonb) to anon;
 grant execute on function portfolio.daily_maintenance(text) to anon;
-
--- New functions created later in this schema must not become executable by anon by default.
-alter default privileges in schema portfolio revoke execute on functions from public;
 
 commit;

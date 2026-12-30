@@ -56,7 +56,9 @@ export type ChatCopy = {
   charsLeft: (left: number) => string;
   errors: {
     rateLimited: string;
+    dailyLimit: string;
     unavailable: string;
+    panel: string;
     network: string;
     invalid: string;
     generic: string;
@@ -95,7 +97,7 @@ export const chatCopy: Record<Lang, ChatCopy> = {
     hello: "Hi, I'm Yuzu!",
     greeting: "Hi, I'm Yuzu, Sechan's AI assistant. Ask me about his work, his stack, or how to start a project.",
     privacy:
-      "Yuzu is an AI and can be wrong. Questions are kept for 90 days with emails and phone numbers masked, to improve answers.",
+      "Yuzu is an AI and can be wrong. Questions you type are processed by Groq, an AI provider. Questions and answers are stored for 90 days, with emails and phone numbers masked, to improve answers.",
     placeholder: "Ask in English or Indonesian",
     inputLabel: "Your question",
     send: "Send",
@@ -118,6 +120,8 @@ export const chatCopy: Record<Lang, ChatCopy> = {
     charsLeft: (left) => `${left} characters left`,
     errors: {
       rateLimited: `You've asked a lot in a short time. Try again in a bit, or email Sechan at ${email}.`,
+      dailyLimit: `Yuzu has reached today's limit, which all visitors share. Leave Sechan a message here, or email him at ${email}.`,
+      panel: `Yuzu couldn't load. Try again, or email Sechan at ${email}.`,
       unavailable: `Yuzu can't answer right now. You can still leave a message or email Sechan at ${email}.`,
       network: "Couldn't reach Yuzu. Check your connection and try again.",
       invalid: "Please ask a question between 2 and 500 characters.",
@@ -154,7 +158,7 @@ export const chatCopy: Record<Lang, ChatCopy> = {
     hello: "Hai, aku Yuzu!",
     greeting: "Hai, aku Yuzu, asisten AI Sechan. Tanyakan soal karyanya, stack-nya, atau cara memulai proyek.",
     privacy:
-      "Yuzu adalah AI dan bisa keliru. Pertanyaan disimpan 90 hari dengan email dan nomor telepon disamarkan, untuk memperbaiki jawaban.",
+      "Yuzu adalah AI dan bisa keliru. Pertanyaan yang kamu ketik diproses oleh Groq, penyedia layanan AI. Pertanyaan dan jawaban disimpan 90 hari, dengan email dan nomor telepon disamarkan, untuk memperbaiki jawaban.",
     placeholder: "Tanya dalam bahasa Indonesia atau Inggris",
     inputLabel: "Pertanyaanmu",
     send: "Kirim",
@@ -177,6 +181,8 @@ export const chatCopy: Record<Lang, ChatCopy> = {
     charsLeft: (left) => `Sisa ${left} karakter`,
     errors: {
       rateLimited: `Kamu sudah bertanya banyak dalam waktu singkat. Coba lagi sebentar lagi, atau email Sechan di ${email}.`,
+      dailyLimit: `Yuzu sudah mencapai batas hari ini, yang dipakai bersama semua pengunjung. Tinggalkan pesan untuk Sechan di sini, atau email ke ${email}.`,
+      panel: `Yuzu gagal dimuat. Coba lagi, atau email Sechan di ${email}.`,
       unavailable: `Yuzu belum bisa menjawab sekarang. Kamu tetap bisa meninggalkan pesan atau email Sechan di ${email}.`,
       network: "Tidak bisa terhubung ke Yuzu. Cek koneksimu lalu coba lagi.",
       invalid: "Tulis pertanyaan antara 2 sampai 500 karakter.",

@@ -91,3 +91,49 @@ test("a JSON-mode validation failure moves to the next model", async () => {
   await complete(messages, { apiKey: "k", models, fetchImpl: impl });
   assert.equal(calls.length, 2);
 });
+
+test("a malformed 200 moves to the next model instead of failing the request (EC-011)", async () => {
+  for (const body of ["<html>gateway</html>", '{"choices":[', "null", "[]", '{"choices":[{"message":{"content":""}}]}']) {
+    const { impl, calls } = fakeFetch([new Response(body, { status: 200 }), ok('{"status":"answered"}')]);
+    const result = await complete(messages, { apiKey: "k", models, fetchImpl: impl });
+    assert.deepEqual(calls.map((call) => call.model), ["primary", "backup"], body);
+    assert.equal(result.content, '{"status":"answered"}');
+  }
+});
+
+// Headers arrive, then the body never finishes, the way a real response behaves when its signal aborts.
+function stalled(init?: RequestInit) {
+  const body = new ReadableStream({
+    start(controller) {
+      init?.signal?.addEventListener("abort", () => controller.error(init.signal?.reason));
+    },
+  });
+  return new Response(body, { status: 200 });
+}
+
+test("a timeout while the body is being read counts as a timeout and tries the next model", async () => {
+  const seen: string[] = [];
+  const impl = (async (_url: string | URL | Request, init?: RequestInit) => {
+    const { model } = JSON.parse(String(init?.body)) as { model: string };
+    seen.push(model);
+    return model === "primary" ? stalled(init) : ok("{}");
+  }) as typeof fetch;
+  const result = await complete(messages, { apiKey: "k", models, fetchImpl: impl, timeoutMs: 20 });
+  assert.equal(result.content, "{}");
+  assert.deepEqual(seen, ["primary", "backup"]);
+
+  const both = (async (_url: string | URL | Request, init?: RequestInit) => stalled(init)) as typeof fetch;
+  await assert.rejects(complete(messages, { apiKey: "k", models, fetchImpl: both, timeoutMs: 20 }), { code: "llm_timeout" });
+});
+
+test("a visitor who leaves while the body is being read ends the request; no other model is tried", async () => {
+  const visitor = new AbortController();
+  let calls = 0;
+  const impl = (async (_url: string | URL | Request, init?: RequestInit) => {
+    calls += 1;
+    setTimeout(() => visitor.abort(), 5);
+    return stalled(init);
+  }) as typeof fetch;
+  await assert.rejects(complete(messages, { apiKey: "k", models, fetchImpl: impl, signal: visitor.signal }), { name: "AbortError" });
+  assert.equal(calls, 1);
+});

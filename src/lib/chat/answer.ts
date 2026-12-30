@@ -1,10 +1,11 @@
 import type { Lang } from "../../content/faq.ts";
 import { replyTemplates } from "../../content/chat-copy.ts";
-import { search, withSiblings, type SearchIndex } from "./bm25.ts";
+import type { SearchIndex } from "./bm25.ts";
 import type { ChatDoc } from "./corpus.ts";
 import { checkAnswer, checkInput } from "./guard.ts";
 import type { LlmResult } from "./groq.ts";
 import { buildMessages, parseModelAnswer, systemRules, type ChatMessage, type HistoryItem } from "./prompt.ts";
+import { retrieve } from "./retrieve.ts";
 import { detectLanguage, tokenize } from "./text.ts";
 
 export type AnswerStatus = "answered" | "not_found" | "off_topic" | "refused" | "private" | "small_talk" | "fallback";
@@ -86,21 +87,19 @@ export async function answerQuestion(
     return { ...base, status: "private", answer: privateReply(replyLanguage, deps.allowedEmails[0] ?? ""), sources: [], offerMessage: true };
   }
 
-  const result = search(deps.index, input.question);
-  const topScore = result.hits[0]?.score ?? null;
-  if (!result.passed) {
+  const { hits, topScore, passed } = retrieve(deps.index, input.question, input.history);
+  if (!passed) {
     return {
       ...base,
       status: "not_found",
       answer: templates.notFound,
       sources: [],
       offerMessage: true,
-      retrievedIds: result.hits.map((hit) => hit.doc.id),
+      retrievedIds: hits.map((hit) => hit.doc.id),
       topScore,
     };
   }
 
-  const hits = withSiblings(deps.index, result.hits);
   const docs = hits.map((hit) => hit.doc);
   const retrievedIds = docs.map((doc) => doc.id);
   if (!(await deps.reserveModelCall())) throw new BudgetExhausted();

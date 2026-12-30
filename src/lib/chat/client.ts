@@ -20,6 +20,18 @@ export type Entry =
 
 export type ChatState = { entries: Entry[]; asked: string[] };
 
+// randomUUID exists only on https and localhost. A phone testing over http on the local network still has
+// getRandomValues, and the server rejects a conversation id that is not a real UUID.
+export function newId(source: { getRandomValues: (bytes: Uint8Array<ArrayBuffer>) => unknown; randomUUID?: () => string } = crypto): string {
+  if (source.randomUUID) return source.randomUUID();
+  const bytes = new Uint8Array(16);
+  source.getRandomValues(bytes);
+  bytes[6] = (bytes[6] & 0x0f) | 0x40;
+  bytes[8] = (bytes[8] & 0x3f) | 0x80;
+  const hex = Array.from(bytes, (byte) => byte.toString(16).padStart(2, "0")).join("");
+  return [hex.slice(0, 8), hex.slice(8, 12), hex.slice(12, 16), hex.slice(16, 20), hex.slice(20)].join("-");
+}
+
 export const STORAGE_KEY = "yuzu:v1";
 const MAX_ENTRIES = 40;
 

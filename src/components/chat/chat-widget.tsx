@@ -1,21 +1,22 @@
 "use client";
 
-import dynamic from "next/dynamic";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { lazy, Suspense, useCallback, useEffect, useRef, useState } from "react";
 
 import { chatCopy } from "@/content/chat-copy";
 import { isShown } from "@/lib/dom";
 import { whenIntroDone } from "@/lib/motion/intro-state";
 import { ChatLauncher } from "./chat-launcher";
+import { ChatPanelBoundary } from "./chat-panel-error";
 import { onOpenChat, type ChatRequest, type PanelRequest } from "./open-chat";
 import { useHtmlLang } from "./use-html-lang";
 
 // The panel's code loads on first open, so a page pays only for the launcher (NFR-010).
-const ChatPanel = dynamic(() => import("./chat-panel"), { ssr: false });
+const loadPanel = () => lazy(() => import("./chat-panel"));
 
 export function ChatWidget() {
   const lang = useHtmlLang();
   const [ready, setReady] = useState(false);
+  const [ChatPanel, setChatPanel] = useState(loadPanel);
   const [open, setOpen] = useState(false);
   // Null until the first open: it also decides whether the panel is mounted at all.
   const [request, setRequest] = useState<PanelRequest | null>(null);
@@ -54,7 +55,13 @@ export function ChatWidget() {
   return (
     <>
       <ChatLauncher ref={launcher} copy={chatCopy[lang]} open={open} controls={request ? "yuzu-panel" : undefined} onOpen={() => show({})} />
-      {request ? <ChatPanel open={open} lang={lang} request={request} onClose={close} /> : null}
+      {request ? (
+        <ChatPanelBoundary open={open} copy={chatCopy[lang]} onClose={close} onRetry={() => setChatPanel(loadPanel)}>
+          <Suspense fallback={null}>
+            <ChatPanel open={open} lang={lang} request={request} onClose={close} />
+          </Suspense>
+        </ChatPanelBoundary>
+      ) : null}
     </>
   );
 }

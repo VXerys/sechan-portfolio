@@ -15,6 +15,8 @@ export function clientIp(headers: Headers): string {
   return headers.get("x-real-ip")?.trim() || "unknown";
 }
 
+// Rules run in order and stop at the first one that blocks, so a client's own limits always come before a limit all
+// visitors share. Otherwise one flooding client would spend the shared quota with requests that were refused anyway.
 export const RULES = {
   chat(client: string): LimitRule[] {
     return [
@@ -50,13 +52,15 @@ export function createMemoryLimiter(now: () => number = Date.now, maxKeys = 5_00
       for (const rule of rules) {
         const windowMs = rule.windowSeconds * 1000;
         const list = (hits.get(rule.key) ?? []).filter((stamp) => stamp > t - windowMs);
-        list.push(t);
+        const blocked = list.length >= rule.limit;
+        // A refused request is not counted, so asking again early does not push the wait further out.
+        if (!blocked) list.push(t);
         hits.delete(rule.key);
         hits.set(rule.key, list);
-        if (list.length > rule.limit) {
-          // The visitor may ask again once enough stamps expire to leave room for one more under the limit.
+        if (blocked) {
           const freesAt = list[list.length - rule.limit] + windowMs;
-          retryAfter = Math.max(retryAfter, Math.max(1, Math.ceil((freesAt - t) / 1000)));
+          retryAfter = Math.max(1, Math.ceil((freesAt - t) / 1000));
+          break;
         }
       }
       // Oldest-touched keys go first, so a flood of new addresses cannot grow memory without bound.

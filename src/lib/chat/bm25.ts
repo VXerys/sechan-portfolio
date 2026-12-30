@@ -74,6 +74,19 @@ export function queryTerms(question: string): string[] {
   return terms;
 }
 
+// How much of the question's weight the documents contain between them, from 0 to 1.
+export function coverageOf(index: SearchIndex, terms: string[], docs: ChatDoc[]): number {
+  const covering = docs.map((doc) => index.tf[index.docs.indexOf(doc)]);
+  let total = 0;
+  let matched = 0;
+  for (const term of terms) {
+    const weight = idf(index, term);
+    total += weight;
+    if (covering.some((counts) => counts.has(term))) matched += weight;
+  }
+  return total > 0 ? matched / total : 0;
+}
+
 // Gate: the best document must score well, and the best two together must contain most of the question's
 // weight. Terms no document has carry the highest IDF, so "weather in Jakarta" fails on coverage.
 export function search(index: SearchIndex, question: string, k = TOP_K): SearchResult {
@@ -86,18 +99,7 @@ export function search(index: SearchIndex, question: string, k = TOP_K): SearchR
   });
   scored.sort((a, b) => b.score - a.score || a.doc.id.localeCompare(b.doc.id));
   const top = scored[0];
-  let coverage = 0;
-  if (top) {
-    const covering = scored.slice(0, COVERAGE_DOCS).map((hit) => index.tf[index.docs.indexOf(hit.doc)]);
-    let total = 0;
-    let matched = 0;
-    for (const term of terms) {
-      const weight = idf(index, term);
-      total += weight;
-      if (covering.some((counts) => counts.has(term))) matched += weight;
-    }
-    coverage = total > 0 ? matched / total : 0;
-  }
+  const coverage = top ? coverageOf(index, terms, scored.slice(0, COVERAGE_DOCS).map((hit) => hit.doc)) : 0;
   const passed = Boolean(top) && top.score >= GATE.minScore && coverage >= GATE.minCoverage;
   return { terms, hits: scored.slice(0, k), coverage, passed };
 }

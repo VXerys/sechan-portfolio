@@ -1,7 +1,8 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 
-import { followUps, historyFor, langFromHtml, parseInline, parseMarkdown, restoreState, saveState, starterQuestions, type Entry } from "./client.ts";
+import { followUps, historyFor, langFromHtml, newId, parseInline, parseMarkdown, restoreState, saveState, starterQuestions, type Entry } from "./client.ts";
+import { parseChatRequest } from "./validate.ts";
 
 test("site language comes from <html lang>: anything starting with id is Indonesian (AC-111)", () => {
   assert.equal(langFromHtml("id"), "id");
@@ -65,4 +66,16 @@ test("the markdown subset renders text, bold, lists and safe links only", () => 
     { type: "text", value: "." },
   ]);
   assert.deepEqual(parseInline("<img src=x onerror=alert(1)>"), [{ type: "text", value: "<img src=x onerror=alert(1)>" }]);
+});
+
+test("newId builds a UUID the server accepts when crypto.randomUUID is missing (http on the local network)", () => {
+  const insecure = { getRandomValues: (bytes: Uint8Array<ArrayBuffer>) => crypto.getRandomValues(bytes) };
+  const seen = new Set<string>();
+  for (let i = 0; i < 200; i += 1) {
+    const id = newId(insecure);
+    assert.match(id, /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/);
+    assert.equal(parseChatRequest({ question: "Hello there", conversationId: id }).ok, true, id);
+    seen.add(id);
+  }
+  assert.equal(seen.size, 200);
 });

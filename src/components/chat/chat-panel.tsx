@@ -6,8 +6,7 @@ import { useCallback, useEffect, useEffectEvent, useId, useReducer, useRef, useS
 
 import { Close } from "@/components/art/icons";
 import { Sprite } from "@/components/art/sprite";
-import { setScrollLocked } from "@/components/motion/smooth-scroll";
-import { goToSection } from "@/components/motion/smooth-scroll";
+import { goToSection, setScrollLocked } from "@/components/motion/smooth-scroll";
 import { art } from "@/content/art";
 import { CHAT_LIMITS, chatCopy, sectionLabels } from "@/content/chat-copy";
 import { faq, type Lang } from "@/content/faq";
@@ -15,6 +14,7 @@ import {
   followUps,
   historyFor,
   isSource,
+  newId,
   restoreState,
   saveState,
   starterQuestions,
@@ -28,6 +28,7 @@ import { ArrowRightIcon, CopyIcon, NewChatIcon, StopIcon, ThumbIcon } from "./ch
 import { ChatMarkdown } from "./chat-markdown";
 import { ChatMessageForm } from "./chat-message-form";
 import type { PanelRequest } from "./open-chat";
+import { usePhone } from "./use-phone";
 
 type Action =
   | { type: "user"; entry: Entry }
@@ -58,7 +59,6 @@ function reducer(state: ChatState, action: Action): ChatState {
 const MESSAGE_FAQS = new Set(["start-project", "cost", "freelance", "start-date"]);
 
 const CID_KEY = "yuzu:cid";
-const MOBILE = "(max-width: 767px)";
 
 function readSession(key: string): string | null {
   try {
@@ -76,8 +76,10 @@ function writeSession(key: string, value: string): void {
   }
 }
 
-function newId(): string {
-  return typeof crypto !== "undefined" && "randomUUID" in crypto ? crypto.randomUUID() : `${Date.now()}-${Math.random().toString(16).slice(2)}`;
+// A tab can still hold an id from before ids were always UUIDs; the server would refuse every question sent with it.
+function storedConversationId(): string {
+  const stored = readSession(CID_KEY);
+  return stored && /^[0-9a-f-]{36}$/i.test(stored) ? stored : newId();
 }
 
 type Pending = { controller: AbortController; question: string };
@@ -91,7 +93,7 @@ export default function ChatPanel({ open, lang, request, onClose }: Props) {
   const copy = chatCopy[lang];
   const titleId = useId();
   const [state, dispatch] = useReducer(reducer, null, () => restoreState(readSession(STORAGE_KEY)));
-  const [conversationId, setConversationId] = useState(() => readSession(CID_KEY) ?? newId());
+  const [conversationId, setConversationId] = useState(storedConversationId);
   const [view, setView] = useState<"chat" | "message">("chat");
   const [input, setInput] = useState("");
   const [pending, setPending] = useState<Pending | null>(null);
@@ -99,9 +101,11 @@ export default function ChatPanel({ open, lang, request, onClose }: Props) {
   const [copied, setCopied] = useState<string | null>(null);
   const [inset, setInset] = useState(0);
   const panel = useRef<HTMLDivElement>(null);
+  const scrim = useRef<HTMLDivElement>(null);
   const log = useRef<HTMLDivElement>(null);
   const field = useRef<HTMLTextAreaElement>(null);
   const composing = useRef(false);
+  const phone = usePhone();
 
   useEffect(() => writeSession(STORAGE_KEY, saveState(state)), [state]);
   useEffect(() => writeSession(CID_KEY, conversationId), [conversationId]);
@@ -111,29 +115,32 @@ export default function ChatPanel({ open, lang, request, onClose }: Props) {
     if (!open) return;
     const id = window.setTimeout(() => {
       // On a phone, focusing the field would raise the keyboard over the answer the visitor just asked for.
-      const answering = view === "chat" && Boolean(request.faqId ?? request.question) && window.matchMedia(MOBILE).matches;
+      const answering = view === "chat" && Boolean(request.faqId ?? request.question) && phone;
       // Otherwise the first field of whichever form is showing: the question box, or the message form's name.
       const target = answering ? panel.current : panel.current?.querySelector<HTMLElement>('form textarea, form input:not([tabindex="-1"])');
       target?.focus({ preventScroll: true });
     }, 30);
     return () => window.clearTimeout(id);
-  }, [open, view, request]);
+  }, [open, view, request, phone]);
 
-  // On phones the sheet is modal: the page behind stops scrolling until it closes (AC-102).
+  // On phones the sheet is modal (AC-102): until it closes, the page behind does not scroll, and inert keeps focus,
+  // taps and a screen reader's cursor out of it. The scrim stays live because a tap on it closes the sheet.
   useEffect(() => {
-    if (!open || !window.matchMedia(MOBILE).matches) return;
+    if (!open || !phone) return;
+    const behind = [...document.body.children].filter((el) => el !== panel.current && el !== scrim.current && !el.hasAttribute("inert"));
+    behind.forEach((el) => el.setAttribute("inert", ""));
     setScrollLocked(true);
-    return () => setScrollLocked(false);
-  }, [open]);
+    return () => {
+      behind.forEach((el) => el.removeAttribute("inert"));
+      setScrollLocked(false);
+    };
+  }, [open, phone]);
 
   // The on-screen keyboard shrinks the visual viewport but not the layout one, so the sheet is lifted above it.
   useEffect(() => {
     const viewport = window.visualViewport;
     if (!open || !viewport) return;
-    const update = () => {
-      if (!window.matchMedia(MOBILE).matches) return setInset(0);
-      setInset(Math.max(0, window.innerHeight - viewport.height - viewport.offsetTop));
-    };
+    const update = () => setInset(phone ? Math.max(0, window.innerHeight - viewport.height - viewport.offsetTop) : 0);
     update();
     viewport.addEventListener("resize", update);
     viewport.addEventListener("scroll", update);
@@ -141,7 +148,7 @@ export default function ChatPanel({ open, lang, request, onClose }: Props) {
       viewport.removeEventListener("resize", update);
       viewport.removeEventListener("scroll", update);
     };
-  }, [open]);
+  }, [open, phone]);
 
   // The latest question goes to the top of the log, so its answer is read from the first line, not the last.
   useEffect(() => {
@@ -170,7 +177,7 @@ export default function ChatPanel({ open, lang, request, onClose }: Props) {
       return;
     }
     // Focus stays inside the sheet on phones, where it covers the page.
-    if (event.key === "Tab" && window.matchMedia(MOBILE).matches && panel.current) {
+    if (event.key === "Tab" && phone && panel.current) {
       const focusable = panel.current.querySelectorAll<HTMLElement>('a[href], button:not([disabled]), textarea, input:not([tabindex="-1"])');
       if (focusable.length === 0) return;
       const first = focusable[0];
@@ -187,7 +194,7 @@ export default function ChatPanel({ open, lang, request, onClose }: Props) {
 
   // A source on this page scrolls into view; anything else is a client navigation, so the conversation stays open.
   const onSource = (event: MouseEvent<HTMLAnchorElement>, href: string) => {
-    if (window.matchMedia(MOBILE).matches) onClose();
+    if (phone) onClose();
     if (!href.startsWith("/#") || !findShown(href.slice(1))) return;
     event.preventDefault();
     // A frame later the sheet has closed and released the scroll lock.
@@ -198,7 +205,7 @@ export default function ChatPanel({ open, lang, request, onClose }: Props) {
   // panel, and Escape and Tab with it. On a phone the panel takes it, so the keyboard stays down.
   const keepFocus = () => {
     if (document.activeElement === field.current) return;
-    (window.matchMedia(MOBILE).matches ? panel : field).current?.focus({ preventScroll: true });
+    (phone ? panel : field).current?.focus({ preventScroll: true });
   };
 
   const answerFaq = (id: string) => {
@@ -266,8 +273,10 @@ export default function ChatPanel({ open, lang, request, onClose }: Props) {
           },
         });
       } else {
-        const code = (body?.error as { code?: string } | undefined)?.code;
-        if (code === "rate_limited") error(copy.errors.rateLimited, null);
+        const failure = body?.error as { code?: string; details?: { scope?: string } } | undefined;
+        const code = failure?.code;
+        // "daily" is the budget all visitors share: this visitor did nothing to slow down for.
+        if (code === "rate_limited") error(failure?.details?.scope === "daily" ? copy.errors.dailyLimit : copy.errors.rateLimited, null);
         else if (code === "unavailable") error(copy.errors.unavailable, question);
         else if (code === "invalid_request") error(copy.errors.invalid, null);
         else error(copy.errors.generic, question);
@@ -345,11 +354,12 @@ export default function ChatPanel({ open, lang, request, onClose }: Props) {
 
   return (
     <>
-      {open ? <div className="chat-scrim" onClick={close} aria-hidden="true" /> : null}
+      {open ? <div ref={scrim} className="chat-scrim" onClick={close} aria-hidden="true" /> : null}
       <div
         ref={panel}
         id="yuzu-panel"
         role="dialog"
+        aria-modal={phone || undefined}
         aria-labelledby={titleId}
         tabIndex={-1}
         hidden={!open}
@@ -373,13 +383,13 @@ export default function ChatPanel({ open, lang, request, onClose }: Props) {
               </h2>
               <p className="mt-0.5 text-[0.8125rem] leading-tight text-chat-muted">{writing ? copy.form.subtitle : copy.subtitle}</p>
             </div>
-            <button type="button" onClick={close} aria-label={copy.close} title={copy.close} className="chat-icon-button size-11 bg-sand text-chat-ink hover:bg-oat">
+            <button type="button" onClick={close} aria-label={copy.close} title={copy.close} className="chat-icon-button size-11 bg-sand text-chat-ink [--tilt:90deg] hover:bg-oat">
               <Close />
             </button>
           </header>
 
           {writing ? (
-            <ChatMessageForm copy={copy} lang={lang} conversationId={conversationId} onBack={() => setView("chat")} />
+            <ChatMessageForm copy={copy} lang={lang} onBack={() => setView("chat")} />
           ) : (
             <>
               <div ref={log} className="chat-log">
@@ -415,15 +425,15 @@ export default function ChatPanel({ open, lang, request, onClose }: Props) {
                             ) : null}
                             {entry.kind === "answer" ? (
                               <div className="ml-auto flex items-center">
-                                <button type="button" onClick={() => void copyText(entry)} aria-label={copy.copy} title={copy.copy} className="chat-icon-button size-9">
+                                <button type="button" onClick={() => void copyText(entry)} aria-label={copy.copy} title={copy.copy} className="chat-icon-button size-9 [--tilt:-8deg]">
                                   <CopyIcon className="size-[1.125rem]" />
                                 </button>
                                 {entry.logId ? (
                                   <>
-                                    <button type="button" onClick={() => void rate(entry, 1)} aria-label={copy.helpful} title={copy.helpful} aria-pressed={entry.rating === 1} aria-disabled={entry.rating !== null} className="chat-icon-button size-9">
+                                    <button type="button" onClick={() => void rate(entry, 1)} aria-label={copy.helpful} title={copy.helpful} aria-pressed={entry.rating === 1} aria-disabled={entry.rating !== null} className="chat-icon-button size-9 [--tilt:-14deg]">
                                       <ThumbIcon className="size-[1.125rem]" />
                                     </button>
-                                    <button type="button" onClick={() => void rate(entry, -1)} aria-label={copy.notHelpful} title={copy.notHelpful} aria-pressed={entry.rating === -1} aria-disabled={entry.rating !== null} className="chat-icon-button size-9">
+                                    <button type="button" onClick={() => void rate(entry, -1)} aria-label={copy.notHelpful} title={copy.notHelpful} aria-pressed={entry.rating === -1} aria-disabled={entry.rating !== null} className="chat-icon-button size-9 [--tilt:-14deg]">
                                       <ThumbIcon down className="size-[1.125rem]" />
                                     </button>
                                   </>
@@ -477,7 +487,7 @@ export default function ChatPanel({ open, lang, request, onClose }: Props) {
                   {copy.leaveMessage}
                 </button>
                 {state.entries.length > 0 ? (
-                  <button type="button" onClick={reset} aria-label={copy.newChat} title={copy.newChat} className="chat-icon-button size-11 bg-sand text-chat-ink hover:bg-oat">
+                  <button type="button" onClick={reset} aria-label={copy.newChat} title={copy.newChat} className="chat-icon-button size-11 bg-sand text-chat-ink [--tilt:180deg] hover:bg-oat">
                     <NewChatIcon className="size-5" />
                   </button>
                 ) : null}

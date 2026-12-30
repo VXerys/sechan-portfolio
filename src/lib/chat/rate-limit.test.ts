@@ -19,6 +19,31 @@ test("the memory limiter blocks the 7th question in a minute and frees it after 
   assert.equal((await other.hit(RULES.chat("client-b"))).blocked, false);
 });
 
+test("a client that is already blocked cannot use up the quota everybody shares", async () => {
+  const limiter = createMemoryLimiter(() => 1_000_000);
+  for (let i = 0; i < 60; i += 1) await limiter.hit(RULES.message("flooder"));
+  assert.equal((await limiter.hit(RULES.message("flooder"))).blocked, true);
+  assert.equal((await limiter.hit(RULES.message("someone-else"))).blocked, false);
+  // 3 from the flooder plus 1 from the other visitor: 46 of the 50 shared sends are left.
+  for (let i = 0; i < 46; i += 1) assert.equal((await limiter.hit(RULES.message(`visitor-${i}`))).blocked, false, `visitor ${i}`);
+  assert.equal((await limiter.hit(RULES.message("one-too-many"))).blocked, true);
+});
+
+test("asking again while blocked does not push the wait further out", async () => {
+  let now = 1_000_000;
+  const limiter = createMemoryLimiter(() => now);
+  for (let i = 0; i < 6; i += 1) await limiter.hit(RULES.chat("impatient"));
+  now += 30_000;
+  for (let i = 0; i < 10; i += 1) assert.deepEqual(await limiter.hit(RULES.chat("impatient")), { blocked: true, retryAfter: 30 });
+  now += 30_001;
+  assert.equal((await limiter.hit(RULES.chat("impatient"))).blocked, false);
+});
+
+test("rules shared by all visitors come after the client's own", () => {
+  const order = RULES.message("k").map((rule) => rule.key.endsWith(":global"));
+  assert.deepEqual(order, [false, false, true]);
+});
+
 test("clients are counted apart and keys never contain the raw IP", async () => {
   const key = clientKey("203.0.113.9", "secret");
   assert.match(key, /^[0-9a-f]{32}$/);

@@ -66,6 +66,7 @@ canon("report", "laporan report reports reporting");
 canon("stock", "stok gudang stock stocks inventory inventori");
 canon("sales", "penjualan jualan sales selling");
 canon("production", "produksi production");
+canon("outcome", "outcome outcomes result results hasil");
 canon("experience", "pengalaman experience experiences");
 canon("work", "kerja bekerja kerjaan pekerjaan work works worked working");
 canon("internship", "magang intern interns internship internships");

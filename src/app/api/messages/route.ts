@@ -29,8 +29,8 @@ export async function POST(request: Request): Promise<Response> {
   if (!server.store) return errorResponse(503, "unavailable", "Messages can't be stored right now.");
 
   try {
-    const { name, email, message, locale, conversationId } = parsed.value;
-    await server.store.submitMessage({ name, email, message, locale, conversationId });
+    const { name, email, message, locale } = parsed.value;
+    await server.store.submitMessage({ name, email, message, locale });
     logEvent({ route: "messages", status: 201 });
     return jsonResponse(201, { ok: true });
   } catch (error) {

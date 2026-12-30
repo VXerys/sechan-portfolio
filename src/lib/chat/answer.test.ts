@@ -51,6 +51,17 @@ test("a project question sends both project documents and returns a sourced sale
   assert.doesNotMatch(user, /cn-test-canary/);
 });
 
+test("a follow-up sends the earlier project's documents to the model (AC-106)", async () => {
+  const { value, seen } = deps(() => clinicAnswer);
+  const history = [
+    { role: "user" as const, content: "Tell me about the clinic system" },
+    { role: "assistant" as const, content: "Sechan built it for Klinik Cikidang Medika." },
+  ];
+  const out = await answerQuestion({ question: "Tell me more", history, locale: "en" }, value);
+  assert.equal(out.status, "answered");
+  assert.match(seen[0].at(-1)?.content ?? "", /project:clinic-information-system:build/);
+});
+
 test("a question that fails the gate never calls the model and offers a message (AC-107)", async () => {
   const { value, seen } = deps(() => clinicAnswer);
   const out = await answerQuestion({ question: "What's the weather in Jakarta today?", history: [], locale: "en" }, value);

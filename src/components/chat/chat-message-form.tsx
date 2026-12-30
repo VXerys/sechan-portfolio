@@ -15,12 +15,10 @@ const EMAIL = /^[^\s@]+@[^\s@.]+(?:\.[^\s@.]+)*\.[^\s@.]{2,}$/;
 export function ChatMessageForm({
   copy,
   lang,
-  conversationId,
   onBack,
 }: {
   copy: ChatCopy;
   lang: Lang;
-  conversationId: string;
   onBack: () => void;
 }) {
   const id = useId();
@@ -81,7 +79,6 @@ export function ChatMessageForm({
           website: honeypot.current?.value ?? "",
           elapsedMs: Date.now() - openedAt,
           locale: lang,
-          conversationId,
         }),
       });
       if (response.ok) {
@@ -116,7 +113,7 @@ export function ChatMessageForm({
           {copy.form.successTitle}
         </h3>
         <p className="text-chat-muted">{copy.form.successBody}</p>
-        <button type="button" onClick={onBack} className="pill mt-2 bg-sand">
+        <button type="button" onClick={onBack} className="chat-button pill mt-2 bg-sand">
           {copy.form.back}
         </button>
       </div>
@@ -198,13 +195,13 @@ export function ChatMessageForm({
 
       <div className="flex flex-wrap items-center gap-2">
         {/* aria-disabled, not disabled: a disabled button drops focus out of the panel, and Escape with it. */}
-        <button type="submit" aria-disabled={status === "sending"} className="talk flex-1 justify-between aria-disabled:opacity-60">
+        <button type="submit" aria-disabled={status === "sending"} className="chat-button talk flex-1 justify-between aria-disabled:opacity-60">
           {status === "sending" ? copy.form.sending : copy.form.submit}
           <span className="arrow">
             <ArrowRightIcon className="size-[1.125rem]" />
           </span>
         </button>
-        <button type="button" onClick={onBack} className="pill min-h-[3.25rem] bg-sand hover:bg-oat">
+        <button type="button" onClick={onBack} className="chat-button pill min-h-[3.25rem] bg-sand hover:bg-oat">
           {copy.form.back}
         </button>
       </div>

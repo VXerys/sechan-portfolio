@@ -41,7 +41,7 @@ export type ChatLogEntry = {
 export type Store = {
   logChat: (entry: ChatLogEntry) => Promise<void>;
   recordFeedback: (logId: string, rating: 1 | -1) => Promise<boolean>;
-  submitMessage: (message: { name: string; email: string; message: string; locale: "en" | "id"; conversationId: string | null }) => Promise<string>;
+  submitMessage: (message: { name: string; email: string; message: string; locale: "en" | "id" }) => Promise<string>;
   hitRateLimits: (rules: LimitRule[]) => Promise<{ key: string; hits: number; blocked: boolean; retry_after_seconds: number }[]>;
   dailyMaintenance: () => Promise<Record<string, number>>;
 };
@@ -98,7 +98,6 @@ export function createStore(config: StoreConfig): Store {
         p_email: message.email,
         p_message: message.message,
         p_locale: message.locale,
-        p_conversation_id: message.conversationId,
         p_consent: true,
       });
     },

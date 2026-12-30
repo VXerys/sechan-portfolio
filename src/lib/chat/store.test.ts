@@ -1,5 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 
 import { readEnv } from "./env.ts";
 import { errorResponse, isCrossSite, readJson } from "./http.ts";
@@ -16,7 +17,7 @@ test("the store calls portfolio RPCs with the publishable key and token, never a
       return new Response(JSON.stringify("8b1f1d3e-2a4c-4f6e-9a7b-1c2d3e4f5a6b"), { status: 200 });
     }) as typeof fetch,
   });
-  const id = await store.submitMessage({ name: "Budi", email: "b@x.co", message: "Hello there, Sechan", locale: "en", conversationId: null });
+  const id = await store.submitMessage({ name: "Budi", email: "b@x.co", message: "Hello there, Sechan", locale: "en" });
   assert.equal(id, "8b1f1d3e-2a4c-4f6e-9a7b-1c2d3e4f5a6b");
   assert.equal(calls[0].url, "https://abc.supabase.co/rest/v1/rpc/submit_message");
   const headers = calls[0].init.headers as Record<string, string>;
@@ -26,6 +27,49 @@ test("the store calls portfolio RPCs with the publishable key and token, never a
   const body = JSON.parse(String(calls[0].init.body));
   assert.equal(body.p_token, "t".repeat(40));
   assert.equal(body.p_consent, true);
+});
+
+const migration = readFileSync(new URL("../../../supabase/migrations/20261215000000_portfolio_chatbot.sql", import.meta.url), "utf8");
+const sqlFunctions = [...migration.matchAll(/create function portfolio\.(\w+)\(([^)]*)\)/g)].map(([, name, args]) => ({
+  name,
+  params: args.split(",").map((arg) => arg.trim().split(/\s+/)[0]),
+  types: args.split(",").map((arg) => arg.trim().split(/\s+/).slice(1).join(" ")).join(", "),
+}));
+
+test("every store call sends exactly the parameters its SQL function declares", async () => {
+  const sent = new Map<string, string[]>();
+  const store = createStore({
+    url: "https://abc.supabase.co",
+    publishableKey: "k",
+    token: "t".repeat(40),
+    fetchImpl: (async (url: string | URL | Request, init?: RequestInit) => {
+      sent.set(String(url).split("/").at(-1) ?? "", Object.keys(JSON.parse(String(init?.body))));
+      return new Response("null", { status: 200 });
+    }) as typeof fetch,
+  });
+  await store.logChat({} as never);
+  await store.recordFeedback("id", 1);
+  await store.submitMessage({ name: "Budi", email: "b@x.co", message: "Hello there, Sechan", locale: "en" });
+  await store.hitRateLimits([]);
+  await store.dailyMaintenance();
+  const callable = sqlFunctions.filter((fn) => fn.name !== "assert_token");
+  assert.equal(sent.size, callable.length);
+  for (const fn of callable) assert.deepEqual(sent.get(fn.name)?.toSorted(), fn.params.toSorted(), fn.name);
+});
+
+test("the migration revokes every function by name and grants only the token-checked ones to anon (BR-036)", () => {
+  assert.equal(sqlFunctions.length, 6);
+  for (const fn of sqlFunctions) {
+    assert.ok(migration.includes(`revoke all on function portfolio.${fn.name}(${fn.types}) from public, anon, authenticated;`), `revoke ${fn.name}(${fn.types})`);
+    const granted = migration.includes(`grant execute on function portfolio.${fn.name}(${fn.types}) to anon;`);
+    assert.equal(granted, fn.name !== "assert_token", `grant ${fn.name}`);
+  }
+});
+
+test("a stored message holds no link to the visitor's chat (BR-034)", () => {
+  const table = /create table portfolio\.messages \(([\s\S]*?)\n\);/.exec(migration)?.[1] ?? "";
+  assert.match(table, /email text not null/);
+  assert.doesNotMatch(table, /conversation/);
 });
 
 test("store errors keep only the PostgREST code, never row details", async () => {

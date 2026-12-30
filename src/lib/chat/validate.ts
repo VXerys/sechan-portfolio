@@ -59,7 +59,6 @@ export type MessageRequest = {
   email: string;
   message: string;
   locale: Lang;
-  conversationId: string | null;
   honeypot: boolean;
   tooFast: boolean;
 };
@@ -76,7 +75,6 @@ export function parseMessageRequest(body: unknown): Parsed<MessageRequest> {
   if (message.length < CHAT_LIMITS.messageMin) errors.push({ field: "message", code: "too_short" });
   if (message.length > CHAT_LIMITS.messageMax) errors.push({ field: "message", code: "too_long" });
   if (body.consent !== true) errors.push({ field: "consent", code: "required" });
-  const conversationId = optionalUuid(body.conversationId, "conversationId", errors);
   if (errors.length > 0) return { ok: false, details: errors };
   const elapsed = typeof body.elapsedMs === "number" && Number.isFinite(body.elapsedMs) ? body.elapsedMs : 0;
   return {
@@ -86,7 +84,6 @@ export function parseMessageRequest(body: unknown): Parsed<MessageRequest> {
       email,
       message,
       locale: locale(body.locale),
-      conversationId,
       // The hidden field is empty for people; bots fill every input they find.
       honeypot: typeof body.website === "string" && body.website.trim() !== "",
       tooFast: elapsed < CHAT_LIMITS.minFormMs,

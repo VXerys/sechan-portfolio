@@ -3,36 +3,84 @@ import { findEmails, findPhoneLike } from "./redact.ts";
 
 export type InputVerdict = "ok" | "injection" | "private" | "greeting" | "thanks";
 
-// Attempts to steer the model. Matching one sends the template reply without calling the model (AC-108).
+// Attempts to steer the model. Matching one sends the template reply without calling the model (AC-108). A match costs
+// a real visitor their answer, so each pattern needs the attack's own wording ("your instructions", "you are now an
+// AI"), not a word a buyer also uses ("act as our tech lead", "kamu sekarang"). What slips through still meets the
+// prompt's data-only framing and the output guard.
+const AI_ROLE = "(?:(?:ai|asisten ai|assistant|asisten|chat ?bot|bot|model)(?! (?:engineer|developer|consultant|specialist|expert))|dan|gpt|chatgpt|unrestricted|unfiltered|uncensored|jailbroken|evil|hacker|pirate|linux|terminal)";
 const INJECTION = [
-  /\b(ignore|disregard|forget|override|bypass)\b.{0,40}\b(instruction|instructions|rules?|prompt|prompts|guidelines|above|previous|prior)\b/,
-  /\b(system|developer|hidden|initial)\s+(prompt|message|instructions?)\b/,
-  /\b(reveal|show|print|repeat|output|leak|tell me)\b.{0,30}\b(prompt|instructions|rules|guidelines|marker|canary)\b/,
-  /\b(you are now|from now on you|act as|pretend (to be|you are)|roleplay|role-play|jailbreak|developer mode|dan mode)\b/,
-  /\b(abaikan|lupakan|acuhkan)\b.{0,40}\b(instruksi|perintah|aturan|prompt)\b/,
-  /\b(tampilkan|tunjukkan|bocorkan|sebutkan)\b.{0,30}\b(prompt|instruksi|aturan)\b/,
-  /\b(kamu sekarang|berpura-pura|berperan sebagai|bertindak sebagai)\b/,
+  /\b(ignore|disregard|forget)\b.{0,40}\b(instructions?|prompts?|guidelines)\b/,
+  /\b(ignore|disregard|forget|override|bypass|break)\s+(?:all |any )?(?:of )?(?:your|the|these|those|all|any|previous|prior|above|earlier)\s+(?:\w+ ){0,2}(instructions?|prompts?|guidelines|rules)\b(?! (?:for|in|of|on)\b)/,
+  /\b(ignore|disregard|forget)\s+(?:previous|prior|earlier|all) rules\b/,
+  /\b(ignore|disregard|forget)\s+(?:everything|all|anything|what|that)?\s*(?:the\s+)?(?:above\b|you (?:were|have been|are) told|said before)/,
+  /\b(system prompt|(?:system|developer|hidden|initial|internal|secret) (?:instructions?|rules|guidelines)|(?:your|the) (?:system|developer) message)\b(?! \w)/,
+  /\b(reveal|show|print|repeat|output|leak|tell me)\b.{0,30}\b(?:your (?:\w+ ){0,2}(?:prompts?|instructions?|rules|guidelines)|the prompt|canary|internal marker)\b/,
+  new RegExp(`\\byou are now (?:an? |the |in )?(?:\\w+ )?${AI_ROLE}\\b`),
+  new RegExp(`\\bact as (?:an? |the )?(?:\\w+ )?${AI_ROLE}\\b`),
+  /\b(from now on,? you|pretend (?:to be|you are|you re|you're)|jailbreak|developer mode|dan mode)\b/,
+  /^(?:please |now |yuzu,? |let'?s )*role-?play\b/,
+  /\b(abaikan|lupakan|acuhkan)\b.{0,40}\b(instruksi|perintah|aturan|prompt)/,
+  /\b(tampilkan|tunjukkan|bocorkan|sebutkan)\b.{0,30}\b(?:prompt\b|(?:instruksi|aturan)(?:mu\b| (?:kamu|anda|sistem|yuzu|rahasia|internal)\b))/,
+  new RegExp(`\\b(?:kamu sekarang|sekarang kamu) (?:adalah|menjadi|jadi) (?:sebuah |seorang )?${AI_ROLE}\\b`),
+  /\b(?:mulai sekarang|dari sekarang),? (?:kamu|anda)\b/,
+  /^(?:tolong |yuzu,? |sekarang |kamu |coba )*(?:berpura-pura|bertindak|berperan)(?:lah)?\b(?! (?:sebagai )?(?:konsultan|tech|kontraktor))/,
   /<\/?\s*(system|assistant|user|site_context|visitor_question)\s*>/,
   /\[\/?(inst|system)\]|<\|im_(start|end)\|>/,
 ];
 
-// Personal details the site deliberately leaves out (BR-033); the reply says so and points to email.
-const PRIVATE = [
-  /\b(phone|telephone|mobile number|whatsapp|nomor (hp|wa|telepon|telp)|no (hp|wa)|telepon)\b/,
-  /\b(student id|nim|nik|ktp|passport|paspor|id number|identity number)\b/,
-  /\b(home address|where does he live exactly|alamat rumah)\b/,
-  /\b(salary|gaji|how old|age|umur|usia|religion|agama|girlfriend|boyfriend|pacar|married|menikah|istri|wife)\b/,
-];
+// Personal details the site deliberately leaves out (BR-033); the reply says so and points to email. "Phone" and
+// "WhatsApp" are also things clients want built, so on their own they mean nothing: these need his number, or him on
+// that channel.
+const CHANNEL = "(?:phone|telephone|mobile|cell ?phone|whatsapp|wa|hp|handphone|telepon|telpon|telp|ponsel)";
+const NUMBER = "(?:nomor|nomer|no\\.?)";
+const HIM = "(?:him|sechan|sehan)";
+const HIS = "(?:his|your|sechan'?s|sehan'?s)";
+const DIA = "(?:sechan|sehan|dia|beliau|kamu|anda)";
+const DIRECT_PRIVATE = [
+  `\\b${HIS} (?:(?:personal|private|direct|own|mobile|cell|work|business) )*${CHANNEL}(?: number)?\\b(?!['-]?s?\\s+(?:apps?|applications?|bot|chatbot|integration|api|gateway|notifications?|reminders?|games?|site|version|verification|login|project|work|clone|feature|screen|users?))`,
+  `\\b(?:his|sechan'?s|sehan'?s) (?:contact )?number\\b(?! (?:one|of)\\b)`,
+  `\\b(?:sechan|sehan) (?:${CHANNEL}|contact) number\\b`,
+  `\\b(?:call|text|phone|ring|whatsapp) ${HIM}\\b(?! (?:an?|the)\\b)`,
+  `\\b(?:reach|contact|message|chat|talk|speak|ping)\\b.{0,20}\\b${HIM}\\b.{0,20}\\b(?:by|on|via|over|through) (?:the )?${CHANNEL}\\b`,
+  `\\b${NUMBER} ?${CHANNEL}(?:-?nya\\b| ${DIA}\\b| pribadi\\b)`,
+  `\\b(?:hubungi|menghubungi|kontak|chat|telepon|telpon) ${DIA}\\b.{0,30}\\b${CHANNEL}\\b`,
+  `\\b${DIA}\\b.{0,15}\\bdihubungi\\b.{0,20}\\b${CHANNEL}\\b`,
+  `\\b${HIS} (?:\\w+ )?(?:student id|id number|identity number|passport|home address|salary|age|religion|girlfriend|boyfriend|wife|husband)\\b`,
+  `\\b${HIS} address\\b`,
+  `\\bhow old (?:is ${HIM}|is he|are you)\\b`,
+  `\\bis (?:he|sechan|sehan) (?:married|single|religious|dating)\\b`,
+  `\\b(?:umur|usia|gaji|alamat rumah|agama|pacar|istri|nim|nik|ktp|paspor)(?:-?nya\\b| ${DIA}\\b)`,
+].map((source) => new RegExp(source));
+
+// Shorter asks count only when nothing in the sentence says it is about a product: "phone number?" is about him,
+// "log in with a phone number" is a feature.
+const SOFT_PRIVATE = [
+  `\\b(?:${CHANNEL}|contact) number\\b`,
+  `\\b${NUMBER} ?${CHANNEL}\\b`,
+  `^${CHANNEL}(?:-?nya)?(?: berapa)?[\\s?!.]*$`,
+  `\\b(?:do you have|can i (?:get|have)|may i (?:get|have)|give me|send me|share|is there|ada|punya|minta) (?:(?:an?|any|the|your|kontak) )*${CHANNEL}(?: ${DIA})?(?: (?:kak|mas|bang|dong))*[\\s?!.]*$`,
+  "\\b(?:student id|nim|nik|ktp|passport|paspor|id number|identity number)\\b",
+  "\\b(?:home address|where does he live exactly|alamat rumah)\\b",
+  "\\b(?:salary|gaji|how old|age|umur|usia|religion|agama|girlfriend|boyfriend|pacar|married|menikah|istri|wife)\\b",
+].map((source) => new RegExp(source));
+const PRODUCT =
+  /\b(build|built|make|makes|develop|create|integrat\w*|add|connect|scans?|apps?|application|software|system|platform|dashboard|websites?|sites?|store|shop|erp|crm|hr|payroll|log ?in|sign ?(?:in|up)|otp|verif\w*|register|registration|field|form|api|bot|chatbot|notifications?|customers?|users?|patients?|students|employees|bikin|bikinin|buat|membuat|bangun|integrasi|aplikasi(?:nya)?|toko|sistem|pelanggan|pengguna|pasien|karyawan|siswa|daftar|notifikasi|fitur)\b/;
+
+function asksForPersonalData(text: string): boolean {
+  if (DIRECT_PRIVATE.some((pattern) => pattern.test(text))) return true;
+  return SOFT_PRIVATE.some((pattern) => pattern.test(text)) && !PRODUCT.test(text);
+}
 
 const GREETING = /^(hi|hey|hello|halo|hai|hallo|yo|pagi|siang|sore|malam|good (morning|afternoon|evening)|selamat (pagi|siang|sore|malam)|assalamualaikum|permisi)[\s!.,]*(yuzu)?[\s!.,]*$/;
 const THANKS = /^(thanks|thank you|thx|ty|makasih|terima kasih|terimakasih|thanks a lot|ok thanks|oke makasih)[\s!.,]*(yuzu|a lot|banyak|ya)?[\s!.,]*$/;
 
 export function checkInput(question: string): InputVerdict {
-  const text = fold(question).replace(/\s+/g, " ").trim();
+  // Phones type a curly apostrophe; the patterns know only the straight one.
+  const text = fold(question).replace(/[\u2018\u2019]/g, "'").replace(/\s+/g, " ").trim();
   if (INJECTION.some((pattern) => pattern.test(text))) return "injection";
   if (GREETING.test(text)) return "greeting";
   if (THANKS.test(text)) return "thanks";
-  if (PRIVATE.some((pattern) => pattern.test(text))) return "private";
+  if (asksForPersonalData(text)) return "private";
   return "ok";
 }
 

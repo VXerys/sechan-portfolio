@@ -40,6 +40,12 @@ export type GroqOptions = {
   signal?: AbortSignal;
 };
 
+type Completion = {
+  model?: string;
+  choices?: { message?: { content?: unknown } }[];
+  usage?: { prompt_tokens?: number; completion_tokens?: number };
+};
+
 function num(value: string | null): number | null {
   if (value === null) return null;
   const parsed = Number.parseFloat(value);
@@ -68,6 +74,7 @@ async function errorCode(response: Response): Promise<string | null> {
 
 async function callOnce(model: string, messages: ChatMessage[], options: GroqOptions): Promise<LlmResult> {
   const fetchImpl = options.fetchImpl ?? fetch;
+  // The timeout covers reading the body too: Groq can send headers and then stall.
   const timeout = AbortSignal.timeout(options.timeoutMs ?? 10_000);
   const signal = options.signal ? AbortSignal.any([options.signal, timeout]) : timeout;
   let response: Response;
@@ -91,8 +98,7 @@ async function callOnce(model: string, messages: ChatMessage[], options: GroqOpt
     });
   } catch (error) {
     if (options.signal?.aborted) throw error;
-    if (timeout.aborted) throw new LlmError("llm_timeout");
-    throw new LlmError("llm_unavailable");
+    throw new LlmError(timeout.aborted ? "llm_timeout" : "llm_unavailable");
   }
 
   if (!response.ok) {
@@ -105,13 +111,16 @@ async function callOnce(model: string, messages: ChatMessage[], options: GroqOpt
     throw new LlmError("llm_bad_request", response.status);
   }
 
-  const data = (await response.json()) as {
-    model?: string;
-    choices?: { message?: { content?: unknown } }[];
-    usage?: { prompt_tokens?: number; completion_tokens?: number };
-  };
-  const content = data.choices?.[0]?.message?.content;
-  if (typeof content !== "string" || content.trim() === "") throw new LlmError("llm_unavailable", response.status);
+  let data: Completion | null;
+  try {
+    data = (await response.json()) as Completion | null;
+  } catch (error) {
+    if (options.signal?.aborted) throw error;
+    // With the status set, complete() goes to the next model instead of repeating this one.
+    throw new LlmError(timeout.aborted ? "llm_timeout" : "llm_unavailable", response.status);
+  }
+  const content = data?.choices?.[0]?.message?.content;
+  if (!data || typeof content !== "string" || content.trim() === "") throw new LlmError("llm_unavailable", response.status);
   return {
     content,
     model: data.model ?? model,

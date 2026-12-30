@@ -559,6 +559,7 @@ html.js .no-js-only {
     pointer-events: auto;
     transition:
       translate 0.5s var(--ease-settle),
+      transform 0.25s var(--ease-settle),
       opacity 0.3s,
       background-color 0.25s,
       color 0.25s;
@@ -604,6 +605,16 @@ html.js .no-js-only {
     z-index: 1;
     width: var(--seat);
     pointer-events: none;
+  }
+  /* The tilt belongs to the card, not to the slot around it: the slot carries the scroll entrance and keeps still, so
+     the pointer never loses a card that is moving under it. */
+  .ask-card {
+    transition: transform 0.45s var(--ease-settle);
+  }
+  @media (min-width: 64rem) {
+    .ask-card {
+      transform: rotate(1.5deg);
+    }
   }
   /* There is one Yuzu: while she sits on the open panel, her seat on the Ask card is empty. */
   .ask-seat {
@@ -684,7 +695,8 @@ html.js .no-js-only {
     }
   }
 
-  /* The message form is only as tall as its fields. */
+  /* The message form and the load error are only as tall as what they hold. */
+  .chat-sheet-short,
   .chat-sheet:has(.chat-form) {
     height: auto;
     max-height: calc(var(--room) - 1.5rem);
@@ -766,7 +778,9 @@ html.js .no-js-only {
     line-height: 1.3;
     text-align: left;
     touch-action: manipulation;
-    transition: background-color 0.2s;
+    transition:
+      transform 0.25s var(--ease-settle),
+      background-color 0.2s;
   }
   .chat-chip {
     background: var(--color-sand);
@@ -801,6 +815,7 @@ html.js .no-js-only {
     border-radius: var(--radius-chat-pill);
     color: var(--color-chat-muted);
     transition:
+      transform 0.25s var(--ease-settle),
       color 0.2s,
       background-color 0.2s;
   }
@@ -818,7 +833,10 @@ html.js .no-js-only {
     border: 2px solid var(--color-ink);
     border-radius: var(--radius-chat-pill);
     font-weight: 600;
-    transition: background-color 0.2s;
+    transition:
+      transform 0.25s var(--ease-settle),
+      color 0.2s,
+      background-color 0.2s;
   }
   .chat-leave:hover {
     background: var(--color-sand);
@@ -873,6 +891,9 @@ html.js .no-js-only {
     border-radius: var(--radius-chat-pill);
     background: var(--color-chat-accent);
     color: var(--color-chat-accent-fg);
+    transition:
+      transform 0.25s var(--ease-settle),
+      background-color 0.2s;
   }
   .chat-send:disabled {
     background: var(--color-chat-border);
@@ -921,6 +942,83 @@ html.js .no-js-only {
     font-style: italic;
     animation: chat-shimmer 1.8s linear infinite;
   }
+  /* Every control in the chat answers the same way: it lifts on hover and on keyboard focus and gives way when
+     pressed. Movement only, on top of the colour changes above, which stay when motion is reduced. */
+  .chat-button {
+    transition:
+      transform 0.25s var(--ease-settle),
+      color 0.2s,
+      background-color 0.2s;
+  }
+  .chat-launcher > span,
+  .chat-button > span,
+  .chat-icon-button > svg,
+  .chat-send > svg,
+  .chat-source > svg,
+  .ask-seat img,
+  .ask-step > span:first-child {
+    transition: transform 0.3s var(--ease-settle);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    :is(.chat-launcher, .chat-chip, .chat-source, .chat-leave, .chat-send, .chat-icon-button, .chat-button):focus-visible {
+      transform: translateY(-2px);
+    }
+    .chat-icon-button:focus-visible > svg {
+      transform: rotate(var(--tilt, 0deg)) scale(1.1);
+    }
+    :is(.chat-source, .chat-send):focus-visible > svg {
+      transform: translateX(3px);
+    }
+    :is(.chat-launcher, .chat-button):focus-visible > span {
+      transform: rotate(-8deg) scale(1.06);
+    }
+    .ask-slot:focus-within .ask-card {
+      transform: translateY(-6px);
+    }
+    .ask-slot:focus-within .ask-seat img {
+      transform: translateY(-6px);
+    }
+
+    /* Hover only where a pointer can hover: on touch the state would stick after the tap. */
+    @media (hover: hover) {
+      :is(.chat-launcher, .chat-chip, .chat-source, .chat-leave, .chat-send, .chat-icon-button, .chat-button):hover:not(:disabled, [aria-disabled="true"]) {
+        transform: translateY(-2px);
+      }
+      .chat-icon-button:hover:not([aria-disabled="true"]) > svg {
+        transform: rotate(var(--tilt, 0deg)) scale(1.1);
+      }
+      :is(.chat-source, .chat-send):hover:not(:disabled) > svg {
+        transform: translateX(3px);
+      }
+      :is(.chat-launcher, .chat-button):hover:not([aria-disabled="true"]) > span {
+        transform: rotate(-8deg) scale(1.06);
+      }
+      .ask-slot:hover .ask-card {
+        transform: translateY(-6px);
+      }
+      .ask-slot:hover .ask-seat img {
+        transform: translateY(-6px);
+      }
+      .ask-step:hover > span:first-child {
+        transform: rotate(-8deg) scale(1.06);
+      }
+    }
+
+    :is(.chat-launcher, .chat-chip, .chat-source, .chat-leave, .chat-send, .chat-icon-button, .chat-button):active:not(:disabled, [aria-disabled="true"]) {
+      transform: scale(0.94);
+      transition-duration: 0.08s;
+    }
+    .ask-slot:active .ask-card {
+      transform: scale(0.99);
+      transition-duration: 0.12s;
+    }
+
+    /* A rating is recorded with a small jump of the thumb. */
+    .chat-icon-button[aria-pressed="true"] > svg {
+      animation: chat-tap 0.4s var(--ease-settle);
+    }
+  }
+
   .chat-reveal > * {
     animation: chat-fade 0.5s var(--ease-settle) backwards;
     animation-delay: calc(var(--i, 0) * 90ms);
@@ -954,6 +1052,11 @@ html.js .no-js-only {
   from {
     opacity: 0;
     transform: translateY(6px);
+  }
+}
+@keyframes chat-tap {
+  40% {
+    transform: rotate(var(--tilt, 0deg)) scale(1.3);
   }
 }
 @keyframes chat-shimmer {
