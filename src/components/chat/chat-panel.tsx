@@ -354,7 +354,7 @@ export default function ChatPanel({ open, lang, request, onClose }: Props) {
 
   return (
     <>
-      {open ? <div ref={scrim} className="chat-scrim" onClick={close} aria-hidden="true" /> : null}
+      <div ref={scrim} className="chat-scrim" onClick={close} aria-hidden="true" hidden={!open} />
       <div
         ref={panel}
         id="yuzu-panel"
@@ -377,7 +377,7 @@ export default function ChatPanel({ open, lang, request, onClose }: Props) {
         <div className="chat-sheet" data-lenis-prevent>
           <header className="flex items-center gap-3 border-b-2 border-sand px-1 pb-3">
             <Sprite src={art.yuzuFace.src} frames={art.yuzuFace.frames} mode="blink" alt="" className="w-11 shrink-0" />
-            <div className="min-w-0 flex-1">
+            <div key={view} className="chat-enter min-w-0 flex-1">
               <h2 id={titleId} className="text-[1.0625rem] leading-tight font-semibold">
                 {writing ? copy.form.title : copy.title}
               </h2>
@@ -398,7 +398,7 @@ export default function ChatPanel({ open, lang, request, onClose }: Props) {
 
                   {state.entries.map((entry) =>
                     entry.role === "user" ? (
-                      <p key={entry.id} className="chat-bubble chat-bubble-user">
+                      <p key={entry.id} className="chat-bubble chat-bubble-user chat-enter">
                         <span className="sr-only">{copy.you}: </span>
                         {entry.text}
                       </p>
@@ -410,7 +410,7 @@ export default function ChatPanel({ open, lang, request, onClose }: Props) {
                         </Bubble>
 
                         {entry.sources.length > 0 || entry.kind === "answer" ? (
-                          <div className="flex flex-wrap items-center gap-1.5">
+                          <div className="chat-enter flex flex-wrap items-center gap-1.5">
                             {entry.sources.length > 0 ? (
                               <ul aria-label={copy.sources} className="flex min-w-0 flex-wrap gap-1.5">
                                 {entry.sources.map((source) => (
@@ -444,17 +444,17 @@ export default function ChatPanel({ open, lang, request, onClose }: Props) {
                         ) : null}
 
                         {entry.retry ? (
-                          <button type="button" onClick={() => void ask(entry.retry ?? "")} disabled={Boolean(pending)} className="chat-chip self-start">
+                          <button type="button" onClick={() => void ask(entry.retry ?? "")} disabled={Boolean(pending)} className="chat-chip chat-enter self-start">
                             {copy.retry}
                           </button>
                         ) : null}
                         {copied === entry.id ? (
-                          <p className="text-[0.8125rem] text-chat-muted" role="status">
+                          <p className="chat-enter text-[0.8125rem] text-chat-muted" role="status">
                             {copy.copied}
                           </p>
                         ) : null}
                         {entry.rating !== null ? (
-                          <p className="text-[0.8125rem] text-chat-muted" role="status">
+                          <p className="chat-enter text-[0.8125rem] text-chat-muted" role="status">
                             {copy.feedbackThanks}
                           </p>
                         ) : null}
@@ -471,8 +471,8 @@ export default function ChatPanel({ open, lang, request, onClose }: Props) {
 
                 {chips.length > 0 ? (
                   <ul aria-label={copy.suggestions} className="mt-auto flex flex-wrap gap-1.5 pt-1">
-                    {chips.map((chip) => (
-                      <li key={chip.id}>
+                    {chips.map((chip, index) => (
+                      <li key={chip.id} className="chat-enter" style={{ "--i": index } as CSSProperties}>
                         <button type="button" onClick={() => answerFaq(chip.id)} className="chat-chip">
                           {chip.question[lang]}
                         </button>
@@ -533,7 +533,7 @@ export default function ChatPanel({ open, lang, request, onClose }: Props) {
                 )}
               </form>
               {left <= 100 ? (
-                <p id={`${titleId}-count`} className="px-2 text-xs text-chat-muted" aria-live="polite">
+                <p id={`${titleId}-count`} className="chat-enter px-2 text-xs text-chat-muted" aria-live="polite">
                   {copy.charsLeft(left)}
                 </p>
               ) : null}
@@ -547,5 +547,5 @@ export default function ChatPanel({ open, lang, request, onClose }: Props) {
 }
 
 function Bubble({ children, tone = "default" }: { children: ReactNode; tone?: "default" | "error" }) {
-  return <div className={cx("chat-bubble", tone === "error" ? "chat-bubble-error" : "chat-bubble-bot")}>{children}</div>;
+  return <div className={cx("chat-bubble", tone === "error" ? "chat-bubble-error chat-enter" : "chat-bubble-bot")}>{children}</div>;
 }

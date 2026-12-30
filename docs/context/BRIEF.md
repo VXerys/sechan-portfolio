@@ -1,6 +1,6 @@
 <!-- GENERATED FILE — DO NOT EDIT. Rendered by `npm run context:render`.
 Source: sdd.config.json, docs/steering/, docs/specs/F-*/, docs/context/ASSUMPTIONS.md, docs/handoff/current.md.
-source_hash: a01c0636434f4613293e92204e585bfa9831912d1237494d6e78530e5917822d -->
+source_hash: 8be976429190ab2b50dff1f7472f3e4ae7e187e8ba03b4dfdddf1734aaf10cab -->
 
 # Brief
 
@@ -77,4 +77,4 @@ None.
 | F-010 Project listing images | verification | complete | 10/11 |
 | F-011 Experience highlights and clinic naming | verification | complete | 3/3 |
 | F-012 Cat studio redesign | verification | in_progress | 13/15 |
-| F-013 Yuzu: AI chatbot with message inbox | implementing | in_progress | 0/11 |
+| F-013 Yuzu: AI chatbot with message inbox | implementing | in_progress | 0/12 |

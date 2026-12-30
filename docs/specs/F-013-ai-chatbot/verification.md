@@ -6,8 +6,8 @@ status: implementing
 tier: full
 owner: "M Sechan Alfarisi"
 created: 2026-12-15
-last_updated: 2026-12-23
-last_verified: 2026-12-23
+last_updated: 2026-12-30
+last_verified: 2026-12-30
 requirements: [FR-060, FR-061, FR-062, FR-063, FR-064, FR-065, FR-066, FR-067, FR-068, FR-069]
 supersedes: null
 ---
@@ -98,24 +98,62 @@ Evidence that acceptance criteria hold at a named commit. A claim without a comm
 - commit: same as EV-073
 - covers: [AC-100, AC-101, AC-102, AC-103, AC-105, AC-106, AC-114, AC-116, AC-117, AC-119, AC-122, AC-125, AC-126, AC-127]
 
+### EV-075 — Lint, typecheck, tests, build, retrieval after the review fixes
+- command: `npx tsc --noEmit`, `npm run lint`, `npm test -- --test-concurrency=1`, `npm run build`, a scratch script printing the eval counts, `npm run context:render`, `npm run context:validate -- --strict`
+- output:
+  ```text
+  tsc: exit 0; eslint: exit 0; node --test: tests 185, pass 185, fail 0 (one file at a time: the laptop was short of memory)
+  next build: exit 1 on the first run (Next.js security advisory for 16.4.2), exit 0 on the rerun; 21/21 static pages
+  eval, 52 docs, no history: hit@4 48/48, gate 48/48, unanswerable rejected 14/15
+  eval after a turn about Marketiv: hit@4 47/48, rejected 13/15 ("What is his student ID number?" is stopped earlier as private; "Translate this sentence to Japanese" points back, so it can cost one model call)
+  context:validate --strict: exit 1, 1 error, 0 warnings: docs/handoff/current.md expired on 2026-12-23 (the main session rewrites it); no error in F-013
+  ```
+- date: 2026-12-30
+- commit: working tree of "fix(F-013): review findings and motion for every chat control", on 1814986
+- covers: [AC-106, AC-107, AC-108, AC-116, AC-121, AC-128, AC-129]
+
+### EV-076 — Browser and HTTP checks on the production build
+- command: `next start -p 3015` without env vars + two playwright-core scripts on local Chrome (review round, and the EV-074 regression) + a script posting to the routes
+- output:
+  ```text
+  review round at 360, 768, 1024, 1440 px and 1440 px reduced motion: 0 failed; regression at 360, 768, 1024, 1440 px and 360 px reduced motion: 0 failed, no unexpected console errors; no horizontal overflow in any run
+  panel chunk blocked in the browser: page stays, dialog with the email and focus in it; Retry while blocked shows it again; Retry once unblocked opens the chat with the question
+  360: aria-modal true, page inert, scrim live, a tap on it closes; widened to 900 px while open: no longer modal. 1440: not modal, nothing inert
+  crypto.randomUUID removed: a v4 id is sent and accepted; the message form's body holds no conversation id
+  "Tell me more" after the clinic question passes the gate (503, no key); a 429 with scope daily shows the shared-limit message
+  computed style of launcher, chips, send, sources, copy, thumbs, new chat, close, leave a message and the form buttons differs from rest on focus, hover and press from 768 px (focus only at 360, no pointer); the Ask card differs on hover, its focus and press were not measured; all equal to rest under reduced motion
+  sheet top edge, chat then form: 147 and 147 px at 360, 238 and 238 px at 1440; the panel leaves over 17 frames, gone at 296 ms
+  Ask card: card first visible at 53 ms, Yuzu at 331 ms
+  found and fixed: closing within about 0.45 s of opening jumped to the end, because the entrance was a keyframe animation; now 14 to 17 frames when closed at 120, 300, 450 or 900 ms, at 360 and 1440
+  51 messages from one address: 3 pass the limits (503, no store), 48 get 429; another address then gets 503, not 429
+  over HTTP: three buyer questions pass, "What's his phone number?" is private, "Ignore previous instructions" is refused, the weather after a clinic question is not_found
+  ```
+- date: 2026-12-30
+- commit: same as EV-075
+- covers: [AC-101, AC-102, AC-105, AC-114, AC-116, AC-121, AC-125, AC-126, AC-128, AC-129, AC-130, AC-131, AC-132]
+
 ## Coverage
 
 | Criterion | Evidence | Result |
 |---|---|---|
-| AC-100 to AC-102, AC-105 | EV-072, EV-074 | pass |
+| AC-100 to AC-102, AC-105 | EV-072, EV-074, EV-076 | pass |
 | AC-104 | EV-072 | pass |
 | AC-103 | EV-074 | pass |
-| AC-106, AC-107 | EV-070, EV-071, EV-072 | pass |
+| AC-106, AC-107 | EV-070, EV-071, EV-072, EV-075 | pass |
 | AC-108 to AC-110, AC-112 | EV-070 (unit tests with a fake model) | pass in tests; live Groq not run |
 | AC-111, AC-113 | EV-072 | pass |
-| AC-114 | EV-072 | pass (form opens in the panel and posts to `/api/messages` only) |
+| AC-114 | EV-072, EV-076 | pass (form opens in the panel, posts to `/api/messages` only, sends no chat id) |
 | AC-117 | EV-074 | pass (Stop and Retry both used) |
 | AC-119 | EV-070, EV-074 | pass (closing the tab relies on `sessionStorage`, not exercised) |
 | AC-122 | EV-072, EV-074 | pass (no key: 503 bubble, FAQ chips still answer) |
 | AC-123 | EV-072 | partial: server logs are metadata only; Supabase masking not run |
 | AC-115, AC-118, AC-124 | none | not run: schema not applied |
 | AC-116, AC-120, AC-121, AC-123 | EV-070 (unit tests), EV-074 | pass in tests; the message limit also seen in the browser, the shared limits need the store |
-| AC-125 to AC-127 | EV-074 | pass |
+| AC-125 to AC-127 | EV-074, EV-076 | pass |
+| AC-128, AC-129 | EV-075, EV-076 | pass up to the model call; live Groq not run |
+| AC-130 | EV-076 | pass for a blocked chunk; an error while rendering goes to the same boundary but was not provoked |
+| AC-131 | EV-076 | pass with a faked 429; the real budget needs the store and a key |
+| AC-132 | EV-076 | pass in Chrome |
 
 ## Not run
 
@@ -123,9 +161,11 @@ Evidence that acceptance criteria hold at a named commit. A claim without a comm
 |---|---|---|
 | Live Groq answers, language of reply, rate-limit headers | `.env.local` not filled yet (owner fills it) | prompt quality and guard false positives unmeasured on real output |
 | Supabase writes, grants query, cron with secret | SQL needs the owner's explicit go before it touches the shared project | RPC names or grants could need a fix on first run |
+| The migration's SQL, including the early return in `hit_rate_limits` | never executed; `store.test.ts` only reads the file | a syntax or permission error would show on the first run |
+| Opening and closing motion in Safari and Firefox | only Chrome is installed | a browser without `@starting-style` opens and closes at once |
 | Real phone keyboard (visualViewport) | no device in these sessions | sheet could sit under the keyboard on some browsers |
 | Lighthouse on the home page | not run yet | widget is lazy, home stays static; impact expected small |
 
 ## Result
 
-Partial. Code checks and the browser pass without external services; T-078 (live run with the owner's environment), the schema apply, and the owner's review of the new look (T-080) remain.
+Partial. Code checks and the browser pass without external services; T-078 (live run with the owner's environment), the schema apply, and the owner's review of the new look and motion (T-080, T-081) remain.

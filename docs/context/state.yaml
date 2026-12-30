@@ -945,6 +945,21 @@ features:
         evidence:
           - EV-073
           - EV-074
+      - id: T-081
+        title: Review fixes and motion for every control
+        status: review
+        requirements:
+          - FR-060
+          - FR-062
+          - FR-065
+          - FR-067
+          - FR-068
+          - FR-069
+        depends_on:
+          - T-080
+        evidence:
+          - EV-075
+          - EV-076
 active:
   feature_id: F-001
   task_id: T-005
@@ -956,5 +971,5 @@ assumptions_open:
     feature: F-012
     title: Name of the grey-black cat
 blockers: []
-generated_at: 2026-12-23T13:28:36.226Z
-source_hash: a01c0636434f4613293e92204e585bfa9831912d1237494d6e78530e5917822d
+generated_at: 2026-12-30T03:37:38.236Z
+source_hash: 8be976429190ab2b50dff1f7472f3e4ae7e187e8ba03b4dfdddf1734aaf10cab

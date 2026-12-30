@@ -108,7 +108,7 @@ export function ChatMessageForm({
 
   if (status === "sent") {
     return (
-      <div className="flex min-h-[260px] flex-1 flex-col items-center justify-center gap-3 px-5 py-8 text-center">
+      <div className="chat-enter flex min-h-[260px] flex-1 flex-col items-center justify-center gap-3 px-5 py-8 text-center">
         <h3 ref={doneHeading} tabIndex={-1} className="display text-[2.5rem] text-chat-ink">
           {copy.form.successTitle}
         </h3>
@@ -123,7 +123,7 @@ export function ChatMessageForm({
   const described = (field: Field) => (errors[field] ? `${id}-${field}-error` : undefined);
 
   return (
-    <form noValidate onSubmit={submit} className="chat-form">
+    <form noValidate onSubmit={submit} className="chat-form chat-enter">
       <Labelled id={`${id}-name`} label={copy.form.name} error={errors.name}>
         <input
           ref={firstField}
@@ -151,7 +151,7 @@ export function ChatMessageForm({
           className="chat-text"
         />
       </Labelled>
-      <Labelled id={`${id}-message`} label={copy.form.message} error={errors.message}>
+      <Labelled id={`${id}-message`} label={copy.form.message} error={errors.message} grow>
         <textarea
           id={`${id}-message`}
           value={message}
@@ -161,7 +161,7 @@ export function ChatMessageForm({
           placeholder={copy.form.messagePlaceholder}
           aria-invalid={Boolean(errors.message)}
           aria-describedby={described("message")}
-          className="chat-text min-h-24 resize-none py-3"
+          className="chat-text min-h-24 grow resize-none py-3"
         />
       </Labelled>
 
@@ -188,7 +188,7 @@ export function ChatMessageForm({
       </div>
 
       {errors.form ? (
-        <p ref={formError} role="alert" className="rounded-chat-field bg-yellow px-4 py-3 text-[0.9375rem] leading-snug text-chat-ink">
+        <p ref={formError} role="alert" className="chat-enter rounded-chat-field bg-yellow px-4 py-3 text-[0.9375rem] leading-snug text-chat-ink">
           {errors.form}
         </p>
       ) : null}
@@ -209,9 +209,10 @@ export function ChatMessageForm({
   );
 }
 
-function Labelled({ id, label, error, children }: { id: string; label: string; error?: string; children: ReactNode }) {
+// One field grows to fill the sheet, which is as tall as the chat's.
+function Labelled({ id, label, error, grow = false, children }: { id: string; label: string; error?: string; grow?: boolean; children: ReactNode }) {
   return (
-    <div>
+    <div className={grow ? "flex shrink-0 grow flex-col" : undefined}>
       <label htmlFor={id} className="mb-1.5 block text-[0.8125rem] font-semibold text-chat-ink">
         {label}
       </label>
@@ -224,7 +225,7 @@ function Labelled({ id, label, error, children }: { id: string; label: string; e
 // Errors are words on yellow rather than red text, so they stay readable at body contrast.
 function FieldError({ id, children }: { id: string; children: ReactNode }) {
   return (
-    <p id={id} className="mt-1.5 inline-block rounded-lg bg-yellow px-2.5 py-1 text-[0.8125rem] leading-snug text-chat-ink">
+    <p id={id} className="chat-enter mt-1.5 inline-block self-start rounded-lg bg-yellow px-2.5 py-1 text-[0.8125rem] leading-snug text-chat-ink">
       {children}
     </p>
   );

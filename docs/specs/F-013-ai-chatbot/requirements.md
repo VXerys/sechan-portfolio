@@ -6,8 +6,8 @@ status: implementing
 tier: full
 owner: "M Sechan Alfarisi"
 created: 2026-12-15
-last_updated: 2026-12-23
-last_verified: 2026-12-23
+last_updated: 2026-12-30
+last_verified: 2026-12-30
 supersedes: null
 ---
 
@@ -44,8 +44,10 @@ A visitor gets a correct, sourced answer in seconds and can leave a message with
 
 - AC-100: Given the intro has finished, when the page is idle, then an "Ask Yuzu" launcher with the cat avatar sits at the bottom right and is reachable by Tab. It never covers the floating Menu pill, the footer links or the wordmark: it steps aside over the Ask card and the footer content, returns on keyboard focus, and rests beside the copyright line in its ink colours.
 - AC-101: Given the launcher, when it is activated by click, Enter, or Space, then the panel opens with focus in the input; Esc or Close shuts it and returns focus to the control that opened it. Focus stays in the panel when a chip, Send or Retry disappears after use.
-- AC-102: Given a viewport under 768 px, when the panel opens, then it is a full-width bottom sheet, page scroll is locked, and Tab stays inside it.
+- AC-102: Given a viewport under 768 px, when the panel opens, then it is a full-width modal bottom sheet: page scroll is locked, `aria-modal` is set, everything behind it is inert, and Tab stays inside it. From 768 px up the page beside it stays usable.
 - AC-103: Given JavaScript is disabled, when the page loads, then no launcher shows and all site content stays readable.
+- AC-130: Given the panel's code cannot be loaded or fails while rendering, when the visitor opens it, then the page stays up and a small dialog shows the email, Retry, and Close; Retry fetches the code again and keeps the question that was asked.
+- AC-132: Given motion is allowed, then every control in the chat and on the Ask card moves on hover, on keyboard focus, and when pressed; the launcher, panel, scrim and load error arrive and leave with a short movement; the sheet keeps its height between the chat and the message form; and the Ask card's parts arrive on scroll with Yuzu last. With reduced motion nothing moves.
 
 ### FR-061 — Starter and follow-up questions
 
@@ -58,6 +60,8 @@ A visitor gets a correct, sourced answer in seconds and can leave a message with
 - AC-107: Given a question whose best match does not pass the retrieval gate, when it is sent, then no LLM call is made and Yuzu says it does not know, offering "Leave a message" and the email.
 - AC-108: Given an off-topic request or a prompt-injection attempt, when it is sent, then Yuzu declines in one sentence and steers back to Sechan's work, without revealing its instructions.
 - AC-109: Given a model answer containing the canary, eight or more consecutive words of the system prompt, or a URL, email, phone number, or number absent from the retrieved content, when the guard runs, then the visitor sees the fallback reply with source chips instead.
+- AC-128: Given a question that names no project ("How long did that take?"), when an earlier turn set the subject, then both are searched together and the answer stays on that project; an unrelated question still gets "I don't know".
+- AC-129: Given a buyer's question that uses words an attack or a request for private details also uses ("Can Sechan integrate WhatsApp into my store?", "Can he act as our technical lead for three months?"), when it is sent, then it is answered like any other. Asking for Sechan's own number, or to reach him on a private channel, still gets the email.
 
 ### FR-063 — Sales-assistant role
 
@@ -71,7 +75,7 @@ A visitor gets a correct, sourced answer in seconds and can leave a message with
 
 ### FR-065 — Leave a message
 
-- AC-114: Given the panel, when "Leave a message" is chosen, then a form with name, email, message, and consent opens inside the panel; its content never reaches the LLM.
+- AC-114: Given the panel, when "Leave a message" is chosen, then a form with name, email, message, and consent opens inside the panel; its content never reaches the LLM and carries no link to the visitor's chat.
 - AC-115: Given valid fields and consent, when the form is sent, then the message is stored with status `new` and the visitor sees a confirmation.
 - AC-116: Given invalid fields, no consent, a filled honeypot, a send within 3 s of opening, or a rate-limit hit, when the form is sent, then nothing is stored; field errors or the email fallback show, except the honeypot case, which shows success.
 
@@ -84,7 +88,8 @@ A visitor gets a correct, sourced answer in seconds and can leave a message with
 ### FR-067 — Abuse protection and typed errors
 
 - AC-120: Given a body over 16 KB, invalid JSON, a question outside 2 to 500 characters, more than 8 history items, or a cross-site Origin, when it reaches `/api/chat`, then the route returns 4xx with `{ error: { code, message } }` and does not call Groq.
-- AC-121: Given more than 6 questions in a minute or 30 in a day from one client, when the next arrives, then the route returns 429 with `Retry-After` and the widget shows a limit message with the email.
+- AC-121: Given more than 6 questions in a minute or 30 in a day from one client, when the next arrives, then the route returns 429 with `Retry-After` and the widget shows a limit message with the email. A refused request uses up none of the quota all visitors share.
+- AC-131: Given the daily budget shared by all visitors is spent, when a question needs the model, then the widget says that this shared limit was reached, not that the visitor asked too much.
 - AC-122: Given `GROQ_API_KEY` is missing or both models fail, when a free-text question arrives, then the route returns 503 `unavailable` and the FAQ chips still work.
 
 ### FR-068 — Privacy, logging, and retention
@@ -104,15 +109,15 @@ A visitor gets a correct, sourced answer in seconds and can leave a message with
 - BR-031: FAQ answers are the owner's approved wording of 2026-12-15. The Indonesian versions are reviewed by the owner with the widget.
 - BR-032: Yuzu talks about Sechan in the third person, says it is an AI, and makes no commitment beyond the FAQ (price, start date, reply time).
 - BR-033: Neither the corpus nor an answer contains phone numbers, the student ID, private emails, or client data beyond what the site shows.
-- BR-034: Messages need consent, are stored without passing through the LLM, and are deleted after 12 months.
-- BR-035: Chat logs keep masked text for 90 days; raw IPs are never stored.
+- BR-034: Messages need consent, are stored without passing through the LLM and without a chat id, and are deleted after 12 months.
+- BR-035: Chat logs keep masked text for 90 days; raw IPs are never stored. The line under the field says that Groq processes the questions and that questions and answers are stored for 90 days.
 - BR-036: The portfolio reaches Supabase only with the publishable key and `PORTFOLIO_DB_TOKEN`; the project's secret key is never used (ADR-0011).
 - BR-037: Price is stated only as in the FAQ: from USD 60, depending on scope.
 
 ## Edge cases and failure states
 
 - EC-010: Supabase unset or down: chat works with in-memory limits and no log; the message form shows the email fallback.
-- EC-011: Groq returns 429 or 5xx on the primary model: one fallback call; if both fail, 503 and FAQ chips keep working.
+- EC-011: Groq returns 429, 5xx, or a malformed 200, or stalls while sending the body, on the primary model: one fallback call; if both fail, 503 and FAQ chips keep working.
 - EC-012: A new question while one is pending: the old request aborts.
 - EC-013: Offline or network error: an error bubble with Retry and the email.
 - EC-014: Zero-width characters, homoglyph tricks, or control characters: normalized before validation and matching.

@@ -19,8 +19,6 @@ function ChatPanelError({ open, copy, onClose, onRetry }: Props) {
     if (open) box.current?.focus({ preventScroll: true });
   }, [open]);
 
-  if (!open) return null;
-
   return (
     <div
       ref={box}
@@ -29,6 +27,7 @@ function ChatPanelError({ open, copy, onClose, onRetry }: Props) {
       aria-labelledby={titleId}
       aria-describedby={`${titleId}-text`}
       tabIndex={-1}
+      hidden={!open}
       onKeyDown={(event) => {
         if (event.key === "Escape") onClose();
       }}

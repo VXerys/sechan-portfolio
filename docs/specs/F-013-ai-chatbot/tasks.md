@@ -6,8 +6,8 @@ status: implementing
 tier: full
 owner: "M Sechan Alfarisi"
 created: 2026-12-15
-last_updated: 2026-12-23
-last_verified: 2026-12-23
+last_updated: 2026-12-30
+last_verified: 2026-12-30
 requirements: [FR-060, FR-061, FR-062, FR-063, FR-064, FR-065, FR-066, FR-067, FR-068, FR-069]
 supersedes: null
 ---
@@ -117,6 +117,14 @@ Lint, typecheck, test, build; browser check at 360, 768, 1280 px, reduced motion
 Scope: merge `feat/F-013-ai-chatbot` into the F-012 design on `feat/F-013-on-staging`; one FAQ source; source links that work from the home page and case pages; launcher, panel and message form restyled; `src/components/sections/ask.tsx`. AC-100 to AC-107, AC-114, AC-117, AC-119, AC-122, AC-125 to AC-127.
 
 Waiting: the owner's review of the look on localhost.
+
+### T-081 — Review fixes and motion for every control
+- status: review
+- requirements: [FR-060, FR-062, FR-065, FR-067, FR-068, FR-069]
+- depends_on: [T-080]
+- evidence: [EV-075, EV-076]
+
+Scope: the ten findings of an independent review of the merged branch. (1) Input filters let buyers' questions through. (2) Client limits are checked before shared ones. (3) Consent text names Groq and the storage time, and a message carries no chat id. (4) Follow-ups keep their subject. (5) A panel that cannot load leaves the page up. (6) The shared daily limit has its own message. (7) A malformed or stalled Groq reply tries the next model. (8) The sheet is modal on phones only. (9) The migration revokes each function by name. (10) The fallback conversation id is a valid UUID. Also the owner's request that every button and card is animated. The migration was edited in place because it has never been applied. AC-102, AC-114, AC-116, AC-121, AC-128 to AC-132, BR-034 to BR-036, EC-011.
 
 ## Deferred
 

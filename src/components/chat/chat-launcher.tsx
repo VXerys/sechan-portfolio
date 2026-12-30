@@ -6,7 +6,6 @@ import { useEffect, useState, type RefObject } from "react";
 import { Sprite } from "@/components/art/sprite";
 import type { ChatCopy } from "@/content/chat-copy";
 import { art } from "@/content/art";
-import { cx } from "@/lib/cx";
 
 // The bottom strip of the viewport where the launcher floats. A percentage, so a resize needs no new observer.
 const STRIP = "-86% 0px 0px 0px";
@@ -60,7 +59,8 @@ export function ChatLauncher({ ref, copy, open, controls, onOpen }: Props) {
         aria-label={copy.launcherAria}
         data-over={footer ? "footer" : undefined}
         data-aside={yields || undefined}
-        className={cx("chat-launcher", open && "hidden")}
+        hidden={open}
+        className="chat-launcher"
       >
         <span className="w-10 overflow-hidden rounded-full bg-paper">
           <Sprite src={art.yuzuFace.src} frames={art.yuzuFace.frames} mode="blink" alt="" />
